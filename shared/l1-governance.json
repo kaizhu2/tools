@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 14:33",
+  "updated_at": "2026-12-31 14:35",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -236,10 +236,18 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 14:33",
+      "updated_at": "2026-12-31 14:35",
       "status": "ok",
       "label": "实时",
       "workflow": ""
+    },
+    "pebd": {
+      "title": "彩虹估值河道 (PEBD)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:57",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
     }
   }
 }

@@ -171,6 +171,12 @@ MODULE_SPECS = {
         "paths": ["calc/app.js"],
         "workflow": "",
     },
+    "pebd": {
+        "title": "彩虹估值河道 (PEBD)",
+        "cadence": "weekly",
+        "paths": ["gf/data/gf_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

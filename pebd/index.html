@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>彩虹估值河道与业绩拆解 (PEBD) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>彩虹估值河道 (PEBD)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG PEBD · 估值河道与归因</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索三地股票代码或简称（如 NVDA / AAPL / 00700 / 600519.SH）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">估值倍数</span>
+      <div class="pill-bar" id="multBar">
+        <button class="pill on" data-m="pe" type="button">P/E 河道 (EPS 驱动)</button>
+        <button class="pill" data-m="pb" type="button">P/B 河道 (BVPS 驱动)</button>
+        <button class="pill" data-m="ps" type="button">P/S 河道 (SPS 驱动)</button>
+      </div>
+      <span class="ctrl-lbl" style="margin-left:auto">通道模式</span>
+      <div class="pill-bar" id="bandBar">
+        <button class="pill on" data-b="std" type="button">均值 ±1σ / ±2σ</button>
+        <button class="pill" data-b="pct" type="button">10% / 25% / 50% / 75% / 90% 分位</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载数据中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2 id="bandTitle">5 年彩虹估值河道（股价 vs 历史倍数通道）</h2>
+      <span class="sec-sub" id="bandSub">黑/白粗线 = 实际股价 ｜ 5 条彩虹带 = 隐含每股基本面 × 历史估值水位</span>
+    </div>
+    <div id="chartBand" class="chart-main"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>「赚业绩 vs 拔估值」收益归因拆解（1Y / 3Y / 5Y）</h2>
+        <span class="sec-sub">严格对数可加归因：总涨跌 = 业绩贡献 + 估值倍数贡献</span>
+      </div>
+      <div id="chartAttrib" class="chart-sub"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="multTitle">5 年估值倍数均值回归通道</h2>
+        <span class="sec-sub">虚线 = 5Y 均值与 ±1σ 区间</span>
+      </div>
+      <div id="chartMult" class="chart-sub"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>5 年估值河道与隐含基本面明细表</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="bandTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：直接复用 WorkBuddy 5 年 Bloomberg PIT 财务与估值分片（1,372 只标的）。隐含每股基本面 <code>E(t) = 股价(t) / 倍数(t)</code>（P/E 对应隐含 TTM EPS，P/B 对应 BVPS，P/S 对应 SPS）；归因拆解采用严格对数权重分配 <code>ln(P₁/P₀) = ln(E₁/E₀) + ln(M₁/M₀)</code>，确保业绩贡献 + 估值贡献精确等于总涨跌幅。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

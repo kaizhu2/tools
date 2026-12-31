@@ -1,0 +1,291 @@
+/* FTW · Bloomberg Factors to Watch Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.ftw-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+/* Mode Tabs & Control Bar */
+.ftw-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ftw-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ftw-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel2);
+}
+.ftw-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  padding: 6px 13px;
+  font: 700 12px/1.2 inherit;
+  cursor: pointer;
+  transition: .14s;
+  white-space: nowrap;
+}
+.ftw-seg button + button { border-left: 1px solid var(--line); }
+.ftw-seg button.on { background: var(--ink); color: #fff; }
+.ftw-seg.mode-seg button.on { background: var(--blue); color: #fff; }
+
+.ftw-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.ftw-ctrl label { font-weight: 600; white-space: nowrap; }
+.ftw-ctrl select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 12px/1 inherit;
+  cursor: pointer;
+}
+.ftw-ctrl.disabled { opacity: .45; pointer-events: none; }
+
+/* KPI Strip (6 anti-truncation cards) */
+.ftw-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ftw-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.ftw-kpi-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+  margin-bottom: 4px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.ftw-kpi-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.ftw-kpi-sub {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.val-up { color: var(--up); }
+.val-down { color: var(--down); }
+
+/* Section headers */
+.ftw-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.ftw-sec-hd h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ftw-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.ftw-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.ftw-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Main Bloomberg FTW Monitor Table */
+.ftw-tbl-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 10px 12px 12px;
+  margin-bottom: 16px;
+}
+.ftw-tbl-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.ftw-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ftw-tbl thead th {
+  padding: 9px 8px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.ftw-tbl thead th:hover { color: var(--ink); }
+.ftw-tbl thead th.sorted { color: var(--blue); }
+.ftw-tbl thead th.tl { text-align: left; }
+.ftw-tbl tbody td {
+  padding: 8px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ftw-tbl tbody td.tl { text-align: left; white-space: normal; }
+.ftw-tbl tbody tr.ew-row {
+  background: var(--panel2);
+  font-weight: 700;
+  border-bottom: 2px solid var(--line);
+}
+.ftw-tbl tbody tr.fac-row { cursor: pointer; transition: background .12s; }
+.ftw-tbl tbody tr.fac-row:hover { background: var(--panel2); }
+.ftw-tbl tbody tr.fac-row.selected {
+  background: rgba(43, 95, 138, .12);
+  outline: 1.5px solid rgba(43, 95, 138, .35);
+}
+.ftw-style-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 76px;
+}
+.ftw-driver { font-size: 12px; color: var(--ink2); }
+.ftw-spark { width: 76px; height: 22px; vertical-align: middle; }
+.ftw-ret { font-weight: 700; }
+
+/* Charts Grid */
+.ftw-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .ftw-grid-2 { grid-template-columns: 1fr; }
+}
+.ftw-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.ftw-grid-2 .ftw-panel { margin-bottom: 0; }
+.ftw-panel-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.ftw-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.ftw-panel-note { font-size: 11px; color: var(--ink3); }
+.ftw-chart { width: 100%; height: 330px; flex: 1; min-height: 260px; }
+.ftw-chart-lg { width: 100%; height: 380px; }
+@media (max-width: 768px) {
+  .ftw-chart { height: 260px; }
+  .ftw-chart-lg { height: 290px; }
+}
+
+/* Q1/Q5 Constituent Cards */
+.ftw-const-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ftw-const-tbl thead th {
+  padding: 6px 6px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+}
+.ftw-const-tbl thead th:first-child,
+.ftw-const-tbl thead th:nth-child(2) { text-align: left; }
+.ftw-const-tbl tbody td {
+  padding: 6px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ftw-const-tbl tbody td:first-child,
+.ftw-const-tbl tbody td:nth-child(2) { text-align: left; }
+.ftw-jump {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  text-decoration: none;
+  margin-left: 3px;
+}
+.ftw-jump:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.ftw-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

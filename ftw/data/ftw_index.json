@@ -1,0 +1,159 @@
+{
+  "updated_at": "2026-12-31 10:28",
+  "schema_version": "1.0.0",
+  "asof_date": "2026-12-21",
+  "start_date": "2021-12-13",
+  "n_weeks": 263,
+  "n_stocks": 1487,
+  "markets": [
+    "ALL",
+    "A",
+    "HK",
+    "US"
+  ],
+  "market_sectors": {
+    "ALL": [
+      "ALL",
+      "信息技术",
+      "公用事业",
+      "医疗保健",
+      "原材料",
+      "可选消费",
+      "工业",
+      "必需消费",
+      "房地产",
+      "能源",
+      "通讯服务",
+      "金融"
+    ],
+    "A": [
+      "ALL",
+      "信息技术",
+      "公用事业",
+      "医疗保健",
+      "原材料",
+      "可选消费",
+      "工业",
+      "金融"
+    ],
+    "HK": [
+      "ALL",
+      "信息技术",
+      "公用事业",
+      "医疗保健",
+      "原材料",
+      "可选消费",
+      "工业",
+      "必需消费",
+      "房地产",
+      "金融"
+    ],
+    "US": [
+      "ALL",
+      "信息技术",
+      "公用事业",
+      "医疗保健",
+      "原材料",
+      "可选消费",
+      "工业",
+      "必需消费",
+      "房地产",
+      "能源",
+      "通讯服务",
+      "金融"
+    ]
+  },
+  "factors": [
+    {
+      "id": "growth",
+      "style": "Growth",
+      "zh": "成长",
+      "driver": "营收与净利润增速复合 (Sales & NI Growth)",
+      "desc": "营业收入同比增速与净利润同比增速横截面等权 Z-Score。"
+    },
+    {
+      "id": "size",
+      "style": "Size",
+      "zh": "市值",
+      "driver": "总市值 (Market Capitalization)",
+      "desc": "对数总市值 ln(CUR_MKT_CAP)，Q1 为大盘股、Q5 为小盘股。"
+    },
+    {
+      "id": "liquidity",
+      "style": "Trade Activity",
+      "zh": "流动性",
+      "driver": "4周换手率 (4W Turnover / MktCap)",
+      "desc": "近 4 周平均周成交额/总市值，衡量交易活跃度与筹码换手。"
+    },
+    {
+      "id": "momentum",
+      "style": "Momentum",
+      "zh": "动量",
+      "driver": "12M-1M 价格动量 (52W ex-4W)",
+      "desc": "过去 52 周剔除最近 4 周的累计收益率，经典中长期趋势因子。"
+    },
+    {
+      "id": "revisions",
+      "style": "Revisions",
+      "zh": "盈利上修",
+      "driver": "3M EPS 一致预期上修率 (NTM EPS Rev)",
+      "desc": "过去 13 周 Bloomberg 一致预期 NTM EPS 变化率。"
+    },
+    {
+      "id": "multifactor",
+      "style": "Multi-Factor",
+      "zh": "综合多因子",
+      "driver": "五维风格复合分 (Q+V+M+R+G)",
+      "desc": "质量、价值、动量、盈利上修与成长五大核心因子等权复合。"
+    },
+    {
+      "id": "fcf_yield",
+      "style": "Capital Return",
+      "zh": "现金流收益",
+      "driver": "自由现金流收益率 (FCF Yield)",
+      "desc": "TTM 自由现金流 / 总市值，衡量内生造血与股东回报潜力。"
+    },
+    {
+      "id": "quality",
+      "style": "Quality",
+      "zh": "质量",
+      "driver": "盈利能力与稳健度 (ROE+ROIC+OPM-Lev)",
+      "desc": "ROE、ROIC、营业利润率与低资产负债率四维等权 Z-Score。"
+    },
+    {
+      "id": "low_vol",
+      "style": "Volatility",
+      "zh": "低波动",
+      "driver": "26周低波动率 (Inverse 26W Realized Vol)",
+      "desc": "近 26 周周收益率年化波动率的相反数，Q1 为最低波动标的。"
+    },
+    {
+      "id": "value",
+      "style": "Value",
+      "zh": "价值",
+      "driver": "盈利/账面/营收收益率 (EY+BP+SP)",
+      "desc": "倒数 PE、倒数 PB 与倒数 PS 三维估值收益率等权复合。"
+    },
+    {
+      "id": "short_int",
+      "style": "Short Interest",
+      "zh": "沽空/回补",
+      "driver": "沽空比例 / 回补天数 (SI / SFC Short)",
+      "desc": "美股 SI Ratio/Float 与港股 SFC 淡仓占比，Q1 为最高沽空拥挤度。"
+    },
+    {
+      "id": "dividends",
+      "style": "Dividends",
+      "zh": "股息率",
+      "driver": "预期/滚动股息率 (Dividend Yield)",
+      "desc": "Bloomberg 预期股息率 EQY_DVD_YLD_IND（缺失时回退 12M 股息/股价）。"
+    },
+    {
+      "id": "surprise",
+      "style": "Earnings Surprise",
+      "zh": "业绩超预期",
+      "driver": "最新季报 EPS 超预期幅度 (PIT 95D)",
+      "desc": "严格按公告日 ann_date<=t 对齐的最近 95 天季报 EPS 超预期比例。"
+    }
+  ]
+}

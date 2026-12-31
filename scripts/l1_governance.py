@@ -27,6 +27,12 @@ MODULE_SPECS = {
         "paths": ["seag/data/seag_meta.json"],
         "workflow": "update-seag.yml",
     },
+    "ftw": {
+        "title": "因子监控 (FTW)",
+        "cadence": "weekly",
+        "paths": ["ftw/data/ftw_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

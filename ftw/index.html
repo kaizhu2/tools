@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>因子监控 (FTW) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>FTW · 因子监控</span></a>
+    <nav>
+      <a class="on" href="./index.html">因子监控 (FTW)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="ftw-wrap" id="ftwRoot">
+  <!-- Bloomberg FTW Control Bar -->
+  <div class="ftw-bar">
+    <div class="ftw-bar-row">
+      <div class="ftw-seg mode-seg" id="modeSeg" role="group" aria-label="多空模式">
+        <button type="button" data-mode="lo" class="on">Long-Only (纯多头)</button>
+        <button type="button" data-mode="ls">Long-Short (多空 Q1−Q5)</button>
+      </div>
+
+      <div class="ftw-seg" id="mktSeg" role="group" aria-label="市场切换">
+        <button type="button" data-mkt="ALL" class="on">全市场</button>
+        <button type="button" data-mkt="US">美股 US</button>
+        <button type="button" data-mkt="HK">港股 HK</button>
+        <button type="button" data-mkt="A">A股 CN</button>
+      </div>
+
+      <div class="ftw-ctrl">
+        <label for="secSel">行业 Sector</label>
+        <select id="secSel"></select>
+      </div>
+
+      <div class="ftw-ctrl" id="retTypeWrap">
+        <label for="retTypeSel">收益口径</label>
+        <select id="retTypeSel">
+          <option value="tot" selected>Total (绝对收益)</option>
+          <option value="act">Active (超额 vs 等权)</option>
+        </select>
+      </div>
+
+      <div class="ftw-ctrl" id="qSelWrap">
+        <label for="qSel">分位 Quintile</label>
+        <select id="qSel">
+          <option value="0" selected>Q1 (最高暴露)</option>
+          <option value="1">Q2 (次高暴露)</option>
+          <option value="2">Q3 (中性分位)</option>
+          <option value="3">Q4 (次低暴露)</option>
+          <option value="4">Q5 (最低暴露)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Factor Summary KPI Strip -->
+  <div class="ftw-kpis" id="kpiStrip"></div>
+
+  <!-- Main Bloomberg FTW Table -->
+  <div class="ftw-sec-hd">
+    <h2>
+      <span>Factors to Watch · 13 大核心风格因子实时监控</span>
+      <span class="ftw-sec-sub" id="tblSub"></span>
+    </h2>
+    <div style="display:inline-flex;gap:6px;align-items:center">
+      <button type="button" class="ftw-vbtn" id="btnExportCsv">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="ftw-tbl-card">
+    <div class="ftw-tbl-wrap" id="tblContainer"></div>
+  </div>
+
+  <!-- Selected Factor Deep-Dive: Equity Curves + Quintile Monotonicity -->
+  <div class="ftw-sec-hd">
+    <h2>
+      <span id="facDetailTitle">单因子五分位净值与单调性深度分析</span>
+      <span class="ftw-sec-sub" id="facDetailSub">点击上方任意因子行切换检视</span>
+    </h2>
+    <div class="ftw-ctrl">
+      <label for="monoHorSel">单调性统计周期</label>
+      <select id="monoHorSel">
+        <option value="1m">近 1 月</option>
+        <option value="3m">近 3 月</option>
+        <option value="ytd">今年以来 YTD</option>
+        <option value="1y" selected>近 1 年</option>
+        <option value="3y">近 3 年</option>
+        <option value="5y">近 5 年</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="ftw-grid-2">
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>Q1–Q5 五分位累计净值 &amp; 多空曲线 (5Y PIT)</h3>
+        <span class="ftw-panel-note">起点 = 100 · 周频严格无未来函数再平衡</span>
+      </div>
+      <div id="chartNav" class="ftw-chart"></div>
+    </div>
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>Q1 → Q5 五分位收益单调性检视</h3>
+        <span class="ftw-panel-note">验证因子分层区分度与线性单调性</span>
+      </div>
+      <div id="chartMono" class="ftw-chart"></div>
+    </div>
+  </div>
+
+  <!-- Cross-Factor Analytics: Horizon Heatmap + Risk-Return Quadrant -->
+  <div class="ftw-sec-hd">
+    <h2>
+      <span>跨因子风格轮动与风险收益结构</span>
+      <span class="ftw-sec-sub">捕捉短期风格切换与长期有效风险溢价</span>
+    </h2>
+  </div>
+
+  <div class="ftw-grid-2">
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>全因子多周期轮动热力矩阵 (1Wk ~ 5Yr)</h3>
+        <span class="ftw-panel-note">一眼识别短中长期领涨与反转风格</span>
+      </div>
+      <div id="chartRotHm" class="ftw-chart"></div>
+    </div>
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>5Y 风险收益象限图 (年化收益 vs 最大回撤 / Sharpe)</h3>
+        <span class="ftw-panel-note">气泡大小代表 |Sharpe| · 右上方为高性价比风格</span>
+      </div>
+      <div id="chartRiskRet" class="ftw-chart"></div>
+    </div>
+  </div>
+
+  <!-- 13x13 Factor L/S Correlation Matrix -->
+  <div class="ftw-sec-hd">
+    <h2>
+      <span>13×13 因子多空收益相关性矩阵 (L/S Factor Correlation)</span>
+      <span class="ftw-sec-sub">检视风格拥挤度与多因子正交分散空间（全行业周频多空收益计算）</span>
+    </h2>
+  </div>
+  <div class="ftw-panel">
+    <div id="chartFacCorr" class="ftw-chart-lg"></div>
+  </div>
+
+  <!-- Latest Q1 vs Q5 Representative Constituents -->
+  <div class="ftw-sec-hd">
+    <h2>
+      <span id="constTitle">当前最新 Q1 (最高暴露) vs Q5 (最低暴露) 代表成分股</span>
+      <span class="ftw-sec-sub">一键跳转至 CFND 相关性探测 或 SEAG 季节性热力图</span>
+    </h2>
+  </div>
+
+  <div class="ftw-grid-2">
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>Q1 最高暴露 Top 10 (Long Leg)</h3>
+        <span class="ftw-panel-note">当前最新 PIT 因子得分最高</span>
+      </div>
+      <div class="ftw-tbl-wrap" id="q1TableWrap"></div>
+    </div>
+    <div class="ftw-panel">
+      <div class="ftw-panel-hd">
+        <h3>Q5 最低暴露 Bottom 10 (Short Leg)</h3>
+        <span class="ftw-panel-note">当前最新 PIT 因子得分最低</span>
+      </div>
+      <div class="ftw-tbl-wrap" id="q5TableWrap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

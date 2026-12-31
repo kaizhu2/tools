@@ -1,0 +1,92 @@
+name: Update FTW Factor Monitor Data
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # Weekly Sunday 07:05 BJT (Saturday 23:05 UTC)
+    - cron: '5 23 * * 6'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ftw
+  cancel-in-progress: false
+
+jobs:
+  update-ftw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout tools repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: pip install --quiet numpy
+
+      - name: Sync WorkBuddy 5Y PIT factor files & rebuild FTW
+        env:
+          WB_TOKEN: ${{ secrets.WORKBUDDY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WB_TOKEN:-}" ]; then
+            echo "WORKBUDDY_TOKEN not set; refreshing governance only."
+            exit 0
+          fi
+          mkdir -p /tmp/wb_sync/shared/bbg_5y
+          for p in shared/universe.json \
+                   shared/bbg_5y/prices_vol_mc_5y.csv.gz \
+                   shared/bbg_5y/fundamentals_5y.csv.gz \
+                   shared/bbg_5y/fundamentals_extra_5y.csv.gz \
+                   shared/bbg_5y/ntm_consensus_5y.csv.gz \
+                   shared/bbg_5y/short_interest_5y.csv.gz \
+                   shared/bbg_5y/sfc_hk_short_5y.csv.gz \
+                   shared/bbg_5y/earnings_surprise_5y.csv.gz; do
+            curl -fsSL -H "Authorization: token ${WB_TOKEN}" \
+              "https://raw.githubusercontent.com/kaizhu2/workbuddy/main/${p}" \
+              -o "/tmp/wb_sync/${p}"
+          done
+          python3 scripts/build_ftw_data.py --wb-dir /tmp/wb_sync
+
+      - name: Refresh L1 governance & run 9-gate parity audit
+        run: |
+          set -euo pipefail
+          python3 scripts/l1_governance.py
+          python3 scripts/audit_site_parity.py
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ftw/data shared/l1-governance.json updates.json
+          if git diff --cached --quiet; then
+            echo "No data changes"
+            exit 0
+          fi
+          git commit -m "data(ftw): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          pushed=0
+          for i in 1 2 3; do
+            git fetch origin main --depth=50
+            if ! git rebase --autostash -X theirs origin/main; then
+              git rebase --abort 2>/dev/null || true
+              sleep $((5 * i))
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep $((5 * i))
+          done
+          if [ "$pushed" -ne 1 ]; then
+            echo "Push failed after retries"
+            exit 1
+          fi

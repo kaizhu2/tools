@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:30",
+  "updated_at": "2026-12-31 11:36",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -112,6 +112,14 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
+    },
+    "eeo": {
+      "title": "一致预期与意面图 (EEO)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:34",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
     }
   }
 }

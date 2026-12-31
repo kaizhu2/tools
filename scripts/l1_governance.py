@@ -75,6 +75,12 @@ MODULE_SPECS = {
         "paths": ["mrr/data/mrr_snapshot.json"],
         "workflow": "update-cfnd.yml",
     },
+    "eeo": {
+        "title": "一致预期与意面图 (EEO)",
+        "cadence": "weekly",
+        "paths": ["eeo/data/eeo_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>一致预期与意面图 (EEO) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>EEO · 一致预期与评级</span></a>
+    <nav>
+      <a class="on" href="./index.html">一致预期 (EEO)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="eeo-wrap" id="eeoRoot">
+  <!-- Bloomberg EEO Control Bar -->
+  <div class="eeo-bar">
+    <div class="eeo-bar-row">
+      <div class="eeo-search">
+        <input id="tickerInput" type="text" autocomplete="off" placeholder="输入个股代码或名称（如 NVDA / META / 00700 / 茅台）">
+        <button id="tickerClear" class="eeo-clear" type="button" title="清空">×</button>
+        <div id="tickerDd" class="eeo-dd"></div>
+      </div>
+
+      <div class="eeo-seg" id="spagSeg" role="group" aria-label="意面图指标">
+        <button type="button" data-spag="eps" class="on">财年 EPS 意面图</button>
+        <button type="button" data-spag="sales">财年营收 Sales 意面图</button>
+        <button type="button" data-spag="pe">财年 P/E 意面图</button>
+      </div>
+
+      <button type="button" class="eeo-vbtn" id="btnExportCsv" style="margin-left:auto">导出一致预期 CSV</button>
+    </div>
+
+    <div class="eeo-bar-row">
+      <div class="eeo-chips" id="quickChips">
+        <span>热门标的:</span>
+        <button type="button" class="eeo-chip" data-code="NVDA">NVDA</button>
+        <button type="button" class="eeo-chip" data-code="META">META</button>
+        <button type="button" class="eeo-chip" data-code="AAPL">AAPL</button>
+        <button type="button" class="eeo-chip" data-code="MSFT">MSFT</button>
+        <button type="button" class="eeo-chip" data-code="00700">00700 腾讯</button>
+        <button type="button" class="eeo-chip" data-code="09988">09988 阿里</button>
+        <button type="button" class="eeo-chip" data-code="03690">03690 美团</button>
+        <button type="button" class="eeo-chip" data-code="600519.SH">600519 茅台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Consensus Diagnostics KPI Strip -->
+  <div class="eeo-kpis" id="kpiStrip"></div>
+
+  <!-- Consensus Revision Matrix Table -->
+  <div class="eeo-sec-hd">
+    <h2>
+      <span>EEO 盈利与营收一致预期修正总表 (Revision Matrix)</span>
+      <span class="eeo-sec-sub" id="tblSub"></span>
+    </h2>
+  </div>
+  <div class="eeo-panel">
+    <div class="eeo-tbl-wrap" id="revTableWrap"></div>
+  </div>
+
+  <!-- Row 1: FY26/27/28 Spaghetti Chart + Price vs NTM EPS Jaws Chart -->
+  <div class="eeo-grid-2">
+    <div class="eeo-panel">
+      <div class="eeo-panel-hd">
+        <h3 id="spagTitle">财年一致预期演变意面图 (FY26 / FY27 / FY28)</h3>
+        <span class="eeo-panel-note">识别卖方持续上修（右倾向上）与持续下修（右倾向下）</span>
+      </div>
+      <div id="chartSpag" class="eeo-chart"></div>
+    </div>
+    <div class="eeo-panel">
+      <div class="eeo-panel-hd">
+        <h3>股价 vs NTM EPS 剪刀差图 (Price vs Forward EPS)</h3>
+        <span class="eeo-panel-note">区分盈利驱动上涨 vs 纯粹拔估值行情</span>
+      </div>
+      <div id="chartJaws" class="eeo-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Analyst Dispersion (CV%) & Coverage + Target Price vs Price -->
+  <div class="eeo-grid-2">
+    <div class="eeo-panel">
+      <div class="eeo-panel-hd">
+        <h3>分析师预期分歧度 (CV%) 与覆盖家数演变</h3>
+        <span class="eeo-panel-note">CV = EPS StdDev / |NTM EPS| · 高分歧常伴随拐点与大波动</span>
+      </div>
+      <div id="chartDisp" class="eeo-chart"></div>
+    </div>
+    <div class="eeo-panel">
+      <div class="eeo-panel-hd">
+        <h3>卖方一致目标价 vs 实际股价 &amp; 隐含空间通道</h3>
+        <span class="eeo-panel-note">检验卖方目标价领先性或滞后追涨特征</span>
+      </div>
+      <div id="chartTp" class="eeo-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: BBG ANR Rating & Buy/Sell Recommendation Counts -->
+  <div class="eeo-sec-hd">
+    <h2>
+      <span>ANR 卖方综合评级 (1–5) 与 Buy / Sell 建议家数迁移</span>
+      <span class="eeo-sec-sub">5.0 = 一致强买 · 1.0 = 一致强卖 · 跟踪卖方情绪极值</span>
+    </h2>
+  </div>
+  <div class="eeo-panel">
+    <div id="chartAnr" class="eeo-chart"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

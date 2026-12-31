@@ -1,2 +1,18 @@
-# tools
-WorkBuddy Tools — 投研工具箱（与 workbuddy 主页格式与页面治理一致，首期上线 BBG CFND 相关性探测器）
+# WorkBuddy Tools · 投研工具箱
+
+独立部署的投研工具集合，主页格式、深浅色主题、涨跌色规范与 L1 数据治理均与 `kaizhu2/workbuddy` 保持完全一致，便于逐步扩展各类专业投研功能卡片。
+
+## 已上线工具卡片
+
+1. **相关性探测器 (`cfnd/`)** — 对标彭博 **CFND (Correlation Finder)**
+   - 覆盖 WorkBuddy 三地股票池 **1,494 只标的**（A股 392 / 港股 585 / 美股 517）及 5 年彭博 PIT 复权周收盘价。
+   - 支持市场/行业范围筛选、周频/月频切换、多计算窗口（13W–260W / 12M–60M）、Pearson/Spearman 算法切换。
+   - **双列展示**：左列为相关性最高 **Top 20**、右列为相关性最低/最负 **Bottom 20**，每张卡片内置迷你滚动相关性走势图及区间 H/L、β、Z-Score，支持一键切换表格视图与导出 CSV。
+   - **补充图表与分析**：多周期滚动相关性轨迹、归一化相对走势与价差 Z-Score、周收益率散点图与 OLS 回归、领先-滞后交叉相关性（-4W~+4W）、全池相关性分布直方图、分行业平均相关性排行及基准指数相关性、16×16 关联聚类热力图。
+
+## 页面治理与校验
+
+```bash
+python3 scripts/l1_governance.py
+python3 scripts/audit_site_parity.py
+```

@@ -1,0 +1,45 @@
+{
+  "updated_at": "2026-12-31 09:37",
+  "schema_version": "1.1.0",
+  "fx": {
+    "USDCNY": 6.7017,
+    "HKDCNY": 0.8563,
+    "USDHKD": 7.8263,
+    "asof": "2026-12-31"
+  },
+  "color_convention": {
+    "default_mode": "hk"
+  },
+  "data_quality_gates": {
+    "stale_warn_days": 3,
+    "stale_critical_days": 7,
+    "cadence_thresholds": {
+      "live": {
+        "ok_days": null,
+        "warn_days": null
+      },
+      "daily": {
+        "ok_days": 3,
+        "warn_days": 7
+      },
+      "weekly": {
+        "ok_days": 8,
+        "warn_days": 15
+      },
+      "manual": {
+        "ok_days": 7,
+        "warn_days": 14
+      }
+    }
+  },
+  "health": {
+    "cfnd": {
+      "title": "相关性探测器 (CFND)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 09:33",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    }
+  }
+}

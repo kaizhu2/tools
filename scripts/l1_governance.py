@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""
+WorkBuddy Tools — L1 Governance & Freshness Manifest Builder.
+Generates shared/l1-governance.json and updates.json with the exact same schema
+used by kaizhu2/workbuddy so index.html and shared/l1-governance.js work identically.
+"""
+import json
+import os
+import re
+import subprocess
+from datetime import datetime, timezone, timedelta
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BJT = timezone(timedelta(hours=8))
+
+# Register every homepage tool card here (Single Source of Truth)
+MODULE_SPECS = {
+    "cfnd": {
+        "title": "相关性探测器 (CFND)",
+        "cadence": "weekly",
+        "paths": ["cfnd/data/cfnd_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
+}
+
+DEFAULT_FX = {
+    "USDCNY": 6.7017,
+    "HKDCNY": 0.8563,
+    "USDHKD": 7.8263,
+    "asof": datetime.now(BJT).strftime("%Y-%m-%d"),
+}
+
+CADENCE_THRESHOLDS = {
+    "live": {"ok_days": None, "warn_days": None},
+    "daily": {"ok_days": 3, "warn_days": 7},
+    "weekly": {"ok_days": 8, "warn_days": 15},
+    "manual": {"ok_days": 7, "warn_days": 14},
+}
+
+
+def extract_payload_ts(abs_path):
+    """Scan both head 4KB and tail 4KB of JSON data files for updated_at / generated_at."""
+    if not os.path.exists(abs_path):
+        return None
+    size = os.path.getsize(abs_path)
+    chunks = []
+    with open(abs_path, "rb") as f:
+        chunks.append(f.read(4096))
+        if size > 4096:
+            f.seek(max(0, size - 4096))
+            chunks.append(f.read(4096))
+    text = b"\n".join(chunks).decode("utf-8", errors="ignore")
+    for key in ("updated_at", "generated_at", "asof_date"):
+        m = re.search(rf'"{key}"\s*:\s*"(\d{{4}}-\d{{2}}-\d{{2}}(?:[ T]\d{{2}}:\d{{2}})?)"', text)
+        if m:
+            return m.group(1).replace("T", " ")
+    return None
+
+
+def extract_git_ts(rel_path):
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "-1", "--format=%cI", "--", rel_path],
+            cwd=REPO_ROOT,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if out:
+            dt = datetime.fromisoformat(out.replace("Z", "+00:00")).astimezone(BJT)
+            return dt.strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        pass
+    return None
+
+
+def parse_ts(s):
+    if not s:
+        return None
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s[:len(fmt) + 2].strip(), fmt).replace(tzinfo=BJT)
+        except ValueError:
+            continue
+    return None
+
+
+def compute_status(ts_str, cadence, now_bjt):
+    if cadence == "live":
+        return "ok", "实时"
+    dt = parse_ts(ts_str)
+    if dt is None:
+        return "warn", "未知"
+    age_days = max(0.0, (now_bjt - dt).total_seconds() / 86400.0)
+    th = CADENCE_THRESHOLDS.get(cadence, CADENCE_THRESHOLDS["daily"])
+    if age_days <= th["ok_days"]:
+        return "ok", "正常"
+    if age_days <= th["warn_days"]:
+        return "warn", f"偏旧({int(age_days)}天)"
+    return "stale", f"过期({int(age_days)}天)"
+
+
+def main():
+    now_bjt = datetime.now(BJT)
+    now_str = now_bjt.strftime("%Y-%m-%d %H:%M")
+
+    health = {}
+    updates_items = {}
+
+    for mod_id, spec in MODULE_SPECS.items():
+        best_ts = None
+        best_dt = None
+        for rel in spec["paths"]:
+            abs_p = os.path.join(REPO_ROOT, rel)
+            for cand in (extract_payload_ts(abs_p), extract_git_ts(rel)):
+                cdt = parse_ts(cand)
+                if cdt and (best_dt is None or cdt > best_dt):
+                    best_dt = cdt
+                    best_ts = cand
+        st, lbl = compute_status(best_ts, spec["cadence"], now_bjt)
+        health[mod_id] = {
+            "title": spec["title"],
+            "cadence": spec["cadence"],
+            "updated_at": best_ts or now_str,
+            "status": st,
+            "label": lbl,
+            "workflow": spec.get("workflow", ""),
+        }
+        updates_items[mod_id] = best_ts or now_str
+
+    gov = {
+        "updated_at": now_str,
+        "schema_version": "1.1.0",
+        "fx": DEFAULT_FX,
+        "color_convention": {"default_mode": "hk"},
+        "data_quality_gates": {
+            "stale_warn_days": 3,
+            "stale_critical_days": 7,
+            "cadence_thresholds": CADENCE_THRESHOLDS,
+        },
+        "health": health,
+    }
+
+    updates = {
+        "updated_at": now_str,
+        "items": updates_items,
+    }
+
+    gov_path = os.path.join(REPO_ROOT, "shared", "l1-governance.json")
+    upd_path = os.path.join(REPO_ROOT, "updates.json")
+    with open(gov_path, "w", encoding="utf-8") as f:
+        json.dump(gov, f, ensure_ascii=False, indent=2)
+    with open(upd_path, "w", encoding="utf-8") as f:
+        json.dump(updates, f, ensure_ascii=False, indent=2)
+
+    print(f"L1 governance updated ({len(health)} modules): {list(health.keys())}")
+    for k, v in health.items():
+        print(f"  {k}: status={v['status']} ({v['label']}) updated_at={v['updated_at']}")
+
+
+if __name__ == "__main__":
+    main()

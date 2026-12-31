@@ -1,0 +1,480 @@
+/*!
+ * theme-dark.css — 全站夜间模式统一覆盖层
+ *
+ * 【统一结构】所有页面按同一顺序引入本文件（位于页面自有 CSS 之后、</head> 前）：
+ *   [页面自有 CSS / common.css] → theme-dark.css → theme.js
+ * 全部夜间规则集中在本文件，按「变量 → 基础 → 通用组件 → 页面专属」分层，
+ * 日后只需改一处即可统一调整全站夜间外观。
+ *
+ * 【显示效果不变】所有规则仅在 [data-theme="dark"] 下生效，日间(light)完全不受影响。
+ *
+ * 【变量兜底】未引入 common.css 的页面在 :root 也具备同名变量，确保覆盖生效。
+ */
+
+/* ============ 0. 兜底变量 ============
+ * 仅为「既未引 common.css、也无自身 :root」的极少数页面提供与全站一致的中性变量。
+ * 关键：值必须与各页面日间定义完全一致，且不含语义色（--blue/--gold/--long 等），
+ * 否则后置加载会覆盖独立页面自己的 :root，破坏日间显示效果。
+ * 语义色一律只在下方 [data-theme="dark"] 块中定义，日间不介入。 */
+:root{
+  --bg:#f6f7f9; --panel:#fff; --panel2:#fbfcfd; --panel3:#f2f5f8;
+  --ink:#101418; --ink2:#3d4750; --ink3:#6b7580;
+  --line:#e3e6ea; --line2:#eef1f4;
+  --shadow:0 1px 2px rgba(16,20,24,.05),0 6px 18px rgba(16,20,24,.05);
+}
+
+/* ============ 1. 夜间语义变量 ============ */
+:root[data-theme="dark"]{
+  --bg:#0f1419; --panel:#181f26; --panel2:#1d252e; --panel3:#222c36;
+  --ink:#e6edf3; --ink2:#b8c4d0; --ink3:#8b98a6;
+  --line:#2b3541; --line2:#232c36;
+  --long:#e0534b; --short:#3fbc86; --gold:#d4ac5a; --blue:#6fa8d6;
+  --purple:#9b88cf; --teal:#4fb5b1;
+  /* 彩色语义标签：深底 + 亮字 */
+  --tag-red-bg:#4a2220; --tag-red-fg:#ff9b95;
+  --tag-org-bg:#4a3820; --tag-org-fg:#ffc27a;
+  --tag-grn-bg:#1e4032; --tag-grn-fg:#7fe0ae;
+  --tag-blu-bg:#20384d; --tag-blu-fg:#8fc2ee;
+  --tag-pur-bg:#352d4d; --tag-pur-fg:#c0b0ef;
+  --tag-teal-bg:#173d40; --tag-teal-fg:#7be3df;
+  --tag-gry-bg:#2b3541; --tag-gry-fg:#c4cfd9;
+  --blue-active:#2563a6; --blue-active-bd:#4c93d6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+/* ============ 2. 基础层：页面 / header / 卡片 / 表格 / 表单 ============ */
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body{
+  background:var(--bg) !important; color:var(--ink);
+}
+:root[data-theme="dark"] header{
+  background:var(--panel) !important;
+  border-bottom-color:var(--line) !important;
+  color:var(--ink);
+}
+:root[data-theme="dark"] header .logo,
+:root[data-theme="dark"] header .logo span{color:var(--ink)}
+:root[data-theme="dark"] header .hd-meta,
+:root[data-theme="dark"] header .hdmeta{color:var(--ink3)}
+:root[data-theme="dark"] header .hd-meta b,
+:root[data-theme="dark"] header .hdmeta b{color:var(--ink2)}
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .site-foot{background:var(--panel) !important;color:var(--ink2) !important;border-color:var(--line) !important}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .box,
+:root[data-theme="dark"] .section,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .tbl-wrap,
+:root[data-theme="dark"] .chart,
+:root[data-theme="dark"] .chart-box{
+  background:var(--panel) !important; border-color:var(--line) !important; color:var(--ink);
+}
+:root[data-theme="dark"] table{background:var(--panel) !important;color:var(--ink);border-color:var(--line) !important}
+:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:var(--line) !important;color:var(--ink2)}
+:root[data-theme="dark"] thead th,
+:root[data-theme="dark"] tr:nth-child(even){background:var(--panel2) !important}
+:root[data-theme="dark"] tbody tr:hover,
+:root[data-theme="dark"] tr.clickable:hover td{background:var(--panel3) !important}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select{
+  background:var(--panel2) !important;color:var(--ink) !important;border-color:var(--line) !important;
+}
+:root[data-theme="dark"] [class*="echart"],:root[data-theme="dark"] .ec{background:transparent !important}
+:root[data-theme="dark"] .mut,:root[data-theme="dark"] .muted{color:var(--ink3) !important}
+:root[data-theme="dark"] code{background:var(--panel3) !important;color:var(--ink2) !important}
+:root[data-theme="dark"] a{color:var(--blue)}
+
+/* ============ 3. 通用组件层：面板底色 / 激活态 / 标签 / 按钮 ============ */
+/* 3.1 浅灰卡片/说明块/容器 → 暗面板 */
+:root[data-theme="dark"] .kpi,
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .note-box,
+:root[data-theme="dark"] .disc,
+:root[data-theme="dark"] .state-box,
+:root[data-theme="dark"] .rec-col,
+:root[data-theme="dark"] .smooth-ctl,
+:root[data-theme="dark"] .ov-level-tabs,
+:root[data-theme="dark"] .calc-box,
+:root[data-theme="dark"] .ibox,
+:root[data-theme="dark"] .mc-cell,
+:root[data-theme="dark"] .mc-cnt,
+:root[data-theme="dark"] .al-empty,
+:root[data-theme="dark"] .quad,
+:root[data-theme="dark"] .nd,
+:root[data-theme="dark"] .trade,
+:root[data-theme="dark"] .pcard,
+:root[data-theme="dark"] .wl,
+:root[data-theme="dark"] .fgroup,
+:root[data-theme="dark"] .oi-hd,
+:root[data-theme="dark"] .range,
+:root[data-theme="dark"] .seg,
+:root[data-theme="dark"] .mtabs,
+:root[data-theme="dark"] .toast,
+:root[data-theme="dark"] .updmsg,
+:root[data-theme="dark"] .selbar,
+:root[data-theme="dark"] .detail-drawer,
+:root[data-theme="dark"] .callout,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .tip,
+:root[data-theme="dark"] [class*="hint-box"],
+:root[data-theme="dark"] [class*="callout"]{
+  background:var(--panel2) !important;
+  color:var(--ink2) !important;
+  border-color:var(--line) !important;
+}
+:root[data-theme="dark"] .callout,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .tip,
+:root[data-theme="dark"] [class*="hint-box"],
+:root[data-theme="dark"] [class*="callout"]{border-color:var(--gold) !important}
+
+/* 3.2 白色实体卡片（文字用变量，背景必须转暗，否则白底浅字） */
+:root[data-theme="dark"] .pick,
+:root[data-theme="dark"] .tw,
+:root[data-theme="dark"] .tw.tall,
+:root[data-theme="dark"] .row,
+:root[data-theme="dark"] .fgroup.mk,
+:root[data-theme="dark"] .cat-tab,
+:root[data-theme="dark"] .stock-item,
+:root[data-theme="dark"] .detail-drawer{
+  background:var(--panel) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+:root[data-theme="dark"] .pick .fact span{
+  background:var(--panel3) !important;color:var(--ink2) !important;
+}
+
+/* 3.3 普通按钮/分段/筛选片 → 暗面板（必须位于 3.4 激活态之前，避免覆盖选中高亮） */
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] .btn,
+:root[data-theme="dark"] .btn2,
+:root[data-theme="dark"] .btn-sec,
+:root[data-theme="dark"] .btn-mini,
+:root[data-theme="dark"] .btn-ghost,
+:root[data-theme="dark"] .btn-update,
+:root[data-theme="dark"] .chip,
+:root[data-theme="dark"] .tab,
+:root[data-theme="dark"] .sub-tab,
+:root[data-theme="dark"] .gtab,
+:root[data-theme="dark"] .filter,
+:root[data-theme="dark"] .pill,
+:root[data-theme="dark"] .ctab,
+:root[data-theme="dark"] .mtab,
+:root[data-theme="dark"] .yt-tab,
+:root[data-theme="dark"] .ap-tab,
+:root[data-theme="dark"] .ap-dtab,
+:root[data-theme="dark"] .se-mtab,
+:root[data-theme="dark"] .se-ctab,
+:root[data-theme="dark"] .rot-tab,
+:root[data-theme="dark"] .tmb,
+:root[data-theme="dark"] .etype,
+:root[data-theme="dark"] .expchip,
+:root[data-theme="dark"] .btn-reset,
+:root[data-theme="dark"] .rs-toggle,
+:root[data-theme="dark"] .tbtn,
+:root[data-theme="dark"] .zbtn,
+:root[data-theme="dark"] .fbtn,
+:root[data-theme="dark"] .mkt-btn,
+:root[data-theme="dark"] .sv5-fbtn{
+  background:var(--panel2) !important;
+  border-color:var(--line) !important;
+  color:var(--ink2) !important;
+}
+:root[data-theme="dark"] button:hover,
+:root[data-theme="dark"] .btn:hover,
+:root[data-theme="dark"] .btn-sec:hover,
+:root[data-theme="dark"] .btn-mini:hover,
+:root[data-theme="dark"] .btn-reset:hover,
+:root[data-theme="dark"] .chip:hover,
+:root[data-theme="dark"] .pill:hover,
+:root[data-theme="dark"] .tab:hover,
+:root[data-theme="dark"] .sub-tab:hover{
+  background:var(--panel3) !important;
+  color:var(--ink) !important;
+}
+
+/* 3.5 全站语义标签 / 徽章 / 状态片：深底亮字高对比，保留红/绿/蓝/金/紫/青语义色相 */
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .b-neu,
+:root[data-theme="dark"] .tag.neu,
+:root[data-theme="dark"] .tag.ot,
+:root[data-theme="dark"] .tag.sec,
+:root[data-theme="dark"] .tag2,
+:root[data-theme="dark"] .t-gry,
+:root[data-theme="dark"] .pill.us,
+:root[data-theme="dark"] .pill.r-hold,
+:root[data-theme="dark"] .view-head .chip{
+  background:var(--tag-gry-bg) !important;
+  color:var(--tag-gry-fg) !important;
+  border-color:#3a4654 !important;
+}
+:root[data-theme="dark"] .view-head .chip b{color:var(--ink) !important}
+
+/* 红系（多头/热门/告警/买入） */
+:root[data-theme="dark"] .tag.lo,
+:root[data-theme="dark"] .tag.hot,
+:root[data-theme="dark"] .tag.buy,
+:root[data-theme="dark"] .pill.hot,
+:root[data-theme="dark"] .pill.a,
+:root[data-theme="dark"] .pill.t-up,
+:root[data-theme="dark"] .pill.r-sbuy,
+:root[data-theme="dark"] .t-red,
+:root[data-theme="dark"] .tag2.warn,
+:root[data-theme="dark"] .tag2.hot,
+:root[data-theme="dark"] .badge-break,
+:root[data-theme="dark"] .mini-tag.warn{
+  background:var(--tag-red-bg) !important;
+  color:var(--tag-red-fg) !important;
+  border-color:rgba(255,155,149,.32) !important;
+}
+
+/* 绿系（空头/冷门/达标/卖出） */
+:root[data-theme="dark"] .tag.sh,
+:root[data-theme="dark"] .tag.cold,
+:root[data-theme="dark"] .tag.sell,
+:root[data-theme="dark"] .pill.good,
+:root[data-theme="dark"] .t-grn,
+:root[data-theme="dark"] .tag2.ok,
+:root[data-theme="dark"] .badge-bmo{
+  background:var(--tag-grn-bg) !important;
+  color:var(--tag-grn-fg) !important;
+  border-color:rgba(127,224,174,.30) !important;
+}
+
+/* 涨跌动态语义（自动跟随 colorscheme.css 红涨绿跌 / 绿涨红跌） */
+:root[data-theme="dark"] .tag.up,
+:root[data-theme="dark"] .tag.a,
+:root[data-theme="dark"] .tag.provided,
+:root[data-theme="dark"] .chip-bull{
+  background:var(--up-bg, rgba(224,83,75,.20)) !important;
+  color:var(--up, #ff9b95) !important;
+  border-color:transparent !important;
+}
+:root[data-theme="dark"] .tag.down,
+:root[data-theme="dark"] .chip-bear{
+  background:var(--down-bg, rgba(63,188,134,.20)) !important;
+  color:var(--down, #7fe0ae) !important;
+  border-color:transparent !important;
+}
+
+/* 蓝系（港股/信息/主要分类） */
+:root[data-theme="dark"] .tag.bl,
+:root[data-theme="dark"] .tag.hk,
+:root[data-theme="dark"] .tag.top200,
+:root[data-theme="dark"] .tag.sp,
+:root[data-theme="dark"] .pill.cool,
+:root[data-theme="dark"] .t-blu,
+:root[data-theme="dark"] .tag2.blue,
+:root[data-theme="dark"] .fdbox .tagx,
+:root[data-theme="dark"] .l1-src-badge{
+  background:var(--tag-blu-bg) !important;
+  color:var(--tag-blu-fg) !important;
+  border-color:rgba(143,194,238,.30) !important;
+}
+
+/* 金/橙系（提示/重点/港股标签/指数） */
+:root[data-theme="dark"] .tag.gd,
+:root[data-theme="dark"] .tag.ai,
+:root[data-theme="dark"] .tag.pm,
+:root[data-theme="dark"] .tag.top_perf,
+:root[data-theme="dark"] .pill.warn,
+:root[data-theme="dark"] .pill.hk,
+:root[data-theme="dark"] .pill.t-gold,
+:root[data-theme="dark"] .pill.p-hold,
+:root[data-theme="dark"] .t-org,
+:root[data-theme="dark"] .tag2.top,
+:root[data-theme="dark"] .badge.idx,
+:root[data-theme="dark"] .ld-flag.warn{
+  background:var(--tag-org-bg) !important;
+  color:var(--tag-org-fg) !important;
+  border-color:rgba(255,194,122,.32) !important;
+}
+
+/* 紫系（状态/股权/策略标签） */
+:root[data-theme="dark"] .tag.pu,
+:root[data-theme="dark"] .tag.st,
+:root[data-theme="dark"] .t-pur{
+  background:var(--tag-pur-bg) !important;
+  color:var(--tag-pur-fg) !important;
+  border-color:rgba(192,176,239,.32) !important;
+}
+
+/* 青系（权益披露/特殊标记） */
+:root[data-theme="dark"] .tag.te{
+  background:var(--tag-teal-bg) !important;
+  color:var(--tag-teal-fg) !important;
+  border-color:rgba(123,227,223,.30) !important;
+}
+
+/* 3.4 激活态 / 选中态统一高亮：高对比深品牌蓝底白字（WCAG AA+ 6.1:1），位于 3.3 之后确保不被普通按钮覆盖 */
+:root[data-theme="dark"] :is(
+  button, a, .btn, .chip, .tab, .sub-tab, .gtab, .ctab, .mtab, .yt-tab,
+  .ap-tab, .ap-dtab, .se-mtab, .se-ctab, .rot-tab, .cat-tab, .navitem,
+  .filter, .pill, .tmb, .etype, .expchip, .tbtn, .zbtn, .fbtn, .mkt-btn,
+  .sv5-fbtn, .dim-tag, .fc-tag, .st-nav-btn, .sa-yr, .sa-co,
+  .seg button, .rt button, .tabs > button, .subtabs > button, .tabbar > button,
+  .th-subtabs button, .mkt-tabs button, .pagetabs button, .mktswitch button,
+  .en-seg button, .tbl-tools .tbtn, header nav a, header nav button, nav a, nav button
+):is(.on, .active, .sel, .selected, .cur, [aria-selected="true"], [aria-pressed="true"], [aria-current="page"]){
+  background:var(--blue-active) !important;
+  color:#fff !important;
+  border-color:var(--blue-active-bd) !important;
+  box-shadow:0 0 0 1px rgba(111,168,214,.35) !important;
+}
+:root[data-theme="dark"] :is(.on, .active, .sel, .selected, [aria-selected="true"]) :is(.cnt, .tabcnt, .se-mtab-n){
+  background:rgba(255,255,255,.18) !important;
+  color:#fff !important;
+}
+
+/* ============ 4. 页面专属层：各页面彩色语义标签（深底亮字，保留色相） ============ */
+/* option */
+:root[data-theme="dark"] .badge.hk{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .badge.ndx{background:var(--tag-grn-bg) !important;color:var(--tag-grn-fg) !important}
+:root[data-theme="dark"] .badge.mix{background:var(--tag-gry-bg) !important;color:var(--tag-gry-fg) !important}
+:root[data-theme="dark"] .act.ghost,:root[data-theme="dark"] .btn.ghost,
+:root[data-theme="dark"] .btn.sec{background:var(--panel2) !important;color:var(--blue) !important;border-color:var(--line) !important}
+/* crowding */
+:root[data-theme="dark"] .rec-stance.def{background:var(--tag-grn-bg) !important;color:var(--tag-grn-fg) !important}
+/* peband */
+:root[data-theme="dark"] .src.live,:root[data-theme="dark"] .src.live.keep{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .badge{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+/* ETF */
+:root[data-theme="dark"] .vd.flat{background:var(--tag-gry-bg) !important;color:var(--tag-gry-fg) !important}
+/* macro */
+:root[data-theme="dark"] .tag.line{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+/* announcement */
+:root[data-theme="dark"] .co,:root[data-theme="dark"] .co.di{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .sm{background:var(--tag-red-bg) !important;color:var(--tag-red-fg) !important}
+:root[data-theme="dark"] .row.imp1{background:var(--panel2) !important}
+/* lockup */
+:root[data-theme="dark"] .cd.cool{background:var(--tag-gry-bg) !important;color:var(--tag-gry-fg) !important}
+:root[data-theme="dark"] .cd.warm{background:var(--tag-red-bg) !important;color:var(--tag-red-fg) !important}
+:root[data-theme="dark"] .mtag.a,:root[data-theme="dark"] .ttag.holder,:root[data-theme="dark"] .ttag{background:var(--tag-red-bg) !important;color:var(--tag-red-fg) !important}
+:root[data-theme="dark"] .mtag.hk{background:var(--tag-pur-bg) !important;color:var(--tag-pur-fg) !important}
+:root[data-theme="dark"] .mtag.us{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .ttag.place{background:var(--tag-org-bg) !important;color:var(--tag-org-fg) !important}
+:root[data-theme="dark"] .ttag.corner,:root[data-theme="dark"] .ttag.incentive{background:var(--tag-grn-bg) !important;color:var(--tag-grn-fg) !important}
+/* compare */
+:root[data-theme="dark"] .sec-num{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .stock-item.sel{background:var(--tag-blu-bg) !important;color:#fff !important}
+/* rutongfenxi */
+:root[data-theme="dark"] .ah-tag.fast{background:var(--tag-grn-bg) !important;color:var(--tag-grn-fg) !important}
+:root[data-theme="dark"] .ah-tag.normal{background:var(--tag-blu-bg) !important;color:var(--tag-blu-fg) !important}
+:root[data-theme="dark"] .tl-name.inc{background:var(--tag-red-bg) !important;color:var(--tag-red-fg) !important}
+:root[data-theme="dark"] .tl-name.exc{background:var(--tag-grn-bg) !important;color:var(--tag-grn-fg) !important}
+/* 表格汇总行 / 高亮行（option 合计、lockup T-3 行等） */
+:root[data-theme="dark"] tfoot td,
+:root[data-theme="dark"] td.mono,
+:root[data-theme="dark"] td.strike,
+:root[data-theme="dark"] tr[style*="background"],
+:root[data-theme="dark"] tr[style*="rgb"]{background:var(--panel2) !important;color:var(--ink2) !important}
+/* 期权 cellbar 数据格（浅黄/浅底热力） */
+:root[data-theme="dark"] td.cellbar,
+:root[data-theme="dark"] td.mono.cellbar{background:var(--panel3) !important;color:var(--ink2) !important}
+/* 搜索框容器（sk-field 系列，白底） */
+:root[data-theme="dark"] .sk-field,
+:root[data-theme="dark"] .sk-field:focus-within{background:var(--panel2) !important;border-color:var(--line) !important}
+/* fraud 结果链接白底 */
+:root[data-theme="dark"] .res a,
+:root[data-theme="dark"] a[data-code],
+:root[data-theme="dark"] .hit a{background:var(--panel2) !important;color:var(--blue) !important}
+/* hkconnect 详情空面板 div / enhance.js 进度条占位（内联 background:#f2f4f6） */
+:root[data-theme="dark"] .detail-drawer div,
+:root[data-theme="dark"] .note-box div{background:transparent !important}
+:root[data-theme="dark"] div[style*="background:#f2f4f6"],
+:root[data-theme="dark"] div[style*="background: rgb(242, 244, 246)"]{background:var(--panel3) !important}
+/* fraud 示例股票链接白底 */
+:root[data-theme="dark"] .examples a{background:var(--panel2) !important;color:var(--blue) !important;border-color:var(--line) !important}
+/* rutongfenxi 持股 chip（紫/橙浅底） */
+:root[data-theme="dark"] .fc-chip{background:var(--tag-pur-bg) !important;color:var(--tag-pur-fg) !important}
+:root[data-theme="dark"] .fc-chip.near{background:var(--tag-org-bg) !important;color:var(--tag-org-fg) !important}
+/* events */
+:root[data-theme="dark"] .tabcnt{background:var(--panel3) !important;color:var(--ink2) !important}
+/* longshort 输入/铃铛 */
+:root[data-theme="dark"] .en-bell{background:var(--panel2) !important;color:var(--ink) !important;border-color:var(--line) !important}
+:root[data-theme="dark"] .en-bell:hover{background:var(--panel3) !important}
+/* 数据格高亮（期权 cellbar 等半透明，夜间保留即可） */
+
+/* ============ 5. 全局开关按钮自身 ============ */
+:root[data-theme="dark"] #themeToggle{
+  background:var(--panel2) !important;color:var(--ink) !important;border-color:var(--line) !important;
+}
+
+/* ============ 6. 行业研究与全站扩展组件夜间清晰度兜底 ============ */
+:root[data-theme="dark"][data-updown="cn"] { --up-bg: rgba(224,83,75,.18); --down-bg: rgba(63,188,134,.18); }
+:root[data-theme="dark"][data-updown="hk"] { --up-bg: rgba(63,188,134,.18); --down-bg: rgba(224,83,75,.18); }
+:root[data-theme="dark"] .l1-banner,
+:root[data-theme="dark"] .hero-r .hkpi,
+:root[data-theme="dark"] .gt,
+:root[data-theme="dark"] .cat .mkt,
+:root[data-theme="dark"] .chartbox,
+:root[data-theme="dark"] .upload-log,
+:root[data-theme="dark"] .en-kpi,
+:root[data-theme="dark"] .en-note,
+:root[data-theme="dark"] .en-seg,
+:root[data-theme="dark"] .upd-note,
+:root[data-theme="dark"] .tokbox,
+:root[data-theme="dark"] .sk-suggest,
+:root[data-theme="dark"] .co-tags span,
+:root[data-theme="dark"] .report blockquote {
+  background: var(--panel2) !important;
+  color: var(--ink2) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme="dark"] .l1-banner.danger {
+  background: var(--tag-red-bg) !important;
+  color: var(--tag-red-fg) !important;
+  border-color: rgba(255,155,149,.35) !important;
+}
+/* 弹窗/抽屉/表格行头/警告框/进度条轨道夜间兜底 */
+:root[data-theme="dark"] .modal-box,
+:root[data-theme="dark"] .en-drawer .panel,
+:root[data-theme="dark"] .info-card,
+:root[data-theme="dark"] .st-card,
+:root[data-theme="dark"] .summary .advice .hl {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme="dark"] .st-note,
+:root[data-theme="dark"] .st-table th,
+:root[data-theme="dark"] tbody td.rowh,
+:root[data-theme="dark"] .detail-row td,
+:root[data-theme="dark"] .rowhead,
+:root[data-theme="dark"] .kv .cell,
+:root[data-theme="dark"] .summary .advice,
+:root[data-theme="dark"] .panel .field.stock-field {
+  background: var(--panel2) !important;
+  color: var(--ink2) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme="dark"] .warn,
+:root[data-theme="dark"] .en-note.warn {
+  background: var(--tag-org-bg) !important;
+  color: var(--tag-org-fg) !important;
+  border-color: rgba(255,194,122,.35) !important;
+}
+:root[data-theme="dark"] .bar,
+:root[data-theme="dark"] .score-bar,
+:root[data-theme="dark"] .sc .bar,
+:root[data-theme="dark"] .fac-side .bar,
+:root[data-theme="dark"] .bar .tr,
+:root[data-theme="dark"] .rs .bar2,
+:root[data-theme="dark"] .sectable .bar,
+:root[data-theme="dark"] #rktable .bar,
+:root[data-theme="dark"] #rktable .bar.v2,
+:root[data-theme="dark"] .kpi .tip {
+  background: var(--panel3) !important;
+}
+:root[data-theme="dark"] [style*="background:#fff"],
+:root[data-theme="dark"] [style*="background: #fff"],
+:root[data-theme="dark"] [style*="background:#ffffff"],
+:root[data-theme="dark"] [style*="background: #ffffff"] {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+}

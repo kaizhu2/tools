@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>投研工具箱 · WorkBuddy Tools</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#101418; --ink2:#3d4750; --ink3:#6b7580;
+  --line:#e3e6ea; --line2:#eef1f4;
+  --long:#c8322b; --short:#1f8a5f; --gold:#a9812f; --blue:#2b5f8a; --purple:#5b4a8a; --teal:#2f7d7a;
+  --shadow:0 1px 2px rgba(16,20,24,.05),0 6px 18px rgba(16,20,24,.05);
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+
+/* header */
+header{background:linear-gradient(180deg,#fff 0%,#fbfcfd 100%);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:50}
+.hd{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:16px;letter-spacing:.2px;display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.logo i{width:9px;height:9px;border-radius:2px;background:var(--gold);display:inline-block;
+  box-shadow:0 0 0 3px rgba(169,129,47,.13)}
+.logo span{color:var(--ink3);font-weight:500;font-size:12px}
+
+.btn-reset{font:inherit;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--panel);
+  border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer;transition:.15s;
+  display:none;align-items:center;gap:5px;height:28px}
+.btn-reset:hover{border-color:#cfd6dd;color:var(--ink);background:#fbfcfd}
+.btn-reset.on{display:inline-flex}
+
+/* 右上角开关组：夜间 + 涨跌色 */
+#deskToggles{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap}
+#deskToggles button{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--line);
+  border-radius:8px;padding:5px 9px;font-size:13px;line-height:1;cursor:pointer;color:var(--ink);
+  white-space:nowrap;transition:background .15s}
+#deskToggles button:hover{background:#f0f2f5}
+#updownToggle{transition:background .18s,border-color .18s,box-shadow .18s}
+#updownToggle[data-updown="hk"]{background:rgba(18,135,74,.12);border-color:rgba(18,135,74,.45)}
+#updownToggle[data-updown="cn"]{background:rgba(200,50,43,.10);border-color:rgba(200,50,43,.40)}
+#updownToggle[data-updown="hk"]:hover{background:rgba(18,135,74,.22)}
+#updownToggle[data-updown="cn"]:hover{background:rgba(200,50,43,.20)}
+#updownToggle.flash{animation:udFlash .45s ease}
+@keyframes udFlash{0%{box-shadow:0 0 0 0 rgba(43,95,138,.55)}100%{box-shadow:0 0 0 9px rgba(43,95,138,0)}}
+
+/* nav cards — 页面中央的大卡片导航 */
+.navcards{max-width:1240px;margin:0 auto;min-height:calc(100vh - 180px);display:flex;flex-direction:column;padding:24px 0 80px}
+.grid{display:flex;flex-wrap:wrap;gap:14px;margin:0;align-items:stretch}
+.grid > .card{flex:0 0 calc((100% - 42px)/4);max-width:calc((100% - 42px)/4);min-width:0}
+@media(max-width:1180px){.grid > .card{flex-basis:calc((100% - 28px)/3);max-width:calc((100% - 28px)/3)}}
+@media(max-width:860px){.grid > .card{flex-basis:calc((100% - 14px)/2);max-width:calc((100% - 14px)/2)}}
+@media(max-width:600px){.grid > .card{flex-basis:100%;max-width:100%}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:18px 18px 16px;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  min-height:186px;transition:transform .18s,border-color .18s,box-shadow .18s,opacity .18s;color:var(--ink)}
+.card:hover{transform:translateY(-2px);border-color:#cfd6dd;box-shadow:0 2px 4px rgba(16,20,24,.05),0 14px 34px rgba(16,20,24,.10)}
+
+/* 卡片顶条按分组语义着色 */
+:root{
+  --grp-overview:#6355a8; --grp-flow:#2563a6; --grp-quant:#b58122;
+  --grp-fundamental:#1e845a; --grp-event:#c43b33; --grp-sector:#1f7a7c;
+}
+:root[data-theme="dark"]{
+  --grp-overview:#9b88cf; --grp-flow:#60a5fa; --grp-quant:#e0b054;
+  --grp-fundamental:#3fbc86; --grp-event:#e8635b; --grp-sector:#4fb5b1;
+}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3.5px;background:var(--line)}
+.card[data-group="overview"]::before{background:var(--grp-overview)}
+.card[data-group="flow"]::before{background:var(--grp-flow)}
+.card[data-group="quant"]::before{background:var(--grp-quant)}
+.card[data-group="fundamental"]::before{background:var(--grp-fundamental)}
+.card[data-group="event"]::before{background:var(--grp-event)}
+.card[data-group="sector"]::before{background:var(--grp-sector)}
+
+.cnum{font-size:10.5px;letter-spacing:1px;color:var(--ink3);font-weight:700;padding-right:34px;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow:visible}
+.cnum .no{color:var(--ink3);font-variant-numeric:tabular-nums;transition:color .3s}
+.cnum .sep{color:#c3cad2}
+.cnum .lbl{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.ct{font-size:17px;font-weight:700;letter-spacing:-.3px;margin:7px 0 2px;
+  border-radius:6px;padding:1px 4px;margin-left:-4px;outline:none;transition:background .15s,box-shadow .15s;
+  word-break:break-word}
+.ct:hover{background:#f6f8fa}
+.ct.editing{background:var(--panel);box-shadow:0 0 0 2px rgba(43,95,138,.35);cursor:text}
+.ct:focus{outline:none}
+.ce{font-size:11px;color:var(--ink3);letter-spacing:.6px;text-transform:uppercase}
+.cd{font-size:12px;color:var(--ink2);line-height:1.68;margin:10px 0 0}
+.cd b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.tag{display:inline-flex;align-items:center;font-size:10px;padding:2px 6px;border-radius:5px;
+  background:#f0f2f5;color:var(--ink2);font-weight:600;letter-spacing:.2px}
+.tag.lo{background:rgba(200,50,43,.08);color:var(--long)}
+.tag.sh{background:rgba(31,138,95,.09);color:var(--short)}
+.tag.gd{background:rgba(169,129,47,.10);color:var(--gold)}
+.tag.bl{background:rgba(43,95,138,.09);color:var(--blue)}
+.tag.pu{background:rgba(91,74,138,.10);color:var(--purple)}
+.tag.te{background:rgba(47,125,122,.10);color:var(--teal)}
+.cfoot{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:8px;font-size:12px;
+  color:var(--blue);font-weight:600}
+.cfoot span{transition:.15s}
+.card:hover .cfoot>span:last-child{transform:translateX(3px)}
+.cfoot .cupd{margin-right:auto;color:var(--ink3);font-weight:500;font-size:11px;white-space:nowrap}
+.cfoot .cupd b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 拖拽把手 */
+.grip{position:absolute;top:14px;right:12px;width:22px;height:22px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:#b8c1ca;cursor:grab;
+  opacity:0;transition:.15s;background:transparent;border:0;padding:0;font:inherit}
+.card:hover .grip,.card:focus-within .grip{opacity:1}
+.grip:hover{background:#f0f2f5;color:var(--ink2)}
+.grip:active{cursor:grabbing}
+.grip svg{width:13px;height:13px;fill:currentColor}
+.card.dragging{opacity:.5;cursor:grabbing}
+.card.dropzone{outline:2px dashed rgba(43,95,138,.45);outline-offset:3px;border-color:#cfd6dd}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+@media(hover:none){.grip{opacity:1}}
+
+/* 分组筛选导航 */
+#groupNav{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+@media(max-width:768px){
+  #groupNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%;padding:2px 0 3px;gap:5px}
+  #groupNav::-webkit-scrollbar{display:none}
+  #groupNav a{flex-shrink:0;padding:6px 10px;font-size:12px;min-height:32px}
+  .card{min-height:142px;padding:14px 14px 12px}
+}
+#groupNav a{font-size:11.5px;color:var(--ink3);padding:4px 9px;border-radius:7px;font-weight:600;white-space:nowrap;line-height:1.5;display:inline-flex;align-items:center;gap:5px}
+#groupNav a:hover{background:#f0f2f5;color:var(--ink)}
+#groupNav a.on{background:var(--ink);color:#fff}
+#groupNav a .gc{opacity:.55;font-size:10px;margin-left:3px;font-variant-numeric:tabular-nums}
+#groupNav a.on .gc{opacity:.75}
+#groupNav a .gd-dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+#groupNav a.on .gd-dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.65)}
+
+/* 全局标的直达下拉联想 */
+.qjump-wrap{position:relative;display:inline-flex;align-items:center}
+.qjump-dd{position:absolute;left:0;top:34px;width:340px;max-height:280px;overflow-y:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px rgba(16,20,24,.14);
+  z-index:90;display:none;padding:4px}
+.qjump-dd.open{display:block}
+.qjump-item{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--ink)}
+.qjump-item:hover,.qjump-item.act{background:var(--panel2,#f2f5f8)}
+.qjump-code{font-weight:700;font-variant-numeric:tabular-nums;min-width:74px;color:var(--blue)}
+.qjump-mkt{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(43,95,138,.10);color:var(--blue)}
+.qjump-sec{margin-left:auto;font-size:11px;color:var(--ink3)}
+</style>
+<link rel="stylesheet" href="./common.css">
+<link rel="stylesheet" href="./shared/unified-ui.css">
+<link rel="stylesheet" href="./colorscheme.css">
+<link rel="stylesheet" href="./theme-dark.css">
+<script src="./theme.js?v=3"></script>
+<script src="./shared/wb-utils.js"></script>
+<script src="./shared/unified-fetch.js"></script>
+<script src="./shared/l1-governance.js"></script>
+<style id="wb-auto-dark">
+:root[data-theme="dark"] header{background:var(--panel) !important}
+:root[data-theme="dark"] .btn-reset{background:var(--panel) !important}
+:root[data-theme="dark"] .btn-reset:hover{background:var(--panel2) !important;border-color:var(--line) !important}
+:root[data-theme="dark"] #deskToggles button:hover{background:var(--panel3) !important}
+:root[data-theme="dark"] .card:hover{border-color:var(--line) !important}
+:root[data-theme="dark"] .ct:hover{background:var(--panel2) !important}
+:root[data-theme="dark"] .tag{background:var(--panel3) !important}
+:root[data-theme="dark"] .grip:hover{background:var(--panel3) !important}
+:root[data-theme="dark"] #groupNav a:hover{background:var(--panel3) !important}
+:root[data-theme="dark"] .qjump-dd{background:var(--panel) !important;border-color:var(--line) !important}
+:root[data-theme="dark"] .qjump-item:hover,:root[data-theme="dark"] .qjump-item.act{background:var(--panel2) !important}
+</style>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="./index.html"><i></i>WORKBUDDY TOOLS <span>投研工具箱</span></a>
+    <nav id="groupNav">
+      <a class="on" href="#" data-group="all">全部 <span class="gc">1</span></a>
+      <a href="#" data-group="quant"><i class="gd-dot" style="background:var(--grp-quant)"></i>量化与关联 <span class="gc">1</span></a>
+      <a href="#" data-group="flow"><i class="gd-dot" style="background:var(--grp-flow)"></i>资金与交易 <span class="gc">0</span></a>
+      <a href="#" data-group="fundamental"><i class="gd-dot" style="background:var(--grp-fundamental)"></i>估值与基本面 <span class="gc">0</span></a>
+      <a href="#" data-group="overview"><i class="gd-dot" style="background:var(--grp-overview)"></i>组合与风控 <span class="gc">0</span></a>
+    </nav>
+    <div class="asof">
+      <button class="btn-reset" id="resetOrder" type="button" title="清除自定义顺序">恢复默认</button>
+    </div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="l1QuickBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:12.5px">
+    <span style="font-weight:700;color:var(--ink)">全局标的直达</span>
+    <div class="qjump-wrap">
+      <input id="l1TickerInput" type="text" autocomplete="off" placeholder="输入代码 / 简称（如 00700 / 腾讯 / NVDA / 茅台）" style="height:30px;padding:0 10px;border:1px solid var(--line);border-radius:7px;font:inherit;width:280px;background:var(--panel2);color:var(--ink)">
+      <div id="qjumpDd" class="qjump-dd"></div>
+    </div>
+    <select id="l1TargetSelect" style="height:30px;padding:0 8px;border:1px solid var(--line);border-radius:7px;font:inherit;background:var(--panel2);color:var(--ink)">
+      <option value="./cfnd/?code=">相关性探测器 (CFND)</option>
+    </select>
+    <button id="l1JumpBtn" type="button" class="btn" style="height:30px;padding:0 12px;font-size:12px">直达 →</button>
+    <span id="l1GovSummary" style="margin-left:auto;color:var(--ink3);font-size:11.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></span>
+  </div>
+
+  <div class="navcards">
+    <div class="grid" id="cardGrid">
+      <a class="card" href="./cfnd/" data-id="cfnd" data-group="quant">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">01</span><span class="sep">/</span><span class="lbl">BBG CFND · CORRELATION FINDER</span></div>
+        <div class="ct" spellcheck="false" data-default="相关性探测器 (CFND)" title="双击可修改名称">相关性探测器 (CFND)</div>
+        <div class="ce">Cross-Market Correlation Finder</div>
+        <div class="cd">对标彭博 <b>CFND</b>：输入 WorkBuddy 三地股票池任意标的，双列呈现 <b>正相关 Top 20 与 低/负相关 Bottom 20</b>（含滚动迷你走势与 H/L 极值），配滚动相关性、价差 Z-Score、OLS 回归、领先滞后与聚类热力图。</div>
+        <div class="tags">
+          <span class="tag gd">BBG CFND 对标</span>
+          <span class="tag bl">三地 1,494 只 · 5Y PIT</span>
+          <span class="tag pu">双列 Top/Bottom 20</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'wbtools_card_order_v1';
+  var TKEY = 'wbtools_card_titles_v1';
+  var grid = document.getElementById('cardGrid');
+  var btn = document.getElementById('resetOrder');
+  var groupNav = document.getElementById('groupNav');
+  var dragging = null, pointerId = null, startX = 0, startY = 0, armed = false;
+
+  function cards(){ return Array.prototype.slice.call(grid.querySelectorAll('.card')); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function renumber(){
+    cards().forEach(function(c, i){
+      var no = c.querySelector('.cnum .no');
+      if(no) no.textContent = pad(i + 1);
+    });
+  }
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(cards().map(function(c){ return c.dataset.id; })));
+      btn.classList.add('on');
+    }catch(e){}
+  }
+  function restore(){
+    try{
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(!Array.isArray(saved) || !saved.length) return;
+      var map = {};
+      cards().forEach(function(c){ map[c.dataset.id] = c; });
+      saved.forEach(function(id){ if(map[id]) grid.appendChild(map[id]); });
+      btn.classList.add('on');
+    }catch(e){}
+  }
+  function applyTitles(){
+    try{
+      var saved = JSON.parse(localStorage.getItem(TKEY) || 'null');
+      if(!saved) return;
+      cards().forEach(function(c){
+        var t = c.querySelector('.ct');
+        if(t && saved[c.dataset.id]){ t.textContent = saved[c.dataset.id]; btn.classList.add('on'); }
+      });
+    }catch(e){}
+  }
+  function saveTitles(){
+    var obj = {};
+    cards().forEach(function(c){
+      var t = c.querySelector('.ct');
+      if(t && t.textContent.trim() !== (t.dataset.default || '')) obj[c.dataset.id] = t.textContent.trim();
+    });
+    try{ localStorage.setItem(TKEY, JSON.stringify(obj)); }catch(e){}
+    if(Object.keys(obj).length) btn.classList.add('on');
+  }
+
+  /* 双击改名 */
+  function isEditing(el){ return el && el.classList.contains('editing'); }
+  function startEdit(el){
+    el.classList.add('editing');
+    el.setAttribute('contenteditable', 'true');
+    document.body.classList.add('is-editing');
+    el.focus();
+  }
+  function endEdit(el){
+    if(!isEditing(el)) return;
+    el.classList.remove('editing');
+    el.removeAttribute('contenteditable');
+    document.body.classList.remove('is-editing');
+    if(!el.textContent.trim()) el.textContent = el.dataset.default || '';
+    saveTitles();
+  }
+  grid.addEventListener('dblclick', function(e){
+    var t = e.target.closest('.ct');
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    startEdit(t);
+  }, true);
+  grid.addEventListener('blur', function(e){
+    if(e.target && e.target.classList && e.target.classList.contains('ct')) endEdit(e.target);
+  }, true);
+  grid.addEventListener('keydown', function(e){
+    if(e.target && e.target.classList && e.target.classList.contains('ct') && e.key === 'Enter'){
+      e.preventDefault(); e.target.blur();
+    }
+  }, true);
+
+  btn.addEventListener('click', function(){
+    try{ localStorage.removeItem(KEY); localStorage.removeItem(TKEY); }catch(e){}
+    cards().sort(function(a,b){ return a.dataset.idx - b.dataset.idx; }).forEach(function(c){ grid.appendChild(c); });
+    cards().forEach(function(c){ var t = c.querySelector('.ct'); if(t) t.textContent = t.dataset.default || t.textContent; });
+    btn.classList.remove('on');
+    renumber();
+    applyFilter('all');
+  });
+  cards().forEach(function(c,i){ c.dataset.idx = i; });
+
+  /* 拖动排序 */
+  function afterElement(x, y){
+    var list = cards().filter(function(c){ return c !== dragging && c.style.display !== 'none'; });
+    var best = null, bestDist = Infinity;
+    list.forEach(function(c){
+      var r = c.getBoundingClientRect();
+      var dx = x - (r.left + r.width/2), dy = y - (r.top + r.height/2);
+      var d = dx*dx + dy*dy;
+      if(d < bestDist){ bestDist = d; best = c; }
+    });
+    if(!best) return null;
+    var r = best.getBoundingClientRect();
+    var sameRow = Math.abs(y - (r.top + r.height/2)) < r.height/2;
+    var before = sameRow ? (x < r.left + r.width/2) : (y < r.top + r.height/2);
+    return before ? best : best.nextElementSibling;
+  }
+  grid.addEventListener('pointerdown', function(e){
+    var grip = e.target.closest('.grip');
+    if(!grip) return;
+    dragging = grip.closest('.card');
+    pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; armed = false;
+    grip.setPointerCapture(pointerId);
+    e.preventDefault();
+  });
+  grid.addEventListener('pointermove', function(e){
+    if(!dragging || e.pointerId !== pointerId) return;
+    if(!armed){
+      if(Math.abs(e.clientX-startX) + Math.abs(e.clientY-startY) < 5) return;
+      armed = true; dragging.classList.add('dragging'); document.body.classList.add('is-dragging');
+    }
+    var ref = afterElement(e.clientX, e.clientY);
+    var oldZone = grid.querySelector('.dropzone');
+    if(oldZone && oldZone !== dragging) oldZone.classList.remove('dropzone');
+    if(!ref) grid.appendChild(dragging);
+    else if(ref !== dragging) grid.insertBefore(dragging, ref);
+    var next = dragging.nextElementSibling;
+    if(next && next.classList.contains('card')) next.classList.add('dropzone');
+  });
+  function endDrag(e){
+    if(!dragging || (e && e.pointerId !== pointerId)) return;
+    var had = armed;
+    dragging.classList.remove('dragging');
+    document.body.classList.remove('is-dragging');
+    grid.querySelectorAll('.dropzone').forEach(function(el){ el.classList.remove('dropzone'); });
+    if(had){ save(); renumber(); }
+    dragging = null; pointerId = null; armed = false;
+  }
+  grid.addEventListener('pointerup', endDrag);
+  grid.addEventListener('pointercancel', endDrag);
+  grid.addEventListener('click', function(e){ if(e.target.closest('.grip')){ e.preventDefault(); e.stopPropagation(); } }, true);
+
+  function syncGroupCounts(){
+    if(!groupNav) return;
+    var all = cards(), counts = { all: all.length };
+    all.forEach(function(c){
+      var g = c.getAttribute('data-group') || '';
+      counts[g] = (counts[g] || 0) + 1;
+    });
+    Array.prototype.forEach.call(groupNav.querySelectorAll('a[data-group]'), function(a){
+      var g = a.getAttribute('data-group');
+      var gc = a.querySelector('.gc');
+      if(gc) gc.textContent = counts[g] || 0;
+    });
+  }
+
+  function applyFilter(g){
+    if(!groupNav) return;
+    Array.prototype.forEach.call(groupNav.querySelectorAll('a[data-group]'), function(a){
+      a.classList.toggle('on', a.getAttribute('data-group') === g);
+    });
+    cards().forEach(function(c){
+      var show = (g === 'all') || (c.getAttribute('data-group') === g);
+      c.style.display = show ? '' : 'none';
+    });
+  }
+  if(groupNav){
+    groupNav.addEventListener('click', function(e){
+      var a = e.target.closest('a[data-group]');
+      if(!a) return;
+      e.preventDefault();
+      applyFilter(a.getAttribute('data-group'));
+    });
+  }
+
+  /* L1 统一健康度与更新时间 */
+  function loadUpdates(){
+    var fj = function(u){
+      return (window.WBFetch && window.WBFetch.fetchJSON)
+        ? window.WBFetch.fetchJSON(u, { timeoutMs: 8000 }).catch(function(){ return null; })
+        : fetch(u).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    };
+    Promise.all([fj('./updates.json'), fj('./shared/l1-governance.json')]).then(function(res){
+      var d = res[0], gov = res[1];
+      var items = (d && d.items) || {};
+      var okN = 0, warnN = 0, staleN = 0;
+      cards().forEach(function(c){
+        var foot = c.querySelector('.cfoot');
+        if(!foot || foot.querySelector('.cupd')) return;
+        var id = c.dataset.id;
+        var info = (window.L1Gov && window.L1Gov.computeFreshness)
+          ? window.L1Gov.computeFreshness(id, items[id], gov)
+          : { status: 'ok', cadence: 'weekly', display_text: items[id] || '—', tooltip: '' };
+        var st = info.status;
+        c.dataset.health = st;
+        if(st === 'ok') okN++; else if(st === 'stale') staleN++; else warnN++;
+        var el = document.createElement('span');
+        el.className = 'cupd';
+        el.innerHTML = '<i class="l1-dot ' + st + '" style="margin-right:4px;vertical-align:middle" title="' + (info.tooltip || '') + '"></i>最近更新 <b>' + (info.display_text || '—') + '</b>';
+        foot.insertBefore(el, foot.firstChild);
+      });
+      var sumEl = document.getElementById('l1GovSummary');
+      if(sumEl && gov){
+        var fx = gov.fx || {};
+        sumEl.innerHTML =
+          '<span>L1 统一汇率: <b>USD/CNY ' + (fx.USDCNY||'—') + '</b> · <b>HKD/CNY ' + (fx.HKDCNY||'—') + '</b></span>' +
+          '<span>健康度: <i class="l1-dot ok"></i> ' + okN + (warnN ? ' · <i class="l1-dot warn"></i> ' + warnN : '') + (staleN ? ' · <i class="l1-dot stale"></i> ' + staleN : '') + '</span>';
+      }
+    });
+  }
+
+  /* 全局标的直达 + WorkBuddy 1,494 只标的模糊联想 */
+  (function initQuickJump(){
+    var inp = document.getElementById('l1TickerInput');
+    var sel = document.getElementById('l1TargetSelect');
+    var jbtn = document.getElementById('l1JumpBtn');
+    var dd = document.getElementById('qjumpDd');
+    if(!inp || !sel || !jbtn) return;
+    var stocks = [];
+    if(window.WBFetch && window.WBFetch.fetchJSON){
+      window.WBFetch.fetchJSON(['./cfnd/data/cfnd_meta.json', '/tools/cfnd/data/cfnd_meta.json'], { cacheKey: 'cfnd_meta_idx', timeoutMs: 10000 })
+        .then(function(d){ if(d && Array.isArray(d.stocks)) stocks = d.stocks; })
+        .catch(function(){});
+    }
+    function go(code){
+      var raw = (code || inp.value || '').trim();
+      if(!raw){ inp.focus(); return; }
+      location.href = sel.value + encodeURIComponent(raw);
+    }
+    function renderDd(){
+      var q = (inp.value || '').trim().toLowerCase();
+      if(!q || !stocks.length){ dd.classList.remove('open'); dd.innerHTML = ''; return; }
+      var hits = [];
+      for(var i = 0; i < stocks.length && hits.length < 10; i++){
+        var s = stocks[i];
+        var hay = (s.c + ' ' + s.n + ' ' + (s.bbg || '')).toLowerCase();
+        if(hay.indexOf(q) !== -1) hits.push(s);
+      }
+      if(!hits.length){ dd.classList.remove('open'); dd.innerHTML = ''; return; }
+      dd.innerHTML = hits.map(function(s){
+        var nm = (window.WBUtils && WBUtils.toSimp) ? WBUtils.toSimp(s.n) : s.n;
+        return '<div class="qjump-item" data-code="' + s.c + '"><span class="qjump-code">' + s.c + '</span><span class="qjump-mkt">' + s.m + '</span><span>' + nm + '</span><span class="qjump-sec">' + (s.s || '') + '</span></div>';
+      }).join('');
+      dd.classList.add('open');
+    }
+    inp.addEventListener('input', renderDd);
+    inp.addEventListener('focus', renderDd);
+    document.addEventListener('click', function(e){
+      if(!e.target.closest('.qjump-wrap')) dd.classList.remove('open');
+    });
+    dd.addEventListener('click', function(e){
+      var it = e.target.closest('.qjump-item');
+      if(!it) return;
+      go(it.dataset.code);
+    });
+    jbtn.addEventListener('click', function(){ go(); });
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); go(); } });
+  })();
+
+  restore(); applyTitles(); renumber(); syncGroupCounts(); loadUpdates(); applyFilter('all');
+})();
+</script>
+
+<!-- 涨跌色切换：与 WorkBuddy 主页完全一致的单一真源 -->
+<script>
+(function(){
+  'use strict';
+  var KEY = 'desk_updown';
+  var CN = { up: '#c8322b', down: '#1f8a5f' }, HK = { up: '#12874a', down: '#c8362b' };
+  function mode(){ try{ return localStorage.getItem(KEY) === 'cn' ? 'cn' : 'hk'; }catch(e){ return 'hk'; } }
+  function pal(m){ return m === 'hk' ? HK : CN; }
+  function applyRoot(m){
+    var p = pal(m), r = document.documentElement;
+    try{
+      r.style.setProperty('--up', p.up);
+      r.style.setProperty('--down', p.down);
+      r.style.setProperty('--long', p.up);
+      r.style.setProperty('--short', p.down);
+      r.setAttribute('data-updown', m);
+    }catch(e){}
+  }
+  function renderBtn(btn, m){
+    if(!btn) return;
+    btn.setAttribute('data-updown', m);
+    btn.innerHTML = m === 'hk'
+      ? '<span style="color:#12874a">●</span><span>港美色·绿涨</span>'
+      : '<span style="color:#c8322b">●</span><span>A股色·红涨</span>';
+    btn.title = m === 'hk' ? '当前港美色（绿涨红跌），点击切换为 A股色（红涨绿跌）' : '当前 A股色（红涨绿跌），点击切换为 港美色（绿涨红跌）';
+  }
+  function toggle(){
+    var next = mode() === 'cn' ? 'hk' : 'cn';
+    try{ localStorage.setItem(KEY, next); localStorage.setItem('hkdesk.colorMode', next); }catch(e){}
+    applyRoot(next);
+    var b = document.getElementById('updownToggle');
+    renderBtn(b, next);
+    if(b){ b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+    var p = pal(next);
+    try{
+      window.dispatchEvent(new CustomEvent('desk-updown-change', { detail: { mode: next, up: p.up, down: p.down } }));
+      window.dispatchEvent(new CustomEvent('hkdesk:colormode', { detail: { mode: next } }));
+    }catch(e){}
+  }
+  window.WB = window.WB || {};
+  window.WB.upColor = function(){ return pal(mode()).up; };
+  window.WB.downColor = function(){ return pal(mode()).down; };
+  window.WB.updownMode = mode;
+  var toggling = false;
+  function doToggle(){ if(toggling) return; toggling = true; try{ toggle(); }finally{ setTimeout(function(){ toggling = false; }, 0); } }
+  var b = document.getElementById('updownToggle');
+  if(b){
+    var fresh = b.cloneNode(true);
+    b.parentNode.replaceChild(fresh, b);
+    fresh.onclick = function(e){ e.preventDefault(); e.stopPropagation(); doToggle(); };
+    applyRoot(mode());
+    renderBtn(fresh, mode());
+    try{ localStorage.setItem('hkdesk.colorMode', mode()); }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

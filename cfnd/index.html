@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>相关性探测器 (CFND) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>CFND · 相关性探测器</span></a>
+    <nav>
+      <a class="on" href="./index.html">相关性探测 (CFND)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="cfnd-wrap" id="cfndRoot">
+  <!-- Bloomberg CFND Control Bar -->
+  <div class="cfnd-bar">
+    <div class="cfnd-bar-row">
+      <div class="cfnd-search-box">
+        <input id="tickerInput" type="text" autocomplete="off" placeholder="输入 WorkBuddy 股票池代码 / 名称（如 00700 / NVDA / 茅台）">
+        <button id="tickerClear" class="cfnd-search-clear" type="button" title="清空">×</button>
+        <div id="tickerDd" class="cfnd-dd"></div>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="mktFilter">vs 市场</label>
+        <select id="mktFilter">
+          <option value="ALL">全股票池 (A+港+美)</option>
+          <option value="A">仅 A股</option>
+          <option value="HK">仅 港股</option>
+          <option value="US">仅 美股</option>
+        </select>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="secFilter">行业范围</label>
+        <select id="secFilter">
+          <option value="ALL">全部行业</option>
+          <option value="SAME">仅同行业 (Peers)</option>
+          <option value="DIFF">仅跨行业 (Cross-Sector)</option>
+        </select>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="freqSel">频率</label>
+        <select id="freqSel">
+          <option value="W">周频 Weekly</option>
+          <option value="M">月频 Monthly</option>
+        </select>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="winSel">计算窗口</label>
+        <select id="winSel">
+          <option value="13">13W (3M)</option>
+          <option value="26">26W (6M)</option>
+          <option value="52" selected>52W (1Y)</option>
+          <option value="104">104W (2Y)</option>
+          <option value="156">156W (3Y)</option>
+          <option value="260">260W (5Y)</option>
+        </select>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="chartSpanSel">迷你图区间</label>
+        <select id="chartSpanSel">
+          <option value="26">6M</option>
+          <option value="52" selected>1Y</option>
+          <option value="104">2Y</option>
+          <option value="156">3Y</option>
+        </select>
+      </div>
+
+      <div class="cfnd-ctrl">
+        <label for="methodSel">算法</label>
+        <select id="methodSel">
+          <option value="pearson">Pearson 线性</option>
+          <option value="spearman">Spearman 秩相关</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cfnd-bar-row">
+      <div class="cfnd-chips" id="quickChips">
+        <span>快捷标的:</span>
+        <button type="button" class="cfnd-chip" data-code="00700">00700 腾讯</button>
+        <button type="button" class="cfnd-chip" data-code="NVDA">NVDA 英伟达</button>
+        <button type="button" class="cfnd-chip" data-code="600519.SH">600519 茅台</button>
+        <button type="button" class="cfnd-chip" data-code="09988">09988 阿里</button>
+        <button type="button" class="cfnd-chip" data-code="AAPL">AAPL 苹果</button>
+        <button type="button" class="cfnd-chip" data-code="META">META</button>
+        <button type="button" class="cfnd-chip" data-code="03690">03690 美团</button>
+        <button type="button" class="cfnd-chip" data-code="300750.SZ">300750 宁德</button>
+      </div>
+      <button id="legendBtn" class="cfnd-legend-btn" type="button">图例与口径说明 ▾</button>
+    </div>
+
+    <div id="legendBox" class="cfnd-legend-box">
+      <b>彭博 CFND (Correlation Finder) 指标口径：</b>
+      数据源自 WorkBuddy 5 年彭博 PIT 复权周收盘价（1,494 只三地核心标的，采用周频/月频收益率以避免 A/港/美 跨时区 T+1 滞后失真）。
+      每张卡片展示当前窗口相关系数 <b>ρ</b>、迷你图区间内的滚动相关性走势（虚线为 0 轴）、区间最高 <b>H</b> 与最低 <b>L</b>、OLS 贝塔 <b>β</b>（目标对配对的敏感度）及滚动相关性 <b>Z-Score</b>（衡量当前相关性相对历史均值的偏离程度）。
+      点击任意卡片即可在下方联动展开<b>配对深度分析</b>，点击卡片右下角 <b>⇄</b> 可一键将该标的切换为新目标。
+    </div>
+  </div>
+
+  <!-- Target Summary KPI Strip -->
+  <div class="cfnd-kpis" id="kpiStrip"></div>
+
+  <!-- Core Two-Column CFND Matrix -->
+  <div class="cfnd-sec-hd">
+    <h2>
+      <span>CFND 相关性矩阵 · 最高 Top 20 vs 最低 Bottom 20</span>
+      <span class="cfnd-sec-sub" id="matrixSub"></span>
+    </h2>
+    <div class="cfnd-view-btns">
+      <button type="button" class="cfnd-vbtn on" id="btnViewTiles">CFND 卡片视图</button>
+      <button type="button" class="cfnd-vbtn" id="btnViewTable">明细数据表</button>
+      <button type="button" class="cfnd-vbtn" id="btnExportCsv">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="cfnd-dual" id="dualWrap">
+    <div class="cfnd-col">
+      <div class="cfnd-col-hd">
+        <div class="cfnd-col-title"><i class="cfnd-col-dot pos"></i>相关性最高 Top 20 (Highest Positive)</div>
+        <div class="cfnd-col-meta" id="posMeta">—</div>
+      </div>
+      <div id="posContainer"></div>
+    </div>
+
+    <div class="cfnd-col">
+      <div class="cfnd-col-hd">
+        <div class="cfnd-col-title"><i class="cfnd-col-dot neg"></i>相关性最低 Bottom 20 (Lowest / Hedge)</div>
+        <div class="cfnd-col-meta" id="negMeta">—</div>
+      </div>
+      <div id="negContainer"></div>
+    </div>
+  </div>
+
+  <!-- Pair Deep-Dive Analytics -->
+  <div class="cfnd-sec-hd">
+    <h2>
+      <span>配对相关性深度分析 (Pair Deep-Dive)</span>
+      <span class="cfnd-sec-sub">点击上方任意 CFND 卡片即时切换对比标的</span>
+    </h2>
+  </div>
+
+  <div class="cfnd-pair-bar" id="pairBar"></div>
+
+  <div class="cfnd-grid-2">
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>多周期滚动相关性轨迹 (Rolling Correlation)</h3>
+        <span class="cfnd-panel-note">13W / 26W / 52W 滚动窗口 + 历史均值</span>
+      </div>
+      <div id="chartRolling" class="cfnd-chart"></div>
+    </div>
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>归一化相对走势与价差 Z-Score (Relative &amp; Spread)</h3>
+        <span class="cfnd-panel-note">窗口起点 = 100 · 对数价差 52W Z-Score</span>
+      </div>
+      <div id="chartSpread" class="cfnd-chart"></div>
+    </div>
+  </div>
+
+  <div class="cfnd-grid-2">
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>周收益率散点图与 OLS 线性回归</h3>
+        <span class="cfnd-panel-note">区分近 26W 与历史样本 · 展示 β / α / R²</span>
+      </div>
+      <div id="chartScatter" class="cfnd-chart"></div>
+    </div>
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>领先-滞后交叉相关性 (Lead-Lag, -4W ~ +4W)</h3>
+        <span class="cfnd-panel-note">正滞后 = 目标领先对比标的 · 负滞后 = 对比标的领先</span>
+      </div>
+      <div id="chartLeadLag" class="cfnd-chart"></div>
+    </div>
+  </div>
+
+  <!-- Universe Correlation Distribution & Sector Breakdown -->
+  <div class="cfnd-sec-hd">
+    <h2>
+      <span>全股票池相关性分布与行业结构</span>
+      <span class="cfnd-sec-sub">识别系统性风险敞口、同业共振度与跨市场对冲空间</span>
+    </h2>
+  </div>
+
+  <div class="cfnd-grid-2">
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>全池相关性分布直方图 (Distribution)</h3>
+        <span class="cfnd-panel-note" id="distNote">—</span>
+      </div>
+      <div id="chartDist" class="cfnd-chart"></div>
+    </div>
+    <div class="cfnd-panel">
+      <div class="cfnd-panel-hd">
+        <h3>分行业平均相关性排行 &amp; 基准指数相关性</h3>
+        <span class="cfnd-panel-note">当前窗口各行业均值 ρ</span>
+      </div>
+      <div id="chartSector" class="cfnd-chart"></div>
+      <div id="bmStrip" class="cfnd-bm-strip"></div>
+    </div>
+  </div>
+
+  <!-- 16x16 Correlation Cluster Heatmap -->
+  <div class="cfnd-sec-hd">
+    <h2>
+      <span>关联聚类热力图 (Target + Top 10 正相关 + Bottom 5 低/负相关)</span>
+      <span class="cfnd-sec-sub">检视高相关标的内部抱团度及对冲篮子正交性</span>
+    </h2>
+  </div>
+
+  <div class="cfnd-panel">
+    <div id="chartHeatmap" class="cfnd-chart-hm"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

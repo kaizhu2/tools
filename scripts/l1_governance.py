@@ -111,6 +111,12 @@ MODULE_SPECS = {
         "paths": ["fa/data/fa_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "ovdv": {
+        "title": "期权隐波与偏度扫描 (OVDV)",
+        "cadence": "weekly",
+        "paths": ["ovdv/data/ovdv_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

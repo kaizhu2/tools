@@ -1,4 +1,4 @@
-name: Update Factor & Fundamental Tools (FTW / ERN / RV / EEO / GF / SI / FA / SI)
+name: Update Factor & Fundamental Tools (FTW / ERN / RV / EEO / GF / SI / FA / OVDV / SI)
 
 on:
   workflow_dispatch: {}
@@ -52,6 +52,7 @@ jobs:
                    shared/bbg_5y/short_interest_5y.csv.gz \
                    shared/bbg_5y/sfc_hk_short_5y.csv.gz \
                    shared/bbg_5y/a_margin_5y.csv.gz \
+                   shared/bbg_5y/options_iv_skew_5y.csv.gz \
                    shared/bbg_5y/earnings_surprise_5y.csv.gz; do
             curl -fsSL -H "Authorization: token ${WB_TOKEN}" \
               "https://raw.githubusercontent.com/kaizhu2/workbuddy/main/${p}" \
@@ -64,6 +65,7 @@ jobs:
           python3 scripts/build_gf_data.py --wb-dir /tmp/wb_sync
           python3 scripts/build_si_data.py --wb-dir /tmp/wb_sync
           python3 scripts/build_fa_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_ovdv_data.py --wb-dir /tmp/wb_sync
 
       - name: Refresh L1 governance & run 10-gate parity audit
         run: |
@@ -76,7 +78,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ftw/data ern/data rv/data eeo/data gf/data si/data fa/data shared/l1-governance.json updates.json
+          git add ftw/data ern/data rv/data eeo/data gf/data si/data fa/data ovdv/data shared/l1-governance.json updates.json
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0

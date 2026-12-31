@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>期权隐波与偏度扫描器 (OVDV) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>期权隐波与偏度扫描 (OVDV)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG OVDV · IV / VRP / SKEW</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="ALL" type="button">全部期权标的</button>
+        <button class="mkt-btn" data-mkt="US" type="button">美股 US</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK</button>
+      </div>
+      <select id="sectorSel" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索期权标的（如 NVDA / TSLA / AAPL / 00700 / 09988）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-main">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>波动率交易象限（5Y IV 分位 vs VRP 溢价）</h2>
+        <span class="sec-sub">右上 = 卖波黄金区（高分位+高溢价） ｜ 左下 = 买波洼地（低分位+负溢价）</span>
+      </div>
+      <div id="chartVrpQuad" class="chart-quad"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>行业 30D 隐波与偏度排行</h2>
+        <span class="sec-sub">柱长：行业中位 30D IV ｜ 标注：中位 90/110 Skew</span>
+      </div>
+      <div id="chartSector" class="chart-sec"></div>
+    </div>
+  </div>
+
+  <div class="sec-card" id="drillCard">
+    <div class="drill-head">
+      <div class="drill-title" id="drillTitle">单股 5 年隐波曲面与波动率微笑</div>
+      <div class="drill-badges" id="drillBadges"></div>
+      <div class="drill-links" id="drillLinks"></div>
+    </div>
+    <div class="grid-drill">
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub" id="drillSub">5 年 30D ATM 隐含波动率 vs 4W 实际波动率</span>
+          <div class="pill-bar" id="drillModeBar">
+            <button class="pill on" data-dmode="ivrv" type="button">IV vs RV4W</button>
+            <button class="pill" data-dmode="skew" type="button">90/110 偏度走势</button>
+            <button class="pill" data-dmode="pcr" type="button">Put/Call OI 比率</button>
+          </div>
+        </div>
+        <div id="chartHist" class="chart-hist"></div>
+      </div>
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub">30D 波动率微笑（90% Put — 100% ATM — 110% Call）</span>
+        </div>
+        <div id="chartSmile" class="chart-smile"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场期权隐波与偏度扫描榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="pill-bar" id="viewBar">
+        <button class="pill on" data-view="sell_sc" type="button">卖波首选 (高VRP)</button>
+        <button class="pill" data-view="buy_vol" type="button">买波洼地 (低分位)</button>
+        <button class="pill" data-view="iv" type="button">最高 30D IV</button>
+        <button class="pill" data-view="sk_hi" type="button">看空偏度 (Put最贵)</button>
+        <button class="pill" data-view="sk_lo" type="button">看多偏度 (Call最贵)</button>
+        <button class="pill" data-view="chg1m" type="button">近1M隐波飙升</button>
+        <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：数据源自 WorkBuddy 5 年 Bloomberg 期权曲面表（美股 + 港股共 654 只期权标的）。<code>VRP = 30D ATM IV − 4W 年化实际波动率 (RV4W)</code>，正值代表期权隐波相对实际波动偏贵；<code>90/110 Skew = 90% OTM Put IV − 110% OTM Call IV</code>，正值越大代表下跌尾部保护越昂贵，负值代表上涨 Call Wing 抢筹；<code>Butterfly = (IV90+IV110)/2 − IV100</code> 刻画肥尾曲率。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

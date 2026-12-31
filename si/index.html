@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>空头拥挤与逼空雷达 (SI) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>空头拥挤与逼空雷达 (SI)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG SI · 空头与逼空监控</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="US" type="button">美股 FINRA</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 SFC</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 两融</button>
+      </div>
+      <select id="sectorSel" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索代码或简称，即时查看 5Y 空头走势…">
+        <div id="searchDd" class="dd"></div>
+      </div>
+    </div>
+    <div class="cal-bar" id="calBar">加载口径说明…</div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-main">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>逼空潜力四象限（Squeeze Quadrant）</h2>
+        <div class="pill-bar" id="quadAxisBar">
+          <button class="pill on" data-x="si" type="button">X轴：SI%</button>
+          <button class="pill" data-x="si_5y" type="button">X轴：5Y拥挤分位</button>
+        </div>
+      </div>
+      <div class="sec-sub" style="margin-bottom:6px">右上角 = 高空头拥挤 + 近1M逆势上涨（潜在逼空触发区）；气泡大小 = 回补天数 DTC；点击气泡钻取 5 年走势</div>
+      <div id="chartQuad" class="chart-quad"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>行业空头拥挤度排行</h2>
+        <span class="sec-sub">柱长：行业中位 SI% ｜ 标注：名义空头金额</span>
+      </div>
+      <div id="chartSector" class="chart-sec"></div>
+    </div>
+  </div>
+
+  <div class="sec-card" id="drillCard">
+    <div class="drill-head">
+      <div class="drill-title" id="drillTitle">单股 5 年空头走势钻取</div>
+      <div class="drill-badges" id="drillBadges"></div>
+      <div class="drill-links" id="drillLinks"></div>
+    </div>
+    <div class="sec-hd" style="margin-bottom:6px">
+      <span class="sec-sub" id="drillSub">左轴：股价 ｜ 右轴：空头占比 SI%（虚线为 5Y 均值）与回补天数 DTC</span>
+      <div class="pill-bar" id="drillModeBar">
+        <button class="pill on" data-dmode="si" type="button">股价 vs SI% &amp; DTC</button>
+        <button class="pill" data-dmode="usd" type="button">股价 vs 空头金额($M)</button>
+        <button class="pill" data-dmode="rz" id="btnRzMode" type="button" style="display:none">股价 vs 融资占比(RZYEZB%)</button>
+      </div>
+    </div>
+    <div id="chartHist" class="chart-hist"></div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场空头与逼空排行榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="pill-bar">
+        <button class="pill on" data-view="sq" type="button">逼空潜力 Top</button>
+        <button class="pill" data-view="si" type="button">最高 SI%</button>
+        <button class="pill" data-view="dtc" type="button">最长回补 DTC</button>
+        <button class="pill" data-view="add" type="button">近1M加空最快</button>
+        <button class="pill" data-view="cov" type="button">近1M回补最快</button>
+        <button class="pill" data-view="rz" id="btnRzView" type="button" style="display:none">最高融资占比</button>
+        <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      逼空潜力分（0–100）= 市场内横截面分位加权：40% 最新 SI% 分位 + 25% 回补天数 DTC 分位 + 20% 近 1M 股价涨幅分位（逼空触发动能）+ 15% 过去 5 年空头拥挤历史分位。美股 SI% 为 FINRA 官方空头占自由流通股比例；港股为香港证监会（SFC）每周淡仓申报占总市值比例；A 股为沪深交易所融券余额占总市值比例（同步提供融资占流通市值 RZYEZB%）。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:58",
+  "updated_at": "2026-12-31 12:33",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -141,6 +141,14 @@
       "title": "基本面自由叠图 (GF)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 11:57",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "si": {
+      "title": "空头拥挤与逼空雷达 (SI)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 12:30",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

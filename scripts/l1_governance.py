@@ -99,6 +99,12 @@ MODULE_SPECS = {
         "paths": ["gf/data/gf_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "si": {
+        "title": "空头拥挤与逼空雷达 (SI)",
+        "cadence": "weekly",
+        "paths": ["si/data/si_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

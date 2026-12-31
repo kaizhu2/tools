@@ -7,6 +7,8 @@
   var state = {
     meta: null,
     weeklyRets: null,   // Float32Array [nStocks * nDates], NaN for missing
+    dailyMeta: null,
+    dailyRets: null,    // Float32Array [nStocks * nDailyDates], aligned to meta.stocks order
     monthlyRets: null,  // Float32Array [nStocks * nMonths], computed lazily
     monthlyDates: null,
     nStocks: 0,
@@ -108,6 +110,9 @@
   }
 
   function activeSeries() {
+    if (state.freq === 'D' && state.dailyRets && state.dailyMeta) {
+      return { data: state.dailyRets, dates: state.dailyMeta.dates, len: state.dailyMeta.n_dates };
+    }
     if (state.freq === 'M') {
       ensureMonthly();
       return { data: state.monthlyRets, dates: state.monthlyDates, len: state.monthlyDates.length };
@@ -338,7 +343,7 @@
 
     // Compute rolling sparklines ONLY for the 40 displayed tiles (super fast: <10ms!)
     var sparkWin = win;
-    var sparkSpan = state.freq === 'M' ? Math.max(6, Math.round(state.chartSpan / 4.33)) : state.chartSpan;
+    var sparkSpan = state.freq === 'D' ? Math.min(252, Math.max(21, Math.round(state.chartSpan * 4.8))) : (state.freq === 'M' ? Math.max(6, Math.round(state.chartSpan / 4.33)) : state.chartSpan);
     var enrich = function (item) {
       var roll = computeRollingSeries(data, len, state.targetIdx, item.idx, sparkWin, sparkSpan, state.method);
       item.spark = roll.vals;
@@ -378,6 +383,33 @@
       }
     });
 
+    // Cross-asset macro correlations (Gold, WTI Oil, Copper, DXY, US10Y, BTC)
+    var macroCorrs = [];
+    if (state.dailyMeta && state.dailyRets && state.dailyMeta.macros) {
+      var dLen = state.dailyMeta.n_dates;
+      var dWin = state.freq === 'D' ? Math.min(state.win, dLen) : 60;
+      var dStart = Math.max(0, dLen - dWin);
+      var tBase = state.targetIdx * dLen;
+      Object.keys(state.dailyMeta.macros).forEach(function (mid) {
+        var mc = state.dailyMeta.macros[mid];
+        var mRets = mc.rets || [];
+        var xs = [], ys = [];
+        for (var t = dStart; t < dLen; t++) {
+          var a = state.dailyRets[tBase + t], b = mRets[t];
+          if (a === a && b != null && isFinite(b)) { xs.push(a); ys.push(b); }
+        }
+        if (xs.length >= 15) {
+          var mx = meanArr(xs), my = meanArr(ys), sxx = 0, syy = 0, sxy = 0;
+          for (var k = 0; k < xs.length; k++) {
+            var dx = xs[k] - mx, dy = ys[k] - my;
+            sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+          }
+          var den = Math.sqrt(sxx * syy);
+          if (den > 1e-12) macroCorrs.push({ name: mc.name, rho: sxy / den });
+        }
+      });
+    }
+
     state.lastResult = {
       target: target,
       top20: top20,
@@ -390,6 +422,7 @@
       hiCnt: hiCnt,
       negCnt: negCnt,
       bmCorrs: bmCorrs,
+      macroCorrs: macroCorrs,
       totalN: results.length
     };
 
@@ -445,7 +478,7 @@
       '<div class="cfnd-kpi">' +
         '<div class="cfnd-kpi-lbl">全池相关性均值 / 中位数</div>' +
         '<div class="cfnd-kpi-val">' + fmtRho(mu) + ' <span style="font-size:13px;color:var(--ink3)">/ ' + fmtRho(med) + '</span></div>' +
-        '<div class="cfnd-kpi-sub">有效样本 ' + R.totalN + ' 只 · ' + (state.freq === 'W' ? state.win + 'W' : state.win + 'M') + ' ' + (state.method === 'pearson' ? 'Pearson' : 'Spearman') + '</div>' +
+        '<div class="cfnd-kpi-sub">有效样本 ' + R.totalN + ' 只 · ' + (state.freq === 'D' ? state.win + 'D' : (state.freq === 'W' ? state.win + 'W' : state.win + 'M')) + ' ' + (state.method === 'pearson' ? 'Pearson' : 'Spearman') + '</div>' +
       '</div>' +
       '<div class="cfnd-kpi">' +
         '<div class="cfnd-kpi-lbl">最高正相关 (Top 1)</div>' +
@@ -529,7 +562,7 @@
   }
 
   function renderMatrix(R) {
-    var winLbl = state.freq === 'W' ? state.win + 'W' : state.win + 'M';
+    var winLbl = state.freq === 'D' ? state.win + 'D' : (state.freq === 'W' ? state.win + 'W' : state.win + 'M');
     document.getElementById('matrixSub').textContent =
       '目标: ' + toSimp(R.target.n) + ' (' + R.target.c + ') · 窗口 ' + winLbl + ' · 样本池 ' + R.totalN + ' 只';
     document.getElementById('posMeta').textContent = R.top20.length
@@ -862,7 +895,10 @@
       var b = R.bmCorrs[mk];
       return '<span class="cfnd-bm-badge">vs ' + esc(b.name) + ': <b>' + fmtRho(b.rho) + '</b></span>';
     }).join('');
-    document.getElementById('bmStrip').innerHTML = mktHtml + bmHtml;
+    var macHtml = (R.macroCorrs || []).map(function (mc) {
+      return '<span class="cfnd-bm-badge">vs ' + esc(mc.name) + ': <b>' + fmtRho(mc.rho) + '</b></span>';
+    }).join('');
+    document.getElementById('bmStrip').innerHTML = mktHtml + bmHtml + macHtml;
   }
 
   /* ---- 16x16 Cluster Correlation Heatmap ---- */
@@ -1045,7 +1081,15 @@
     document.getElementById('freqSel').addEventListener('change', function (e) {
       state.freq = e.target.value;
       var winSel = document.getElementById('winSel');
-      if (state.freq === 'M') {
+      if (state.freq === 'D') {
+        winSel.innerHTML =
+          '<option value="30" selected>30D (BBG默认)</option>' +
+          '<option value="60">60D (3M)</option>' +
+          '<option value="90">90D (4.5M)</option>' +
+          '<option value="120">120D (6M)</option>' +
+          '<option value="252">252D (1Y)</option>';
+        state.win = 30;
+      } else if (state.freq === 'M') {
         winSel.innerHTML =
           '<option value="12">12M (1Y)</option>' +
           '<option value="24" selected>24M (2Y)</option>' +
@@ -1123,9 +1167,32 @@
       ? WBFetch.fetchJSON(metaUrls, { cacheKey: 'cfnd_meta_v1', timeoutMs: 15000 })
       : fetch(metaUrls[0]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 
-    Promise.all([pMeta, fetchArrayBuffer(binUrls)])
+    var pDM = (window.WBFetch && WBFetch.fetchJSON)
+      ? WBFetch.fetchJSON(['./data/cfnd_daily_meta.json', '/tools/cfnd/data/cfnd_daily_meta.json'], { cacheKey: 'cfnd_dm1', timeoutMs: 12000 }).catch(function () { return null; })
+      : fetch('./data/cfnd_daily_meta.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var pDB = fetchArrayBuffer(['./data/cfnd_daily_returns.bin', '/tools/cfnd/data/cfnd_daily_returns.bin']).catch(function () { return null; });
+
+    Promise.all([pMeta, fetchArrayBuffer(binUrls), pDM, pDB])
       .then(function (res) {
-        var meta = res[0], buf = res[1];
+        var meta = res[0], buf = res[1], dm = res[2], db = res[3];
+        if (dm && db) {
+          var di16 = new Int16Array(db);
+          var nD = dm.n_dates;
+          var aligned = new Float32Array(meta.n_stocks * nD);
+          aligned.fill(NaN);
+          var c2r = dm.code_to_row || {};
+          for (var si = 0; si < meta.stocks.length; si++) {
+            var rIdx = c2r[meta.stocks[si].c];
+            if (rIdx == null) continue;
+            var srcOff = rIdx * nD, dstOff = si * nD;
+            for (var t = 0; t < nD; t++) {
+              var v = di16[srcOff + t];
+              if (v !== NAN_I16) aligned[dstOff + t] = v / SCALE;
+            }
+          }
+          state.dailyMeta = dm;
+          state.dailyRets = aligned;
+        }
         var i16 = new Int16Array(buf);
         var f32 = new Float32Array(i16.length);
         for (var i = 0; i < i16.length; i++) {

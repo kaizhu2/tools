@@ -167,7 +167,7 @@
       b104.push(r104 ? +r104.beta.toFixed(3) : null);
     }
 
-    // Multi-Benchmark comparison (CSI300, HSI, SPX500)
+    // Multi-Benchmark comparison (CSI300, HSI, SPX500 + Own Equal-Weight Sector Index ex-self)
     var multiBm = ['000300.SH', '^HSI', '^GSPC'].map(function (code) {
       var idx = findIdx(code);
       if (idx < 0) return null;
@@ -175,6 +175,35 @@
       var r = ols(s.xs, s.ys);
       return r ? { item: state.meta.items[idx], reg: r } : null;
     }).filter(Boolean);
+
+    // Compute Equal-Weight Own Sector Index (same market & sector, excluding self)
+    var curSecItem = state.meta.items[state.secIdx];
+    if (curSecItem && curSecItem.m !== 'IDX') {
+      var peerIdxs = [];
+      for (var pi = 0; pi < state.meta.items.length; pi++) {
+        var pit = state.meta.items[pi];
+        if (pi !== state.secIdx && pit.m === curSecItem.m && pit.s === curSecItem.s) peerIdxs.push(pi);
+      }
+      if (peerIdxs.length >= 5) {
+        var nD = state.meta.n_dates;
+        var stW = Math.max(0, nD - state.win - 1);
+        var baseY = state.secIdx * nD;
+        var sx = [], sy = [];
+        for (var t = stW + 1; t < nD; t++) {
+          var y0 = state.prices[baseY + t - 1], y1 = state.prices[baseY + t];
+          if (!isFinite(y0) || !isFinite(y1) || y0 <= 0) continue;
+          var sumP = 0, cntP = 0;
+          for (var k = 0; k < peerIdxs.length; k++) {
+            var pb = peerIdxs[k] * nD;
+            var p0 = state.prices[pb + t - 1], p1 = state.prices[pb + t];
+            if (isFinite(p0) && isFinite(p1) && p0 > 0) { sumP += (p1 / p0 - 1) * 100; cntP++; }
+          }
+          if (cntP >= 3) { sx.push(sumP / cntP); sy.push((y1 / y0 - 1) * 100); }
+        }
+        var rSec = ols(sx, sy);
+        if (rSec) multiBm.push({ item: { n: '同业(' + curSecItem.s + ')', c: 'SECTOR' }, reg: rSec });
+      }
+    }
 
     return {
       sec: state.meta.items[state.secIdx],

@@ -16,6 +16,7 @@
   var state = {
     index: null,
     shards: {},
+    rvMap: null,
     mkt: 'ALL',
     sec: 'ALL',
     mode: 'lo',        // 'lo' | 'ls'
@@ -462,7 +463,17 @@
   /* ---- Constituents Q1 / Q5 tables with cross-tool links to CFND & SEAG ---- */
   function renderConstituents(shard) {
     var fc = state.index.factors.find(function (x) { return x.id === state.selFac; }) || state.index.factors[0];
-    document.getElementById('constTitle').textContent = '当前最新 Q1 / Q5 代表成分股 · ' + fc.zh + ' (' + state.mkt + ')';
+    var crowdTxt = '';
+    if (state.rvMap) {
+      var medPe = function (arr) {
+        var vs = arr.map(function (x) { var r = state.rvMap[x.c]; return r && r.pe_ntm ? r.pe_ntm : null; }).filter(Boolean).sort(function (a, b) { return a - b; });
+        return vs.length ? vs[Math.floor(vs.length / 2)] : null;
+      };
+      var rec0 = (shard.constituents && shard.constituents[fc.id]) || { q1: [], q5: [] };
+      var pe1 = medPe(rec0.q1), pe5 = medPe(rec0.q5);
+      if (pe1 && pe5) crowdTxt = ' · 估值拥挤度 Q1/Q5 NTM P/E: ' + pe1.toFixed(1) + 'x vs ' + pe5.toFixed(1) + 'x (' + (pe1 / pe5).toFixed(2) + 'x)';
+    }
+    document.getElementById('constTitle').textContent = '当前最新 Q1 / Q5 代表成分股 · ' + fc.zh + ' (' + state.mkt + ')' + crowdTxt;
     var rec = (shard.constituents && shard.constituents[fc.id]) || { q1: [], q5: [] };
 
     function buildTbl(list) {
@@ -562,6 +573,16 @@
       ? WBFetch.fetchJSON(idxUrls, { cacheKey: 'ftw_idx_v1', timeoutMs: 12000 })
       : fetch(idxUrls[0]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 
+    if (window.WBFetch && WBFetch.fetchJSON) {
+      WBFetch.fetchJSON(['../rv/data/rv_snapshot.json', '/tools/rv/data/rv_snapshot.json'], { cacheKey: 'rv_snap_v1', timeoutMs: 12000 })
+        .then(function (rv) {
+          if (rv && rv.items) {
+            state.rvMap = {};
+            rv.items.forEach(function (x) { state.rvMap[x.c] = x; });
+            if (state.shards[state.mkt]) renderConstituents(state.shards[state.mkt]);
+          }
+        }).catch(function () {});
+    }
     pIdx.then(function (idx) {
       state.index = idx;
       document.getElementById('asofTxt').textContent =

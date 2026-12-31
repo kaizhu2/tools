@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 15:56",
+  "updated_at": "2026-12-31 16:13",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -236,7 +236,7 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 15:56",
+      "updated_at": "2026-12-31 16:13",
       "status": "ok",
       "label": "实时",
       "workflow": ""
@@ -291,14 +291,6 @@
     },
     "whatif": {
       "title": "估值定投与择时后悔药 (WHAT-IF)",
-      "cadence": "weekly",
-      "updated_at": "2026-12-31 11:24",
-      "status": "ok",
-      "label": "正常",
-      "workflow": "update-cfnd.yml"
-    },
-    "quiz": {
-      "title": "蒙眼K线交易直觉训练场 (QUIZ)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 11:24",
       "status": "ok",

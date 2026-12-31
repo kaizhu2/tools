@@ -177,17 +177,18 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
   <div class="hd">
     <a class="logo" href="./index.html"><i></i>WORKBUDDY TOOLS <span>投研工具箱</span></a>
     <nav id="groupNav">
-      <a class="on" href="#" data-group="all">全部 <span class="gc">34</span></a>
+      <a class="on" href="#" data-group="all">全部 <span class="gc">33</span></a>
       <a href="#" data-group="macro"><i class="gd-dot" style="background:var(--grp-macro)"></i>宏观与跨资产 <span class="gc">5</span></a>
       <a href="#" data-group="market"><i class="gd-dot" style="background:var(--grp-market)"></i>市场轮动与选股 <span class="gc">5</span></a>
       <a href="#" data-group="fundamental"><i class="gd-dot" style="background:var(--grp-fundamental)"></i>基本面与估值 <span class="gc">10</span></a>
       <a href="#" data-group="trading"><i class="gd-dot" style="background:var(--grp-trading)"></i>交易与衍生品 <span class="gc">6</span></a>
-      <a href="#" data-group="quant"><i class="gd-dot" style="background:var(--grp-quant)"></i>量化与风控 <span class="gc">8</span></a>
+      <a href="#" data-group="quant"><i class="gd-dot" style="background:var(--grp-quant)"></i>量化与风控 <span class="gc">7</span></a>
     </nav>
     <div class="asof">
       <button class="btn-reset" id="resetOrder" type="button" title="清除自定义顺序">恢复默认</button>
     </div>
     <div id="deskToggles">
+      <a href="https://kaizhu2.github.io/game/" style="font-size:12px;font-weight:600;padding:4px 9px;border:1px solid var(--line);border-radius:7px;color:var(--ink2)">🎮 交易训练场</a>
       <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
       <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
     </div>
@@ -692,20 +693,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>
-
-      <a class="card" href="./quiz/" data-id="quiz" data-group="quant">
-        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
-        <div class="cnum"><span class="no">34</span><span class="sep">/</span><span class="lbl">TRADING GYM · BLIND CHART QUIZ</span></div>
-        <div class="ct" spellcheck="false" data-default="蒙眼 K 线训练场 (QUIZ)" title="双击可修改名称">蒙眼 K 线训练场 (QUIZ)</div>
-        <div class="ce">Anonymous Tape & Behavioral Diagnosis</div>
-        <div class="cd">随机抽取隐藏代码与日期的 <b>26 周真实走势与基本面线索</b>，盲猜未来 3M 多空方向，实时结算模拟净值并生成<b>个人交易风格画像</b>。</div>
-        <div class="tags">
-          <span class="tag gd">匿名真实 5Y 题库</span>
-          <span class="tag pu">个人模拟净值</span>
-          <span class="tag bl">行为金融画像</span>
-        </div>
-        <div class="cfoot">进入工具 <span>→</span></div>
-      </a>
     </div>
   </div>
 </div>
@@ -713,7 +700,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 <script>
 (function(){
   'use strict';
-  var KEY = 'wbtools_card_order_v3';
+  var KEY = 'wbtools_card_order_v4';
   var TKEY = 'wbtools_card_titles_v1';
   var grid = document.getElementById('cardGrid');
   var btn = document.getElementById('resetOrder');

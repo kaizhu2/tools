@@ -213,12 +213,6 @@ MODULE_SPECS = {
         "paths": ["hs/data/hs_meta.json"],
         "workflow": "update-cfnd.yml",
     },
-    "quiz": {
-        "title": "蒙眼K线交易直觉训练场 (QUIZ)",
-        "cadence": "weekly",
-        "paths": ["hs/data/hs_meta.json"],
-        "workflow": "update-cfnd.yml",
-    },
 }
 
 DEFAULT_FX = {

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 14:37",
+  "updated_at": "2026-12-31 14:46",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -236,7 +236,7 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 14:37",
+      "updated_at": "2026-12-31 14:46",
       "status": "ok",
       "label": "实时",
       "workflow": ""
@@ -253,6 +253,14 @@
       "title": "股东总回报与红利排雷 (DVD)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 14:36",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "themes": {
+      "title": "三地主题指数与轮动分析 (THEMES)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 14:46",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

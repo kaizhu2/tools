@@ -183,6 +183,12 @@ MODULE_SPECS = {
         "paths": ["dvd/data/dvd_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "themes": {
+        "title": "三地主题指数与轮动分析 (THEMES)",
+        "cadence": "weekly",
+        "paths": ["themes/data/themes_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

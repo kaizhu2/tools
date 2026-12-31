@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>三地主题指数与轮动分析面板 (THEMES) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>三地主题指数与轮动分析 (THEMES)</span></a>
+    <nav>
+      <a class="on" href="index.html">GSX 对标 · 美/港/A 主题轮动</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="US" type="button">美股 US (GSX对标)</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK 主题</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 A 主题</button>
+        <button class="mkt-btn" data-mkt="ALL" type="button">三地跨市场</button>
+      </div>
+      <select id="catSel" class="ctrl-sel">
+        <option value="">全部主线分类</option>
+        <option value="AI与硬科技">AI与硬科技</option>
+        <option value="电力与资源">电力与资源</option>
+        <option value="制造与出行">制造与出行</option>
+        <option value="医药与消费">医药与消费</option>
+        <option value="金融与因子">金融与因子</option>
+      </select>
+      <div class="seg-tabs" id="periodTabs">
+        <button class="seg-btn" data-p="1w" type="button">1W</button>
+        <button class="seg-btn" data-p="1m" type="button">1M</button>
+        <button class="seg-btn" data-p="3m" type="button">3M</button>
+        <button class="seg-btn on" data-p="ytd" type="button">YTD</button>
+        <button class="seg-btn" data-p="1y" type="button">1Y</button>
+        <button class="seg-btn" data-p="3y" type="button">3Y</button>
+      </div>
+      <div class="seg-tabs" id="modeTabs">
+        <button class="seg-btn on" data-mode="abs" type="button">绝对收益</button>
+        <button class="seg-btn" data-mode="alpha" type="button">相对大盘 Alpha</button>
+      </div>
+      <input id="searchBox" class="ctrl-input" type="text" placeholder="筛选主题名称、代码或成分股…">
+      <span class="src-badge" id="srcBadge">加载中…</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Row 1: Return Ranking Bar + RRG Rotation Quadrant -->
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="rankTitle">主题涨跌幅排行 (YTD)</h2>
+        <span class="sec-sub">点击任意柱条下钻成分股与净值</span>
+      </div>
+      <div id="chartRank" class="chart-box-tall"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>主题轮动 RRG 四象限（8周尾迹 · 相对大盘）</h2>
+        <span class="sec-sub">RS-Ratio (趋势) vs RS-Momentum (动能)</span>
+      </div>
+      <div id="chartRRG" class="chart-box-tall"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: 12M Monthly Heatmap + Valuation vs Momentum Bubble -->
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>近 12 个月主题月度轮动热力图 (%)</h2>
+        <span class="sec-sub">纵向看当月最强主线，横向看趋势持续性</span>
+      </div>
+      <div id="chartHeat" class="chart-box-tall"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>估值性价比 vs 动量象限（中位 NTM PE vs 3M 收益）</h2>
+        <span class="sec-sub">气泡大小 = 成交额占比拥挤度 · 虚线为中位数</span>
+      </div>
+      <div id="chartValMom" class="chart-box-tall"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: 5Y NAV & Alpha Overlay -->
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>5 年历史净值叠加与超额 Alpha 对比（可多选 1–5 个主题）</h2>
+      <div class="ctrl-row">
+        <div class="seg-tabs" id="navRangeTabs">
+          <button class="seg-btn" data-w="52" type="button">1Y</button>
+          <button class="seg-btn" data-w="156" type="button">3Y</button>
+          <button class="seg-btn on" data-w="999" type="button">5Y 全周期</button>
+        </div>
+        <div class="seg-tabs" id="navTypeTabs">
+          <button class="seg-btn on" data-t="cw" type="button">市值加权(15%上限)</button>
+          <button class="seg-btn" data-t="ew" type="button">等权重(EW)</button>
+          <button class="seg-btn" data-t="alpha" type="button">相对大盘超额</button>
+        </div>
+      </div>
+    </div>
+    <div class="pill-bar" id="overlayPills"></div>
+    <div id="chartNav" class="chart-box"></div>
+  </div>
+
+  <!-- Row 4: Selected Theme Drilldown (Constituent Contribution + Table) -->
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="drillChartTitle">主题成分股 YTD 收益拆解</h2>
+        <span class="sec-sub" id="drillDesc">点击上方主题切换</span>
+      </div>
+      <div id="chartContrib" class="chart-box-sm"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="drillTblTitle">成分股权重与基本面明细</h2>
+        <button id="btnExportMembers" class="btn-export" type="button">导出成分股 CSV</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:330px;overflow-y:auto;">
+        <table class="th-tbl" id="memberTbl">
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th>权重%</th>
+              <th>1W%</th>
+              <th>1M%</th>
+              <th>YTD%</th>
+              <th>NTM PE</th>
+              <th>ROE%</th>
+              <th>市值($B)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 5: Full Cross-Theme Summary Table -->
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场主题量化总表（点击列标题排序 · 点击行下钻）</h2>
+      <button id="btnExportThemes" class="btn-export" type="button">导出主题总表 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table class="th-tbl" id="summaryTbl">
+        <thead>
+          <tr>
+            <th data-k="name">主题名称</th>
+            <th data-k="cat">分类 / 代码</th>
+            <th data-k="n">成分</th>
+            <th data-k="quad">RRG象限</th>
+            <th data-k="r1w">1W%</th>
+            <th data-k="r1m">1M%</th>
+            <th data-k="r3m">3M%</th>
+            <th data-k="rytd">YTD%</th>
+            <th data-k="aytd">Alpha(YTD)</th>
+            <th data-k="r1y">1Y%</th>
+            <th data-k="pe">中位PE</th>
+            <th data-k="roe">中位ROE</th>
+            <th data-k="breadth">1M宽度%</th>
+            <th data-k="sharpe">1Y夏普</th>
+            <th data-k="to_share">成交占比%</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bbg-note">
+    <strong>Bloomberg 高盛官方 GSX 主题指数一键升级说明：</strong>
+    美股默认基于 5 年 PIT 个股数据按 15% 单股上限市值加权编制的 GSX 对标代理指数；港股与 A 股均为基于 1,501 只三地股票池编制的原生机构主题指数。
+    如需在美股面板接入高盛官方 <code>GSX* Index</code> 价格与 <code>INDX_MWEIGHT</code> 真实权重，请在已登录 Bloomberg Terminal 的 Windows 电脑运行仓库内置脚本：
+    <code>python scripts/fetch_gs_themes_bbg.py --years 5 --out themes/data/gs_us_themes_bbg.json</code>，随后运行 <code>python scripts/build_themes_data.py</code> 即可自动无感升级。
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

@@ -69,6 +69,7 @@ jobs:
           python3 scripts/build_wacc_data.py --wb-dir /tmp/wb_sync
           python3 scripts/build_most_data.py --wb-dir /tmp/wb_sync
           python3 scripts/build_dvd_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_themes_data.py --wb-dir /tmp/wb_sync
 
       - name: Refresh L1 governance & run 10-gate parity audit
         run: |
@@ -81,7 +82,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ftw/data ern/data rv/data eeo/data gf/data si/data fa/data ovdv/data wacc/data most/data dvd/data shared/l1-governance.json updates.json
+          git add ftw/data ern/data rv/data eeo/data gf/data si/data fa/data ovdv/data wacc/data most/data dvd/data themes/data shared/l1-governance.json updates.json
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>跨资产宏观比率与个股冲击模拟 (MACRO) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>跨资产宏观与冲击模拟 (MACRO)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG GLCO / ECST · 跨资产与冲击</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-top">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>全球 19 大跨资产滚动相关性热力图（Bloomberg GLCO）</h2>
+        <div class="pill-bar" id="corrWinBar">
+          <button class="pill" data-win="3m" type="button">3M</button>
+          <button class="pill on" data-win="6m" type="button">6M</button>
+          <button class="pill" data-win="1y" type="button">1Y</button>
+          <button class="pill" data-win="3y" type="button">3Y</button>
+        </div>
+      </div>
+      <div id="chartCorr" class="chart-corr"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>经典宏观比率与股债跷跷板</h2>
+        <div class="pill-bar" id="ratioBar">
+          <button class="pill on" data-ratio="cu_au" type="button">铜金比 vs 10Y</button>
+          <button class="pill" data-ratio="sb_corr" type="button">股债相关性</button>
+          <button class="pill" data-ratio="au_ag" type="button">金银比</button>
+          <button class="pill" data-ratio="au_oil" type="button">金油比</button>
+          <button class="pill" data-ratio="spx_au" type="button">标普/黄金</button>
+        </div>
+      </div>
+      <div id="chartRatio" class="chart-ratio"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>宏观情景冲击模拟器（6 因子 Ridge-OLS 回归 · 覆盖 1,451 只三地股票）</h2>
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="US" type="button">美股 US</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 A</button>
+        <button class="mkt-btn" data-mkt="ALL" type="button">三地汇总</button>
+      </div>
+    </div>
+
+    <div class="pill-bar" id="presetBar">
+      <span class="sec-sub" style="font-weight:700;margin-right:4px">华尔街一键情景：</span>
+      <button class="pill on" data-sc="oil_up" type="button">油价飙升 (+15%)</button>
+      <button class="pill" data-sc="rate_up" type="button">美债飙升 (+50bp)</button>
+      <button class="pill" data-sc="fed_cut" type="button">超预期降息 (10Y−50bp / DXY−3%)</button>
+      <button class="pill" data-sc="stag" type="button">二次通胀 (油+20% / 金+10% / 10Y+30bp)</button>
+      <button class="pill" data-sc="riskoff" type="button">避险 Risk-Off (VIX+10 / 金+8% / 油−15%)</button>
+      <button class="pill" data-sc="reflat" type="button">再通胀顺周期 (铜+15% / 油+10% / DXY−3%)</button>
+    </div>
+
+    <div class="sliders-grid">
+      <div class="sl-box"><div class="sl-top"><span>美债 10Y</span><b id="v0">0bp</b></div><input id="s0" type="range" min="-100" max="100" step="10" value="0"></div>
+      <div class="sl-box"><div class="sl-top"><span>美元指数 DXY</span><b id="v1">0%</b></div><input id="s1" type="range" min="-6" max="6" step="0.5" value="0"></div>
+      <div class="sl-box"><div class="sl-top"><span>WTI 原油</span><b id="v2">+15%</b></div><input id="s2" type="range" min="-25" max="25" step="2.5" value="15"></div>
+      <div class="sl-box"><div class="sl-top"><span>COMEX 黄金</span><b id="v3">0%</b></div><input id="s3" type="range" min="-20" max="20" step="2" value="0"></div>
+      <div class="sl-box"><div class="sl-top"><span>COMEX 铜</span><b id="v4">0%</b></div><input id="s4" type="range" min="-20" max="20" step="2" value="0"></div>
+      <div class="sl-box"><div class="sl-top"><span>VIX 恐慌指数</span><b id="v5">0pt</b></div><input id="s5" type="range" min="-10" max="15" step="1" value="0"></div>
+    </div>
+
+    <div class="grid-sim">
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <h2>当前情景 · 行业预期冲击排行</h2>
+          <span class="sec-sub">行业内个股预期冲击中位数 (%)</span>
+        </div>
+        <div id="chartSecShock" class="chart-sec"></div>
+      </div>
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <h2 id="decompTitle">单股 6 因子宏观冲击归因拆解</h2>
+          <div id="decompLinks" class="pill-bar"></div>
+        </div>
+        <div id="chartDecomp" class="chart-decomp"></div>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索任意三地股票查看当前宏观情景冲击归因…">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <span class="sec-sub">点击下方任意股票行即时查看右侧 6 因子归因拆解</span>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出当前情景 CSV</button>
+    </div>
+
+    <div class="grid-dual">
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px"><h2>最受益 Top 15 标的</h2></div>
+        <div class="tbl-wrap"><table id="tblWinners"><thead><tr><th>代码</th><th>简称</th><th>行业</th><th>预期冲击</th><th>宏观R²</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px"><h2>最受损 Bottom 15 标的</h2></div>
+        <div class="tbl-wrap"><table id="tblLosers"><thead><tr><th>代码</th><th>简称</th><th>行业</th><th>预期冲击</th><th>宏观R²</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      方法论说明：19 个跨资产行情源自 Yahoo Finance 日频收盘价（与三地周频日历 0 滞后精确对齐）；个股宏观敏感度采用过去 3 年（156 周）6 因子 Ridge-OLS 多元回归（自动控制黄金/铜/美元间的多重共线性），滑块模拟值为历史统计意义上的线性条件期望冲击，不构成投资建议。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

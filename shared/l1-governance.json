@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 13:29",
+  "updated_at": "2026-12-31 13:57",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -197,6 +197,14 @@
       "title": "净流动性与信用利差 (LIQ)",
       "cadence": "daily",
       "updated_at": "2026-12-31 13:28",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-macro.yml"
+    },
+    "macro": {
+      "title": "跨资产宏观与冲击模拟 (MACRO)",
+      "cadence": "daily",
+      "updated_at": "2026-12-31 13:56",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"

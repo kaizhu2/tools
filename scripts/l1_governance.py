@@ -141,6 +141,12 @@ MODULE_SPECS = {
         "paths": ["liq/data/liq_data.json"],
         "workflow": "update-macro.yml",
     },
+    "macro": {
+        "title": "跨资产宏观与冲击模拟 (MACRO)",
+        "cadence": "daily",
+        "paths": ["macro/data/macro_data.json"],
+        "workflow": "update-macro.yml",
+    },
 }
 
 DEFAULT_FX = {

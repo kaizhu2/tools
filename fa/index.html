@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>杜邦拆解与财报质量 X 光 (FA) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>杜邦拆解与财报质量 (FA)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG FA · 杜邦与现金流体检</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索三地股票代码或简称（如 NVDA / AAPL / 00700 / 600519.SH）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载数据中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="flag-bar" id="flagBar"></div>
+
+  <div class="dupont-strip" id="dupontStrip"></div>
+
+  <div class="grid-2-a">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>5 年杜邦三因子演变（ROE = 净利率 × 周转率 × 权益乘数）</h2>
+        <span class="sec-sub">左轴：ROE / 净利率 (%) ｜ 右轴：总资产周转率 / 权益乘数 (x)</span>
+      </div>
+      <div id="chartDupont" class="chart-md"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>5 维财报质量雷达图</h2>
+        <span class="sec-sub" id="radarSub">综合质量分 vs 全市场中枢 (50)</span>
+      </div>
+      <div id="chartRadar" class="chart-radar"></div>
+    </div>
+  </div>
+
+  <div class="grid-2-b">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>盈利含金量：TTM 净利润 vs 经营/自由现金流</h2>
+        <span class="sec-sub">左轴：原币百万 ｜ 右轴：净现比 OCF/NI（1.0x 基准线）</span>
+      </div>
+      <div id="chartCash" class="chart-md"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>营运资本与资本配置（DSO / DIO / 研发 / CapEx / 回购）</h2>
+        <span class="sec-sub">左轴：周转天数(天) ｜ 右轴：研发强度 / CapEx占比 / 股本YoY (%)</span>
+      </div>
+      <div id="chartWC" class="chart-md"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场财报质量体检排行榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="chips" id="viewBar">
+        <button class="chip on" data-view="qs" type="button">综合质量 Top</button>
+        <button class="chip" data-view="ocf_ni" type="button">现金奶牛 (OCF/NI)</button>
+        <button class="chip" data-view="accrual" type="button">最低应计 (最扎实)</button>
+        <button class="chip" data-view="rd_rev" type="button">高研发护城河</button>
+        <button class="chip" data-view="sh_yoy" type="button">最大净回购力度</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <select id="mktFilter" class="ctrl-sel">
+        <option value="ALL">全部市场 (US/HK/A)</option>
+        <option value="US">美股 (US)</option>
+        <option value="HK">港股 (HK)</option>
+        <option value="A">A股 (A)</option>
+      </select>
+      <select id="secFilter" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：所有流量科目（净利润、经营现金流 OCF、自由现金流 FCF、研发费用）均按连续 4 个财季严格滚动求和为 TTM，已与 Bloomberg <code>TRAIL_12M_CASH_FROM_OPER</code> 核验零偏差；杜邦恒等式严格满足 <code>ROE ≈ 净利率 × 总资产周转率 × 权益乘数</code>；Sloan 应计利润率 = <code>(TTM净利润 − TTM经营现金流) / 总资产</code>（负值代表现金回收快于账面利润）；股本 YoY 为负代表持续净回购注销。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

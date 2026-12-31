@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 12:33",
+  "updated_at": "2026-12-31 12:38",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -149,6 +149,14 @@
       "title": "空头拥挤与逼空雷达 (SI)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 12:30",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "fa": {
+      "title": "杜邦拆解与财报质量 (FA)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 12:37",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

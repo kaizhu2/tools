@@ -105,6 +105,12 @@ MODULE_SPECS = {
         "paths": ["si/data/si_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "fa": {
+        "title": "杜邦拆解与财报质量 (FA)",
+        "cadence": "weekly",
+        "paths": ["fa/data/fa_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

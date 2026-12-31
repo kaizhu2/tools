@@ -57,6 +57,12 @@ MODULE_SPECS = {
         "paths": ["ern/data/ern_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "rv": {
+        "title": "可比估值矩阵 (RV)",
+        "cadence": "weekly",
+        "paths": ["rv/data/rv_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

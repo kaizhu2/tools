@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>可比估值矩阵 (RV) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>RV · 可比估值矩阵</span></a>
+    <nav>
+      <a class="on" href="./index.html">可比估值 (RV)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="rv-wrap" id="rvRoot">
+  <!-- Bloomberg RV Control Bar -->
+  <div class="rv-bar">
+    <div class="rv-bar-row">
+      <div class="rv-search">
+        <input id="addInput" type="text" autocomplete="off" placeholder="+ 添加跨市场可比公司（点击标签设为目标公司）">
+        <div id="addDd" class="rv-dd"></div>
+      </div>
+
+      <button type="button" class="rv-vbtn" id="btnAutoPeers">自动填充目标同业 Top 10</button>
+
+      <div class="rv-ctrl">
+        <label for="regAxisSel">回归估值模型</label>
+        <select id="regAxisSel">
+          <option value="pb_roe" selected>P/B vs ROE (%)</option>
+          <option value="pe_revg">NTM P/E vs 营收增速 (%)</option>
+          <option value="ev_opm">EV/EBITDA vs 营业利润率 (%)</option>
+          <option value="ps_gm">P/S vs 毛利率 (%)</option>
+        </select>
+      </div>
+
+      <div class="rv-ctrl">
+        <label for="barMetricSel">横向对比指标</label>
+        <select id="barMetricSel">
+          <option value="pe_ntm" selected>NTM P/E (x)</option>
+          <option value="pb">P/B (x)</option>
+          <option value="ev_eb">EV/EBITDA (x)</option>
+          <option value="ps">P/S (x)</option>
+          <option value="roe">ROE (%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rv-bar-row">
+      <div class="rv-peers" id="peerTags"></div>
+    </div>
+
+    <div class="rv-bar-row">
+      <div class="rv-presets" id="presetBar">
+        <span>跨市场可比组:</span>
+        <button type="button" class="rv-preset" data-codes="NVDA,AVGO,AMD,TSM,QCOM,INTC,00981,688981.SH">全球半导体/晶圆</button>
+        <button type="button" class="rv-preset" data-codes="META,GOOGL,AMZN,00700,09988,03690,PDD">中美互联网巨头</button>
+        <button type="button" class="rv-preset" data-codes="TSLA,01211,02015,300750.SZ,002594.SZ">全球新能源车/电池</button>
+        <button type="button" class="rv-preset" data-codes="600519.SH,000858.SZ,000568.SZ,600809.SH,002304.SZ">中国白酒龙头</button>
+        <button type="button" class="rv-preset" data-codes="JPM,BAC,00005,00939,600036.SH,601318.SH">中美大型金融</button>
+        <button type="button" class="rv-preset" data-codes="AAPL,01810,002475.SZ,02382,DELL">全球消费电子</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Target Valuation Summary KPI Strip -->
+  <div class="rv-kpis" id="kpiStrip"></div>
+
+  <!-- Bloomberg RV Comps Table -->
+  <div class="rv-sec-hd">
+    <h2>
+      <span>RV 可比公司估值与盈利能力矩阵</span>
+      <span class="rv-sec-sub" id="tblSub">橙色高亮为目标公司 · 点击任意行可切换为目标公司</span>
+    </h2>
+    <button type="button" class="rv-vbtn" id="btnExportCsv">导出 Comps CSV</button>
+  </div>
+  <div class="rv-panel">
+    <div class="rv-tbl-wrap" id="tblWrap"></div>
+  </div>
+
+  <!-- Row 1: Valuation Regression Scatter + Implied Mispricing Bar -->
+  <div class="rv-grid-2">
+    <div class="rv-panel">
+      <div class="rv-panel-hd">
+        <h3 id="regTitle">估值-基本面 OLS 回归散点图</h3>
+        <span class="rv-panel-note" id="regNote">拟合线下方 = 相对低估折价 · 上方 = 溢价</span>
+      </div>
+      <div id="chartReg" class="rv-chart"></div>
+    </div>
+    <div class="rv-panel">
+      <div class="rv-panel-hd">
+        <h3>相对回归线估值溢价 / 折价排行 (%)</h3>
+        <span class="rv-panel-note">负值代表相对基本面拟合线存在估值折价</span>
+      </div>
+      <div id="chartMisprice" class="rv-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Valuation Multiple Bar + Target vs Peer Median Radar -->
+  <div class="rv-grid-2">
+    <div class="rv-panel">
+      <div class="rv-panel-hd">
+        <h3 id="barTitle">可比组估值倍数横向对比</h3>
+        <span class="rv-panel-note">虚线标记可比组中位数</span>
+      </div>
+      <div id="chartBar" class="rv-chart"></div>
+    </div>
+    <div class="rv-panel">
+      <div class="rv-panel-hd">
+        <h3>目标公司 vs 同业中位数六维画像雷达</h3>
+        <span class="rv-panel-note">分位数归一化 (0–100)</span>
+      </div>
+      <div id="chartRadar" class="rv-chart"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

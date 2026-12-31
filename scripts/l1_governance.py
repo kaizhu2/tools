@@ -45,6 +45,12 @@ MODULE_SPECS = {
         "paths": ["hs/data/hs_meta.json"],
         "workflow": "update-cfnd.yml",
     },
+    "comp": {
+        "title": "多标的收益对比 (COMP)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

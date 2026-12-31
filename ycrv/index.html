@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>美债收益率曲线与实际利率 (YCRV) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>美债曲线与实际利率 (YCRV)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG GC / YCRV · 美债曲线</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全期限美债收益率曲线叠加与 3 年动态回放（Bloomberg GC）</h2>
+      <div class="pill-bar" id="snapBar">
+        <button class="pill on" data-snap="1m" type="button">1月前</button>
+        <button class="pill on" data-snap="3m" type="button">3月前</button>
+        <button class="pill on" data-snap="1y" type="button">1年前</button>
+        <button class="pill" data-snap="2y" type="button">2年前</button>
+        <button class="pill" data-snap="inv" type="button">2023倒挂极值</button>
+      </div>
+    </div>
+    <div class="anim-bar">
+      <button id="btnPlay" class="btn-play" type="button">▶ 播放 3Y 曲线演变</button>
+      <span class="anim-date" id="animDate">—</span>
+      <input id="animSlider" type="range" min="0" max="100" value="100">
+      <span class="sec-sub">拖动滑块可任意查看过去 3 年每周全期限美债曲线形态</span>
+    </div>
+    <div id="chartCurve" class="chart-main"></div>
+    <div class="sec-hd" style="margin:10px 0 4px">
+      <span class="sec-sub"><b>即期曲线推算隐含远期利率（Implied Forward Rates）</b></span>
+    </div>
+    <div class="fwd-strip" id="fwdStrip"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>10 年关键期限利差与 2s5s10s 蝶式利差</h2>
+        <div class="pill-bar" id="spreadModeBar">
+          <button class="pill on" data-smode="rec" type="button">10Y−2Y &amp; 10Y−3M</button>
+          <button class="pill" data-smode="bfly" type="button">30Y−5Y &amp; 2s5s10s蝶式</button>
+        </div>
+      </div>
+      <div id="chartSpreads" class="chart-sub"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>10Y 美债费雪拆解（名义 = TIPS 实际利率 + 通胀预期）</h2>
+        <span class="sec-sub">含 5Y5Y 远期通胀预期 (T5YIFR)</span>
+      </div>
+      <div id="chartReal" class="chart-sub"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全期限美债利率变动矩阵（1M – 30Y）</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="tenorTable">
+        <thead>
+          <tr>
+            <th>期限</th><th>FRED 代码</th><th>最新利率 (%)</th><th>1周变动 (bp)</th><th>1月变动 (bp)</th>
+            <th>3月变动 (bp)</th><th>1年变动 (bp)</th><th>10Y 最低</th><th>10Y 最高</th><th>10Y 分位</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      数据来源：美联储圣路易斯分行 FRED 官方每日国债常期限收益率（<code>DGS1MO</code>–<code>DGS30</code>）、TIPS 实际利率（<code>DFII5/10/30</code>）、盈亏平衡通胀预期（<code>T5YIE/T10YIE/T5YIFR</code>）及联邦基金有效利率（<code>DFF</code>）。利率变动以基点（bp，1bp = 0.01%）计，红升绿降代表收益率上行（债价跌）/ 下行（债价涨）。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

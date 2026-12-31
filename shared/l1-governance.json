@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 13:21",
+  "updated_at": "2026-12-31 13:25",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -184,6 +184,14 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
+    },
+    "ycrv": {
+      "title": "美债曲线与实际利率 (YCRV)",
+      "cadence": "daily",
+      "updated_at": "2026-12-31 13:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-macro.yml"
     }
   }
 }

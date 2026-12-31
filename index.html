@@ -182,7 +182,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
       <a href="#" data-group="quant"><i class="gd-dot" style="background:var(--grp-quant)"></i>量化与关联 <span class="gc">1</span></a>
       <a href="#" data-group="flow"><i class="gd-dot" style="background:var(--grp-flow)"></i>资金与交易 <span class="gc">0</span></a>
       <a href="#" data-group="fundamental"><i class="gd-dot" style="background:var(--grp-fundamental)"></i>估值与基本面 <span class="gc">0</span></a>
-      <a href="#" data-group="overview"><i class="gd-dot" style="background:var(--grp-overview)"></i>组合与风控 <span class="gc">0</span></a>
+      <a href="#" data-group="overview"><i class="gd-dot" style="background:var(--grp-overview)"></i>宏观与组合 <span class="gc">0</span></a>
     </nav>
     <div class="asof">
       <button class="btn-reset" id="resetOrder" type="button" title="清除自定义顺序">恢复默认</button>
@@ -481,6 +481,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
           <span class="tag gd">BBG MOST 对标</span>
           <span class="tag bl">RVOL 量价四象限</span>
           <span class="tag pu">5Y 龙头虹吸度</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+      <a class="card" href="./ycrv/" data-id="ycrv" data-group="overview">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">20</span><span class="sep">/</span><span class="lbl">BBG GC / YCRV · US YIELD CURVE</span></div>
+        <div class="ct" spellcheck="false" data-default="美债曲线与实际利率 (YCRV)" title="双击可修改名称">美债曲线与实际利率 (YCRV)</div>
+        <div class="ce">Treasury Curve, TIPS &amp; Breakeven</div>
+        <div class="cd">对标彭博 <b>GC / YCRV</b>：直连美联储 FRED 官方 1M–30Y 每日美债数据，提供 <b>3 年曲线形态动画回放、牛/熊陡平诊断、隐含远期利率、10Y−2Y/3M 与 2s5s10s 蝶式利差</b>及 TIPS 实际利率拆解。</div>
+        <div class="tags">
+          <span class="tag gd">BBG YCRV 对标</span>
+          <span class="tag pu">FRED 官方日频</span>
+          <span class="tag bl">3Y 动画 · 费雪拆解</span>
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>

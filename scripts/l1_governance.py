@@ -129,6 +129,12 @@ MODULE_SPECS = {
         "paths": ["most/data/most_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "ycrv": {
+        "title": "美债曲线与实际利率 (YCRV)",
+        "cadence": "daily",
+        "paths": ["ycrv/data/ycrv_data.json"],
+        "workflow": "update-macro.yml",
+    },
 }
 
 DEFAULT_FX = {

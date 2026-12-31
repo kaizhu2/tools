@@ -1,0 +1,71 @@
+name: Update Macro Tools (YCRV)
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    # Mon-Fri 07:15 BJT (Sun 15:15 UTC pre-shifted + Mon-Thu 23:15 UTC)
+    - cron: '15 15 * * 0'
+    - cron: '15 23 * * 1-4'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-macro
+  cancel-in-progress: false
+
+jobs:
+  update-macro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout tools repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Rebuild Macro datasets from official FRED
+        run: |
+          set -euo pipefail
+          python3 scripts/build_ycrv_data.py
+
+      - name: Refresh L1 governance & run 10-gate parity audit
+        run: |
+          set -euo pipefail
+          python3 scripts/l1_governance.py
+          python3 scripts/audit_site_parity.py
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ycrv/data shared/l1-governance.json updates.json
+          if git diff --cached --quiet; then
+            echo "No data changes"
+            exit 0
+          fi
+          git commit -m "data(macro): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          pushed=0
+          for i in 1 2 3; do
+            git fetch origin main --depth=50
+            if ! git rebase --autostash -X theirs origin/main; then
+              git rebase --abort 2>/dev/null || true
+              sleep $((5 * i))
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep $((5 * i))
+          done
+          if [ "$pushed" -ne 1 ]; then
+            echo "Push failed after retries"
+            exit 1
+          fi

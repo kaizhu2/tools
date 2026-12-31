@@ -189,6 +189,36 @@ MODULE_SPECS = {
         "paths": ["themes/data/themes_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "earnvol": {
+        "title": "财报隐含振幅与真相 (EARN-VOL)",
+        "cadence": "weekly",
+        "paths": ["ovdv/data/ovdv_snapshot.json", "ern/data/ern_index.json"],
+        "workflow": "update-ftw.yml",
+    },
+    "twin": {
+        "title": "K线历史孪生探测器 (TWIN)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
+    "doppel": {
+        "title": "跨市场灵魂替身 (DOPPEL)",
+        "cadence": "weekly",
+        "paths": ["rv/data/rv_snapshot.json", "macro/data/macro_data.json"],
+        "workflow": "update-ftw.yml",
+    },
+    "whatif": {
+        "title": "估值定投与择时后悔药 (WHAT-IF)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
+    "quiz": {
+        "title": "蒙眼K线交易直觉训练场 (QUIZ)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

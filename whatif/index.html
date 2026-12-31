@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>估值定投 &amp; 择时后悔药 (WHAT-IF) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>估值定投 &amp; 后悔药 (WHAT-IF)</span></a>
+    <nav>
+      <a class="on" href="index.html">WHAT-IF · 智能定投 vs 择时代价</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索任意三地股票或指数（如 NVDA / 00700 / 600519.SH / ^GSPC）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">回测周期</span>
+      <div class="pill-bar" id="horBar">
+        <button class="pill" data-y="1" type="button">近 1 年</button>
+        <button class="pill" data-y="3" type="button">近 3 年</button>
+        <button class="pill on" data-y="5" type="button">近 5 年 (全量)</button>
+      </div>
+      <span class="ctrl-lbl" style="margin-left:auto">回调加仓触发阈值</span>
+      <div class="pill-bar" id="dipBar">
+        <button class="pill on" data-d="10" type="button">回撤 ≥ 10% 加倍买</button>
+        <button class="pill" data-d="15" type="button">回撤 ≥ 15% 加倍买</button>
+        <button class="pill" data-d="20" type="button">回撤 ≥ 20% 加倍买</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载 5Y 价格与估值矩阵中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>四大定投/买入策略累计收益率曲线（%）</h2>
+        <span class="sec-sub" id="navSub">统一基准每周 1 份，比较一次性梭哈 / 无脑定投 / 低 PE 智能定投 / 回撤加仓</span>
+      </div>
+      <div id="chartNav" class="chart-main"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>择时后悔药：错过最好 N 周 vs 避开最差 N 周</h2>
+        <span class="sec-sub">基于满仓持有真实周收益，直观看清“踏空极值周”的复利代价</span>
+      </div>
+      <div id="chartRegret" class="chart-main"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>策略绩效与持仓成本对比表</h2>
+      <span class="sec-sub">按每周基准投入 1,000（一次性策略按等额总投入首周买入）</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="wiTable">
+        <thead>
+          <tr>
+            <th>策略名称</th>
+            <th>投入规则</th>
+            <th>累计投入</th>
+            <th>期末市值</th>
+            <th>总收益率</th>
+            <th>净盈利</th>
+            <th>最大回撤</th>
+            <th>平均持仓成本</th>
+            <th>较现价安全垫</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：直接读取 <code>hs_prices.bin</code>（5Y 周频复权价）与 <code>hs_pe.bin</code>（5Y 周频估值）。<b>低估智能定投</b>在当前 PE ≤ 历史滚动中位数时投入 2 倍筹码、高于中位数时减半至 0.5 倍（若标的为无 PE 指数则自动切换为低于 52W 均线加倍买入并标注）；<b>择时后悔药</b>剔除区间内涨幅最大或跌幅最大的 N 周收益，量化高频择时的真实风险收益不对称。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

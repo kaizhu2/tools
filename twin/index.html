@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>K 线历史孪生探测器 (TWIN) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>K 线历史孪生 (TWIN)</span></a>
+    <nav>
+      <a class="on" href="index.html">TWIN · 形态匹配与未来路径扇形图</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索三地股票或指数（如 NVDA / 00700 / 600519.SH / 000300.SH）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">匹配窗口</span>
+      <div class="pill-bar" id="winBar">
+        <button class="pill" data-w="13" type="button">近 13 周 (3M)</button>
+        <button class="pill on" data-w="26" type="button">近 26 周 (6M)</button>
+        <button class="pill" data-w="39" type="button">近 39 周 (9M)</button>
+      </div>
+      <span class="ctrl-lbl" style="margin-left:auto">检索范围</span>
+      <div class="pill-bar" id="scopeBar">
+        <button class="pill on" data-sc="ALL" type="button">全库 1,490 标的</button>
+        <button class="pill" data-sc="MKT" type="button">仅同市场</button>
+        <button class="pill" data-sc="SELF" type="button">仅自身历史</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载 5Y 价格矩阵中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2 id="fanTitle">形态对齐叠加（T−W ~ T0）与历史孪生未来 13 周路径扇形</h2>
+      <span class="sec-sub">粗实线 = 当前标的 ｜ 浅灰细线 = Top 12 历史孪生片段 ｜ 彩色带 = 历史后续 P25 / 中位 / P75 走势</span>
+    </div>
+    <div id="chartFan" class="chart-main"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>Top 12 历史孪生后续 +13 周（3M）真实涨跌幅</h2>
+        <span class="sec-sub">检验“走成这样之后，历史上到底涨了还是跌了”</span>
+      </div>
+      <div id="chartDist" class="chart-sub"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>Top 12 最像历史孪生明细</h2>
+        <span class="sec-sub">点击任意行跳转该标的 DES 全景研报</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="twinTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>历史标的</th>
+              <th>匹配区间</th>
+              <th>形态相关 r</th>
+              <th>后 4W (1M)</th>
+              <th>后 13W (3M)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    算法说明：直接读取本地 5 年周频复权矩阵 <code>hs_prices.bin</code>（1,490 标的 × 264 周），将当前标的最近 W 周对数收盘价标准化（Z-Score），在全库所有非重叠历史窗口中实时遍历计算皮尔逊形态相关系数 <code>r</code>，筛选相关性最高的 Top 12 历史孪生片段并在 <code>T0 = 100</code> 对齐，还原其真实后续 1M/3M 路径分布。历史形态相似不构成未来收益保证。
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

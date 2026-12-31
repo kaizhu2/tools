@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 15:44",
+  "updated_at": "2026-12-31 15:56",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -236,7 +236,7 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 15:44",
+      "updated_at": "2026-12-31 15:56",
       "status": "ok",
       "label": "实时",
       "workflow": ""
@@ -264,6 +264,46 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
+    },
+    "earnvol": {
+      "title": "财报隐含振幅与真相 (EARN-VOL)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 12:42",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "twin": {
+      "title": "K线历史孪生探测器 (TWIN)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    },
+    "doppel": {
+      "title": "跨市场灵魂替身 (DOPPEL)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 13:56",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "whatif": {
+      "title": "估值定投与择时后悔药 (WHAT-IF)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    },
+    "quiz": {
+      "title": "蒙眼K线交易直觉训练场 (QUIZ)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
     }
   }
 }

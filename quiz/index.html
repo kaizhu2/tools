@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>蒙眼 K 线 &amp; 交易直觉训练场 (QUIZ) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>蒙眼 K 线训练场 (QUIZ)</span></a>
+    <nav>
+      <a class="on" href="index.html">QUIZ · 匿名历史行情与交易直觉体检</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <span class="ctrl-lbl">抽题池</span>
+      <div class="pill-bar" id="mktBar">
+        <button class="pill on" data-m="ALL" type="button">全三地市场</button>
+        <button class="pill" data-m="US" type="button">美股 US</button>
+        <button class="pill" data-m="HK" type="button">港股 HK</button>
+        <button class="pill" data-m="A" type="button">A 股</button>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <span style="font-size:11.5px;color:var(--ink3)">快捷键：1 做多 · 2 观望 · 3 做空 · Space 下一题</span>
+        <button id="btnResetStats" class="btn-export" type="button">重置战绩</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="statKpis"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2 id="roundTitle">第 1 题 · 隐藏代码与日期的真实 26 周行情，判断未来 13 周（3M）方向</h2>
+      <span class="sec-sub" id="roundSub">仅凭量价形态与当时基本面线索决策</span>
+    </div>
+
+    <div class="clue-grid" id="clueGrid"></div>
+
+    <div id="chartBlind" class="chart-main"></div>
+
+    <div class="act-bar" id="actBar">
+      <button id="btnLong" class="act-btn long" type="button">📈 做多看涨 (1)</button>
+      <button id="btnFlat" class="act-btn flat" type="button">⏸ 观望空仓 (2)</button>
+      <button id="btnShort" class="act-btn short" type="button">📉 做空看跌 (3)</button>
+      <button id="btnNext" class="act-btn next" type="button" style="display:none">下一题 → (Space)</button>
+    </div>
+
+    <div id="revealBox" class="reveal-box" style="display:none"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>个人交易直觉累计净值曲线（100 起步）</h2>
+        <span class="sec-sub" id="styleDiag">完成 3 题以上自动生成行为金融风格诊断</span>
+      </div>
+      <div id="chartEq" class="chart-sub"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>历史作答复盘记录</h2>
+        <span class="sec-sub">点击任意记录可跳转 DES 查看该公司全景</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="histTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>真实标的</th>
+              <th>区间</th>
+              <th>你的选择</th>
+              <th>真实 3M</th>
+              <th>本次盈亏</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

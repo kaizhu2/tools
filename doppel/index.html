@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>跨市场灵魂替身 (DOPPEL) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>跨市场灵魂替身 (DOPPEL)</span></a>
+    <nav>
+      <a class="on" href="index.html">DOPPEL · 多维财务 DNA 跨市场寻替</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="输入目标股寻找跨市场灵魂替身（如 NVDA / COST / 00700 / 600519.SH）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">目标替身市场</span>
+      <div class="pill-bar" id="mktBar">
+        <button class="pill on" data-m="CROSS" type="button">跨市场平替（排除本市场）</button>
+        <button class="pill" data-m="US" type="button">仅看美股 US</button>
+        <button class="pill" data-m="HK" type="button">仅看港股 HK</button>
+        <button class="pill" data-m="A" type="button">仅看 A 股</button>
+        <button class="pill" data-m="ALL" type="button">全三地市场</button>
+      </div>
+      <span class="ctrl-lbl" style="margin-left:auto">行业约束</span>
+      <div class="pill-bar" id="secBar">
+        <button class="pill on" data-s="ALL" type="button">跨行业纯 DNA 匹配</button>
+        <button class="pill" data-s="SAME" type="button">优先同大类行业</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载三地财务与宏观 DNA 中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="radarTitle">目标股 vs 灵魂替身 · 6 维基本面与估值分位雷达</h2>
+        <span class="sec-sub">点击下方任意替身行可实时切换对比对象</span>
+      </div>
+      <div id="chartRadar" class="chart-main"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>Top 15 替身「DNA 相似度 × 估值折溢价」象限</h2>
+        <span class="sec-sub">左上象限 = 高相似度 + 大幅估值折价的黄金跨市场平替</span>
+      </div>
+      <div id="chartBubble" class="chart-main"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>Top 20 跨市场灵魂替身排行榜</h2>
+      <span class="sec-sub">点击行在雷达图对比 · 右侧链接直达 DES 全景</span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="dopTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>替身标的</th>
+            <th>市场</th>
+            <th>行业</th>
+            <th>DNA 相似度</th>
+            <th>P/E</th>
+            <th>相对 PE 折溢价</th>
+            <th>P/B</th>
+            <th>ROE%</th>
+            <th>毛利率%</th>
+            <th>营收增速%</th>
+            <th>股息率%</th>
+            <th>研报</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      算法说明：融合 <code>rv_snapshot.json</code>（1,499 股估值/盈利/成长/股息）与 <code>macro_data.json</code>（1,451 股 6 因子宏观 Beta），构建 8 维标准化特征向量 <code>[ln(PE), ln(PB), ROE, 毛利率, 营收增速, 股息率, SPX_Beta, 利率_Beta]</code>，计算余弦相似度（映射至 0–100%）。用于在美/港/A 三地之间发掘商业模式与风险画像高度一致、但估值存在显著折价的跨市场平替标的。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

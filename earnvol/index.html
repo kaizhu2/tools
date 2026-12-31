@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>财报期权隐含振幅 vs 历史真相 (EARN-VOL) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>财报隐含振幅 (EARN-VOL)</span></a>
+    <nav>
+      <a class="on" href="index.html">EARN-VOL · 隐含振幅 vs 20Q 真相</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索美/港期权标的（如 NVDA / AAPL / META / 00700 / 09988）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">市场范围</span>
+      <div class="pill-bar" id="mktBar">
+        <button class="pill on" data-m="ALL" type="button">全部美/港</button>
+        <button class="pill" data-m="US" type="button">美股 US</button>
+        <button class="pill" data-m="HK" type="button">港股 HK</button>
+      </div>
+      <span class="ctrl-lbl" style="margin-left:auto">定价视角</span>
+      <div class="pill-bar" id="sigBar">
+        <button class="pill on" data-s="ALL" type="button">全部标的</button>
+        <button class="pill" data-s="BUY" type="button">买跨占优（低估波动）</button>
+        <button class="pill" data-s="SELL" type="button">卖波占优（高估波动）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-head">
+    <div class="stock-title" id="stockTitle">加载数据中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>全市场隐含振幅 vs 20Q 历史均幅象限</h2>
+        <span class="sec-sub" id="quadSub">45° 虚线以上 = 历史真实波动 > 期权定价（买跨占优），点击散点切换标的</span>
+      </div>
+      <div id="chartQuad" class="chart-main"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="histTitle">近 20 季财报周真实涨跌幅 vs ±隐含振幅走廊</h2>
+        <span class="sec-sub">红色/绿色柱 = 财报周真实 1W 涨跌 ｜ 虚线 = 当前 ATM 跨式隐含振幅 ±Implied Move</span>
+      </div>
+      <div id="chartHist" class="chart-main"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>美/港期权标的财报波动定价偏差排行榜</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="evTable">
+        <thead>
+          <tr>
+            <th data-k="c">标的</th>
+            <th data-k="m">市场</th>
+            <th data-k="iv">30D IV%</th>
+            <th data-k="imp1w">隐含周幅%</th>
+            <th data-k="avgAbs">20Q 均幅%</th>
+            <th data-k="medAbs">20Q 中位%</th>
+            <th data-k="maxAbs">最大单季%</th>
+            <th data-k="ratio">历史/隐含</th>
+            <th data-k="winRate">买跨胜率%</th>
+            <th data-k="sig">定价信号</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：打通 <code>ovdv_snapshot.json</code>（30D 期权隐含波动率）与 <code>ern_{US,HK}.json</code>（近 20 季财报公告周真实涨跌幅 <code>r1w</code>）。按期权交易台标准 ATM 跨式近似公式估算 1 周隐含振幅：<code>Implied Move ≈ 0.8 × IV × √(5/252)</code>（同步展示 1σ 理论振幅）。历史/隐含比值 &gt; 1.15 代表期权偏便宜（买跨占优），&lt; 0.85 代表隐波偏贵（卖波占优）。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -39,6 +39,12 @@ MODULE_SPECS = {
         "paths": ["hs/data/hs_meta.json"],
         "workflow": "update-cfnd.yml",
     },
+    "beta": {
+        "title": "历史 Beta 与回归 (BETA)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 10:42",
+  "updated_at": "2026-12-31 10:48",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -59,6 +59,14 @@
     },
     "hs": {
       "title": "历史价差与配对 (HS)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 10:40",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    },
+    "beta": {
+      "title": "历史 Beta 与回归 (BETA)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 10:40",
       "status": "ok",

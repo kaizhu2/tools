@@ -1,0 +1,245 @@
+/* BETA · Bloomberg Historical Beta & Asymmetric Regression Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.beta-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+.beta-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.beta-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.beta-leg {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 310px;
+}
+.beta-leg label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink3);
+  margin-bottom: 3px;
+}
+.beta-leg input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--blue);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 13px/1 inherit;
+  outline: none;
+}
+.beta-leg.bm-leg input { border-color: var(--gold); }
+.beta-dd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  max-height: 290px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 12px 32px rgba(16, 20, 24, .16);
+  z-index: 100;
+  display: none;
+  padding: 4px;
+}
+.beta-dd.open { display: block; }
+.beta-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink);
+}
+.beta-dd-item:hover { background: var(--panel2); }
+.beta-dd-code { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 74px; color: var(--blue); }
+.beta-dd-mkt { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(43, 95, 138, .12); color: var(--blue); }
+
+.beta-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.beta-ctrl label { font-weight: 600; white-space: nowrap; }
+.beta-ctrl select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 12px/1 inherit;
+  cursor: pointer;
+}
+.beta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.beta-chip {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: 600 11.5px/1.4 inherit;
+  cursor: pointer;
+}
+.beta-chip:hover { border-color: var(--blue); color: var(--blue); }
+.beta-chip.bm-btn { border-color: rgba(169, 129, 47, .4); }
+
+/* 6-Card KPI Strip */
+.beta-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.beta-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.beta-kpi-lbl { font-size: 11px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; white-space: normal; overflow-wrap: break-word; }
+.beta-kpi-val { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: break-word; }
+.beta-kpi-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: break-word; }
+.val-up { color: var(--up); }
+.val-down { color: var(--down); }
+
+/* Hero Scatter + BBG Regression Stats Sidebar */
+.beta-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 960px) {
+  .beta-hero { grid-template-columns: 1fr; }
+}
+.beta-stats-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.beta-stats-hd {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.beta-stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line2);
+  font-variant-numeric: tabular-nums;
+}
+.beta-stat-row:last-child { border-bottom: 0; }
+.beta-stat-k { color: var(--ink3); font-weight: 600; }
+.beta-stat-v { color: var(--ink); font-weight: 700; text-align: right; }
+
+.beta-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.beta-sec-hd h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.beta-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.beta-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.beta-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+
+.beta-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .beta-grid-2 { grid-template-columns: 1fr; }
+}
+.beta-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.beta-panel-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.beta-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.beta-panel-note { font-size: 11px; color: var(--ink3); }
+.beta-chart { width: 100%; height: 320px; flex: 1; min-height: 260px; }
+.beta-chart-hero { width: 100%; height: 400px; flex: 1; min-height: 300px; }
+@media (max-width: 768px) {
+  .beta-chart { height: 260px; }
+  .beta-chart-hero { height: 300px; }
+}
+.beta-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>历史 Beta 与非对称回归 (BETA) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>BETA · 历史 Beta 与回归</span></a>
+    <nav>
+      <a class="on" href="./index.html">历史 Beta (BETA)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="beta-wrap" id="betaRoot">
+  <!-- Bloomberg BETA Control Bar -->
+  <div class="beta-bar">
+    <div class="beta-bar-row">
+      <div class="beta-leg">
+        <label for="inpSec">目标标的 (Dependent Y)</label>
+        <input id="inpSec" type="text" autocomplete="off" placeholder="输入个股代码或名称（如 NVDA / 00700 / 茅台）">
+        <div id="ddSec" class="beta-dd"></div>
+      </div>
+
+      <div class="beta-leg bm-leg">
+        <label for="inpBm">回归基准 (Independent X)</label>
+        <input id="inpBm" type="text" autocomplete="off" placeholder="输入基准指数或任意对比标的">
+        <div id="ddBm" class="beta-dd"></div>
+      </div>
+
+      <div class="beta-ctrl">
+        <label for="freqSel">频率</label>
+        <select id="freqSel">
+          <option value="W" selected>周频 Weekly (BBG 默认)</option>
+          <option value="M">月频 Monthly</option>
+        </select>
+      </div>
+
+      <div class="beta-ctrl">
+        <label for="winSel">回看区间</label>
+        <select id="winSel">
+          <option value="52">近 1 年 (52W)</option>
+          <option value="104" selected>近 2 年 (104W · BBG默认)</option>
+          <option value="156">近 3 年 (156W)</option>
+          <option value="264">近 5 年 (全部)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="beta-bar-row">
+      <div class="beta-chips" id="bmChips">
+        <span>快捷基准:</span>
+        <button type="button" class="beta-chip bm-btn" data-bm="^GSPC">标普500</button>
+        <button type="button" class="beta-chip bm-btn" data-bm="^HSI">恒生指数</button>
+        <button type="button" class="beta-chip bm-btn" data-bm="000300.SH">沪深300</button>
+      </div>
+      <div class="beta-chips" id="secChips" style="margin-left:auto">
+        <span>常用标的:</span>
+        <button type="button" class="beta-chip" data-sec="NVDA">NVDA</button>
+        <button type="button" class="beta-chip" data-sec="AAPL">AAPL</button>
+        <button type="button" class="beta-chip" data-sec="META">META</button>
+        <button type="button" class="beta-chip" data-sec="00700">00700 腾讯</button>
+        <button type="button" class="beta-chip" data-sec="09988">09988 阿里</button>
+        <button type="button" class="beta-chip" data-sec="600519.SH">600519 茅台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Beta KPI Strip -->
+  <div class="beta-kpis" id="kpiStrip"></div>
+
+  <!-- Hero: Regression Scatter + BBG Stats Sidebar -->
+  <div class="beta-sec-hd">
+    <h2>
+      <span>BETA 线性回归散点与牛熊非对称斜率</span>
+      <span class="beta-sec-sub" id="heroSub"></span>
+    </h2>
+    <button type="button" class="beta-vbtn" id="btnExportCsv">导出回归明细 CSV</button>
+  </div>
+
+  <div class="beta-hero">
+    <div class="beta-panel">
+      <div id="chartScatter" class="beta-chart-hero"></div>
+    </div>
+    <div class="beta-stats-box" id="statsBox"></div>
+  </div>
+
+  <!-- Row 2: Rolling Beta Trajectory + Asymmetric Up/Down Comparison -->
+  <div class="beta-grid-2">
+    <div class="beta-panel">
+      <div class="beta-panel-hd">
+        <h3>多周期滚动 Beta 轨迹 (26W / 52W / 104W)</h3>
+        <span class="beta-panel-note">追踪市场敏感度漂移与贝塔均值回归</span>
+      </div>
+      <div id="chartRollBeta" class="beta-chart"></div>
+    </div>
+    <div class="beta-panel">
+      <div class="beta-panel-hd">
+        <h3>牛市 vs 熊市非对称 Beta 与捕获率 (Up / Down Capture)</h3>
+        <span class="beta-panel-note">检验“涨时跟涨、跌时抗跌”凸性特征</span>
+      </div>
+      <div id="chartAsym" class="beta-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Cumulative Idiosyncratic Alpha & Residuals + Multi-Benchmark Comparison -->
+  <div class="beta-grid-2">
+    <div class="beta-panel">
+      <div class="beta-panel-hd">
+        <h3>累计特质 Alpha 与回归残差诊断 (Residual Alpha)</h3>
+        <span class="beta-panel-note">剥离基准 Beta 后的纯个股超额累计路径</span>
+      </div>
+      <div id="chartResid" class="beta-chart"></div>
+    </div>
+    <div class="beta-panel">
+      <div class="beta-panel-hd">
+        <h3>跨市场基准 Beta / R² 横向对比</h3>
+        <span class="beta-panel-note">同时对比对 沪深300 / 恒生指数 / 标普500 的敏感度</span>
+      </div>
+      <div id="chartMultiBm" class="beta-chart"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

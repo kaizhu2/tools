@@ -205,6 +205,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
       <option value="./cfnd/?code=">相关性探测器 (CFND)</option>
       <option value="./seag/?code=">季节性热力图 (SEAG)</option>
       <option value="./hs/?a=">历史价差与配对 (HS)</option>
+      <option value="./beta/?code=">历史 Beta 与回归 (BETA)</option>
     </select>
     <button id="l1JumpBtn" type="button" class="btn" style="height:30px;padding:0 12px;font-size:12px">直达 →</button>
     <span id="l1GovSummary" style="margin-left:auto;color:var(--ink3);font-size:11.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></span>
@@ -264,6 +265,20 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
           <span class="tag gd">BBG HS 对标</span>
           <span class="tag bl">Z-Score / 半衰期</span>
           <span class="tag sh">PIT 配对回测</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+
+      <a class="card" href="./beta/" data-id="beta" data-group="overview">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">05</span><span class="sep">/</span><span class="lbl">BBG BETA · HISTORICAL BETA</span></div>
+        <div class="ct" spellcheck="false" data-default="历史 Beta 与回归 (BETA)" title="双击可修改名称">历史 Beta 与回归 (BETA)</div>
+        <div class="ce">Multi-Benchmark &amp; Asymmetric Beta</div>
+        <div class="cd">对标彭博 <b>BETA</b>：默认 2 年周频精确计算 <b>Raw Beta、Blume 调整 Beta (0.67β+0.33)、Jensen α、R² 与 t-Stat</b>，并拓展<b>牛市/熊市非对称 Beta、上下行捕获率</b>、多周期滚动 Beta、特质残差 Alpha 与三地跨基准横向对比。</div>
+        <div class="tags">
+          <span class="tag gd">BBG BETA 对标</span>
+          <span class="tag pu">牛熊非对称 β</span>
+          <span class="tag bl">Blume 调整口径</span>
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>

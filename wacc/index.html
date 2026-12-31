@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>资本成本与价值创造 (WACC) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>资本成本与价值创造 (WACC)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG WACC · ROIC − WACC 护城河</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="US" type="button">美股 US</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 A</button>
+      </div>
+      <select id="sectorSel" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索代码或简称，实时拆解 WACC 与 5Y ROIC…">
+        <div id="searchDd" class="dd"></div>
+      </div>
+    </div>
+
+    <div class="sandbox-bar">
+      <span style="font-size:12px;font-weight:700;color:var(--ink)">交互参数沙盒（拖动实时重算全市场 WACC &amp; EVA）</span>
+      <label class="sb-grp">无风险利率 Rf <input id="slRf" type="range" min="1" max="7" step="0.1"><b id="vRf">4.25%</b></label>
+      <label class="sb-grp">股权溢价 ERP <input id="slErp" type="range" min="3" max="9" step="0.25"><b id="vErp">5.00%</b></label>
+      <label class="sb-grp">有效税率 Tax <input id="slTax" type="range" min="10" max="35" step="0.5"><b id="vTax">21.0%</b></label>
+      <select id="betaMode" class="ctrl-sel" style="height:26px;font-size:11.5px">
+        <option value="adj">Blume 调整 Beta (0.67β+0.33)</option>
+        <option value="raw">原始 2Y Beta</option>
+      </select>
+      <button id="btnResetParams" class="btn-rst" type="button">恢复市场默认</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-main">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>价值创造护城河象限（Mauboussin Map）</h2>
+        <div class="pill-bar" id="yAxisBar">
+          <button class="pill on" data-y="pb" type="button">Y轴：P/B (x)</button>
+          <button class="pill" data-y="ev_eb" type="button">Y轴：EV/EBITDA (x)</button>
+        </div>
+      </div>
+      <div class="sec-sub" style="margin-bottom:6px">虚线 = OLS 估值拟合线；落在虚线下方且 EVA &gt; 0 为「高护城河折价区」；点击任意点拆解该股 WACC</div>
+      <div id="chartMoat" class="chart-quad"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>行业 EVA 价值创造排行（中位 ROIC − WACC）</h2>
+        <span class="sec-sub">绿 = 创造超额价值 ｜ 红 = 低于资本成本</span>
+      </div>
+      <div id="chartSecEva" class="chart-sec"></div>
+    </div>
+  </div>
+
+  <div class="sec-card" id="drillCard">
+    <div class="drill-head">
+      <div class="drill-title" id="drillTitle">单股 WACC 资本结构拆解与 5 年 ROIC 护城河</div>
+      <div class="drill-badges" id="drillBadges"></div>
+      <div class="drill-links" id="drillLinks"></div>
+    </div>
+    <div class="grid-drill">
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub" id="capSub">资本结构权重 (We/Wd) 与 WACC vs ROIC 拆解</span>
+        </div>
+        <div id="chartCapStack" class="chart-drill"></div>
+      </div>
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub">5 年季度 ROIC 轨迹 vs 当前 WACC 门槛线（高于红线 = 持续创造经济价值）</span>
+        </div>
+        <div id="chartRoicHist" class="chart-drill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场价值创造与资本成本排行榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="pill-bar" id="viewBar">
+        <button class="pill on" data-view="eva" type="button">最高 EVA 利差</button>
+        <button class="pill" data-view="cheap_moat" type="button">高护城河折价</button>
+        <button class="pill" data-view="compounder" type="button">5Y 复利之王</button>
+        <button class="pill" data-view="destroy" type="button">价值毁灭警示</button>
+        <button class="pill" data-view="low_wacc" type="button">最低 WACC 优势</button>
+        <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      公式口径：<code>WACC = We × Ke + Wd × Kd × (1 − Tax)</code>，其中 <code>Ke = Rf + Beta × ERP</code>（Beta 由 2Y 周频收益率对市场基准回归并支持 Blume 调整），<code>Kd = Rf + 信用利差(按资产负债率分级)</code>，<code>Wd = 总负债 / (市值 + 总负债)</code>；<code>EVA 利差 = ROIC − WACC</code>。上方滑块可实时进行利率与风险溢价压力测试。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

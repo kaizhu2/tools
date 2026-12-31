@@ -215,6 +215,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
       <option value="./si/?code=">空头拥挤与逼空雷达 (SI)</option>
       <option value="./fa/?code=">杜邦拆解与财报质量 (FA)</option>
       <option value="./ovdv/?code=">期权隐波与偏度扫描 (OVDV)</option>
+      <option value="./wacc/?code=">资本成本与价值创造 (WACC)</option>
+      <option value="./most/?code=">流动性与量价异动 (MOST)</option>
     </select>
     <button id="l1JumpBtn" type="button" class="btn" style="height:30px;padding:0 12px;font-size:12px">直达 →</button>
     <span id="l1GovSummary" style="margin-left:auto;color:var(--ink3);font-size:11.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></span>
@@ -452,6 +454,33 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
           <span class="tag gd">BBG OVDV 对标</span>
           <span class="tag pu">VRP 卖/买波象限</span>
           <span class="tag bl">90/110 偏度与微笑</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+      <a class="card" href="./wacc/" data-id="wacc" data-group="fundamental">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">18</span><span class="sep">/</span><span class="lbl">BBG WACC · EVA &amp; MOAT MAP</span></div>
+        <div class="ct" spellcheck="false" data-default="资本成本与价值创造 (WACC)" title="双击可修改名称">资本成本与价值创造 (WACC)</div>
+        <div class="ce">Cost of Capital &amp; ROIC−WACC</div>
+        <div class="cd">对标彭博 <b>WACC</b>：覆盖三地 <b>1,111 只标的</b>，内置 <b>Rf / ERP / 税率 / Beta 实时交互沙盒</b>，绘制 <b>ROIC−WACC 护城河象限（含 OLS 拟合线）、行业 EVA 排行、资本结构拆解与 5Y ROIC 门槛轨迹</b>。</div>
+        <div class="tags">
+          <span class="tag gd">BBG WACC 对标</span>
+          <span class="tag sh">实时参数沙盒</span>
+          <span class="tag bl">EVA 护城河象限</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+
+      <a class="card" href="./most/" data-id="most" data-group="flow">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">19</span><span class="sep">/</span><span class="lbl">BBG MOST · VOLUME &amp; LIQUIDITY</span></div>
+        <div class="ct" spellcheck="false" data-default="流动性与量价异动 (MOST)" title="双击可修改名称">流动性与量价异动 (MOST)</div>
+        <div class="ce">Most Active, RVOL &amp; Tape Radar</div>
+        <div class="cd">对标彭博 <b>MOST + VOL</b>：监控三地 <b>1,478 只标的</b>周/日均成交额、<b>52W 相对放量倍数 (RVOL)、放量突破/下杀/滞涨四象限、5Y Top20 龙头虹吸集中度</b>、年化换手率与 Amihud 冲击成本。</div>
+        <div class="tags">
+          <span class="tag gd">BBG MOST 对标</span>
+          <span class="tag bl">RVOL 量价四象限</span>
+          <span class="tag pu">5Y 龙头虹吸度</span>
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>

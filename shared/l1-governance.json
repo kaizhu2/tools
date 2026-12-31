@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 12:43",
+  "updated_at": "2026-12-31 13:21",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -165,6 +165,22 @@
       "title": "期权隐波与偏度扫描 (OVDV)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 12:42",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "wacc": {
+      "title": "资本成本与价值创造 (WACC)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 13:18",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "most": {
+      "title": "流动性与量价异动 (MOST)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 13:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

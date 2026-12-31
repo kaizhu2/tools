@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>流动性与量价异动监控屏 (MOST) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>流动性与量价异动 (MOST)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG MOST · 成交活跃与量价异动</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="US" type="button">美股 US</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 A</button>
+        <button class="mkt-btn" data-mkt="ALL" type="button">三地汇总</button>
+      </div>
+      <select id="sectorSel" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索标的查看 5 年量价与换手率轨迹…">
+        <div id="searchDd" class="dd"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-main">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>量价异动四象限（Tape Reading Quadrant）</h2>
+        <span class="sec-sub">X轴：相对放量倍数 RVOL（较52W均量） ｜ Y轴：本周涨跌幅 ｜ 气泡：周成交额</span>
+      </div>
+      <div id="chartTapeQuad" class="chart-quad"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="rightTitle">5 年市场成交额与 Top 20 龙头集中度</h2>
+        <div class="pill-bar" id="rightModeBar">
+          <button class="pill on" data-rmode="conc" type="button">5Y 虹吸集中度</button>
+          <button class="pill" data-rmode="sec" type="button">行业成交占比</button>
+        </div>
+      </div>
+      <div id="chartRight" class="chart-right"></div>
+    </div>
+  </div>
+
+  <div class="sec-card" id="drillCard">
+    <div class="drill-head">
+      <div class="drill-title" id="drillTitle">单股 5 年量价与年化换手率钻取</div>
+      <div class="drill-badges" id="drillBadges"></div>
+      <div class="drill-links" id="drillLinks"></div>
+    </div>
+    <div class="sec-hd" style="margin-bottom:6px">
+      <span class="sec-sub">左轴：股价 ｜ 右轴：周成交额 ($M，虚线为 52W 均量) 与年化换手率 (%)</span>
+    </div>
+    <div id="chartStockVol" class="chart-hist"></div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场 MOST 成交活跃与量价异动榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="pill-bar" id="viewBar">
+        <button class="pill on" data-view="to" type="button">成交额冠军 (MOST)</button>
+        <button class="pill" data-view="rvol" type="button">放量倍数 Top (RVOL)</button>
+        <button class="pill" data-view="vp_up" type="button">放量突破</button>
+        <button class="pill" data-view="vp_dn" type="button">放量下杀</button>
+        <button class="pill" data-view="vp_stall" type="button">放量滞涨(高分歧)</button>
+        <button class="pill" data-view="tr" type="button">最高换手率</button>
+        <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：所有成交额已按 L1 汇率统一折算为美元（<code>$M</code>）；<code>RVOL</code> = 最新周成交额 / 过去 52 周均量（<code>RVOL4W</code> 为近 4 周持续放量倍数）；<code>年化换手率</code> = 周成交额 / 市值 × 52；<code>Amihud 冲击成本</code> = <code>|周涨跌幅%| / (周成交额/$100M)</code>（越低代表大资金进出流动性越深）。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

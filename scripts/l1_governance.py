@@ -117,6 +117,18 @@ MODULE_SPECS = {
         "paths": ["ovdv/data/ovdv_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "wacc": {
+        "title": "资本成本与价值创造 (WACC)",
+        "cadence": "weekly",
+        "paths": ["wacc/data/wacc_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
+    "most": {
+        "title": "流动性与量价异动 (MOST)",
+        "cadence": "weekly",
+        "paths": ["most/data/most_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

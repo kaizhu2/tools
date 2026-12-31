@@ -104,6 +104,7 @@ def main():
 
     # 2. Load quarterly earnings rows (filter to Q1..Q4 and ann_date <= 2026-12-31)
     ern_map = {}
+    future_ann = {}
     with gzip.open(os.path.join(bbg_dir, "earnings_surprise_5y.csv.gz"), "rt", encoding="utf-8") as f:
         rd = csv.reader(f)
         hdr = next(rd)
@@ -118,7 +119,12 @@ def main():
                 continue
             per = r[ip_i].strip()
             ad = r[id_i].strip()
-            if not ad or ad > "2026-12-31" or ad < "2019-01-01":
+            if ad and ad > "2026-12-31":
+                prev_f = future_ann.get(t)
+                if prev_f is None or ad < prev_f:
+                    future_ann[t] = ad
+                continue
+            if not ad or ad < "2019-01-01":
                 continue
             if ":Q" not in per and ":S" not in per:
                 continue
@@ -224,6 +230,7 @@ def main():
             p1w = p_vs[i_base + 1]
             r1w = round(((p1w / p0) - 1.0) * 100.0, 2)
             q["r1w"] = r1w
+            q["pre1w"] = round(((p0 / p_vs[i_base - 1]) - 1.0) * 100.0, 2) if (i_base >= 1 and p_vs[i_base - 1] > 0) else None
             bm1w = lookup_bm_ret(mk, p_dts[i_base], p_dts[i_base + 1])
             q["a1w"] = round(r1w - bm1w, 2) if bm1w is not None else None
 
@@ -256,6 +263,7 @@ def main():
             "s": str(it.get("sector_zh") or it.get("sector") or "其他").strip(),
             "nq": len(recent),
             "last_d": recent[-1]["d"],
+            "next_d": future_ann.get(matched),
         })
 
     out_dir = os.path.join(REPO_ROOT, "ern", "data")

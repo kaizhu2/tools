@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:20",
+  "updated_at": "2026-12-31 11:25",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -60,7 +60,7 @@
     "hs": {
       "title": "历史价差与配对 (HS)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:40",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -68,7 +68,7 @@
     "beta": {
       "title": "历史 Beta 与回归 (BETA)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:40",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -76,7 +76,7 @@
     "comp": {
       "title": "多标的收益对比 (COMP)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:40",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -84,7 +84,7 @@
     "ern": {
       "title": "财报与业绩反应 (ERN)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:57",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -92,7 +92,7 @@
     "rv": {
       "title": "可比估值矩阵 (RV)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 11:05",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -100,7 +100,7 @@
     "hvg": {
       "title": "波动率锥与回撤 (HVG)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:40",
+      "updated_at": "2026-12-31 11:24",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"

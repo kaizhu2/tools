@@ -4,6 +4,7 @@
   var state = {
     meta: null,
     prices: null,      // Float32Array [nItems * nDates]
+    pes: null,         // Float32Array [nItems * nDates] PIT NTM P/E
     idxA: 0,
     idxB: 1,
     smode: 'ratio',    // 'ratio' | 'logratio' | 'diff' | 'beta'
@@ -239,6 +240,7 @@
     renderRollZChart(M);
     renderLegsChart(M);
     renderDistChart(M);
+    renderValSpreadChart(M);
     renderBacktestChart(M);
   }
 
@@ -414,6 +416,53 @@
     }, true);
   }
 
+
+  function renderValSpreadChart(M) {
+    var sub = document.getElementById('valSub');
+    var el = document.getElementById('chartValSpread');
+    if (!sub || !el || !state.pes) return;
+    var ch = getChart('chartValSpread');
+    var nD = state.meta.n_dates;
+    var datesAll = state.meta.dates;
+    var baseA = state.idxA * nD, baseB = state.idxB * nD;
+    var startIdx = Math.max(0, nD - state.win);
+    var dts = [], pxRat = [], peRat = [];
+    for (var t = startIdx; t < nD; t++) {
+      var pA = state.prices[baseA + t], pB = state.prices[baseB + t];
+      var eA = state.pes[baseA + t], eB = state.pes[baseB + t];
+      if (isFinite(pA) && isFinite(pB) && pB > 0 && isFinite(eA) && isFinite(eB) && eB > 0) {
+        dts.push(datesAll[t]);
+        pxRat.push(pA / pB);
+        peRat.push(eA / eB);
+      }
+    }
+    if (dts.length < 12) {
+      sub.textContent = '当前配对缺少足够的 5Y PIT NTM P/E 重叠数据（指数或无一致预期标的）';
+      if (ch) ch.clear();
+      return;
+    }
+    var curPeR = peRat[peRat.length - 1];
+    var muPe = mean(peRat), sdPe = std(peRat);
+    var zPe = sdPe > 1e-6 ? (curPeR - muPe) / sdPe : NaN;
+    sub.textContent =
+      '当前 P/E 比值: ' + curPeR.toFixed(2) + 'x (均值 ' + muPe.toFixed(2) + 'x · Z = ' +
+      (isFinite(zPe) ? (zPe >= 0 ? '+' : '') + zPe.toFixed(2) + 'σ' : '—') + ') · 起点归一化 = 100';
+
+    var nPx = pxRat.map(function (v) { return +((v / pxRat[0]) * 100).toFixed(2); });
+    var nPe = peRat.map(function (v) { return +((v / peRat[0]) * 100).toFixed(2); });
+    ch.setOption({
+      tooltip: { trigger: 'axis', confine: true },
+      legend: { top: 0, data: ['价格比值 (A/B 归一)', '相对估值比值 (PE_A/PE_B 归一)'] },
+      grid: { top: 38, left: 48, right: 20, bottom: 26, containLabel: true },
+      xAxis: { type: 'category', data: dts, axisLabel: { hideOverlap: true } },
+      yAxis: { type: 'value', scale: true },
+      series: [
+        { name: '价格比值 (A/B 归一)', type: 'line', data: nPx, showSymbol: false, lineStyle: { width: 2.3, color: '#2563eb' }, itemStyle: { color: '#2563eb' } },
+        { name: '相对估值比值 (PE_A/PE_B 归一)', type: 'line', data: nPe, showSymbol: false, lineStyle: { width: 2.2, type: 'dashed', color: '#d97706' }, itemStyle: { color: '#d97706' } }
+      ]
+    }, true);
+  }
+
   function renderBacktestChart(M) {
     document.getElementById('btStrip').innerHTML =
       '<span>累计收益: <b class="' + (M.btTot >= 0 ? 'val-up' : 'val-down') + '">' + fmtPct(M.btTot, true) + '</b></span>' +
@@ -564,10 +613,12 @@
       ? WBFetch.fetchJSON(mUrls, { cacheKey: 'hs_meta_v1', timeoutMs: 15000 })
       : fetch(mUrls[0]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 
-    Promise.all([pMeta, fetchArrayBuffer(bUrls)])
+    var pPe = fetchArrayBuffer(['./data/hs_pe.bin', '/tools/hs/data/hs_pe.bin', '../hs/data/hs_pe.bin']).catch(function () { return null; });
+    Promise.all([pMeta, fetchArrayBuffer(bUrls), pPe])
       .then(function (res) {
         state.meta = res[0];
         state.prices = new Float32Array(res[1]);
+        state.pes = res[2] ? new Float32Array(res[2]) : null;
         document.getElementById('asofTxt').textContent =
           '数据截至 ' + (state.meta.asof_date || '') + ' · ' + state.meta.n_items + ' 只标的 · 5Y 周频';
         var qs = new URLSearchParams(location.search);

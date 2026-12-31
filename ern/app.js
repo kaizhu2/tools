@@ -67,6 +67,7 @@
     var rows = state.curRows;
     var latest = rows[rows.length - 1];
     var r1ws = rows.map(function (r) { return r.r1w; }).filter(function (v) { return v != null; });
+    var pre1ws = rows.map(function (r) { return r.pre1w; }).filter(function (v) { return v != null; });
     var r1ms = rows.map(function (r) { return r.r1m; }).filter(function (v) { return v != null; });
     var abs1w = r1ws.map(Math.abs);
     var pos1w = r1ws.filter(function (v) { return v > 0; }).length;
@@ -111,7 +112,7 @@
       '<div class="ern-kpi">' +
         '<div class="ern-kpi-lbl">连续同比正增长季数 (Streak)</div>' +
         '<div class="ern-kpi-val">' + streak + ' 季</div>' +
-        '<div class="ern-kpi-sub">共追踪 ' + rows.length + ' 个历史财报季</div>' +
+        '<div class="ern-kpi-sub">财报前1W均值 ' + fmtPct(mean(pre1ws), true) + (it.next_d ? ' · 下次预计 ' + esc(it.next_d) : '') + '</div>' +
       '</div>';
   }
 
@@ -229,13 +230,14 @@
         '<td class="' + clsVal(r.yoy) + '">' + (r.yoy != null ? (r.yoy >= 0 ? '+' : '') + r.yoy.toFixed(1) + '%' : '—') + '</td>' +
         '<td class="' + clsVal(r.qoq) + '">' + (r.qoq != null ? (r.qoq >= 0 ? '+' : '') + r.qoq.toFixed(1) + '%' : '—') + '</td>' +
         '<td>' + sueHtml + '</td>' +
+        '<td class="' + clsVal(r.pre1w) + '">' + fmtPct(r.pre1w, true) + '</td>' +
         '<td class="' + clsVal(r.r1w) + '">' + fmtPct(r.r1w, true) + '</td>' +
         '<td class="' + clsVal(r.a1w) + '">' + fmtPct(r.a1w, true) + '</td>' +
         '<td class="' + clsVal(r.r1m) + '">' + fmtPct(r.r1m, true) + '</td>' +
       '</tr>';
     }).join('');
     document.getElementById('tblWrap').innerHTML =
-      '<table class="ern-tbl"><thead><tr><th class="tl">财报期</th><th class="tl">公告日期</th><th>可比 EPS</th><th>报告 EPS</th><th>YoY %</th><th>QoQ %</th><th>SUE</th><th>后 1W 涨跌</th><th>后 1W 超额</th><th>后 1M 漂移</th></tr></thead><tbody>' + body + '</tbody></table>';
+      '<table class="ern-tbl"><thead><tr><th class="tl">财报期</th><th class="tl">公告日期</th><th>可比 EPS</th><th>报告 EPS</th><th>YoY %</th><th>QoQ %</th><th>SUE</th><th>前 1W 抢跑</th><th>后 1W 涨跌</th><th>后 1W 超额</th><th>后 1M 漂移</th></tr></thead><tbody>' + body + '</tbody></table>';
   }
 
   function exportCsv() {

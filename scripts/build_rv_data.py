@@ -118,18 +118,18 @@ def main():
             "RETURN_ON_EQUITY", "RETURN_ON_INVESTED_CAP", "GROSS_MARGIN", "OPER_MARGIN",
             "SALES_GROWTH", "NET_INCOME_GROWTH", "TOT_DEBT_TO_TOT_ASSET",
             "PE_RATIO", "PX_TO_BOOK_RATIO", "PX_TO_SALES_RATIO", "DVD_SH_12M",
-            "ENTERPRISE_VALUE", "EBITDA",
+            "ENTERPRISE_VALUE", "EBITDA", "CF_FREE_CASH_FLOW",
         ],
     )
     fext_latest = load_latest(
         os.path.join(bbg_dir, "fundamentals_extra_5y.csv.gz"),
         needed,
-        ["EV_TO_T12M_EBITDA", "EQY_DVD_YLD_IND"],
+        ["EV_TO_T12M_EBITDA", "EQY_DVD_YLD_IND", "TRAIL_12M_CASH_FROM_OPER", "CAPITAL_EXPEND", "NET_DEBT_TO_EBITDA"],
     )
     ntm_latest = load_latest(
         os.path.join(bbg_dir, "ntm_consensus_5y.csv.gz"),
         needed,
-        ["BEST_PE_RATIO", "BEST_PX_SALES_RATIO", "BEST_PX_BPS_RATIO"],
+        ["BEST_PE_RATIO", "BEST_PX_SALES_RATIO", "BEST_PX_BPS_RATIO", "BEST_TARGET_PRICE", "BEST_EPS_NUMEST"],
     )
 
     items = []
@@ -187,6 +187,23 @@ def main():
             "ni_g": clip_val(fu.get("NET_INCOME_GROWTH"), -100.0, 300.0, 1),
             "dy": clip_val(dy, 0.0, 25.0, 2),
             "lev": clip_val(fu.get("TOT_DEBT_TO_TOT_ASSET"), 0.0, 100.0, 1),
+            "fcf_y": clip_val(
+                (((fe.get("TRAIL_12M_CASH_FROM_OPER") - abs(fe.get("CAPITAL_EXPEND"))) / mc_raw) * 100.0)
+                if (mc_raw and mc_raw > 0 and fe.get("TRAIL_12M_CASH_FROM_OPER") is not None and fe.get("CAPITAL_EXPEND") is not None) else None,
+                -30.0, 35.0, 2
+            ),
+            "peg": clip_val(
+                (nt.get("BEST_PE_RATIO") / fu.get("NET_INCOME_GROWTH"))
+                if (nt.get("BEST_PE_RATIO") and nt.get("BEST_PE_RATIO") > 1 and fu.get("NET_INCOME_GROWTH") and fu.get("NET_INCOME_GROWTH") > 2.0) else None,
+                0.05, 20.0, 2
+            ),
+            "tp_up": clip_val(
+                ((nt.get("BEST_TARGET_PRICE") / px.get("PX_LAST")) - 1.0) * 100.0
+                if (nt.get("BEST_TARGET_PRICE") and px.get("PX_LAST") and px.get("PX_LAST") > 0) else None,
+                -60.0, 150.0, 1
+            ),
+            "n_est": int(round(nt["BEST_EPS_NUMEST"])) if nt.get("BEST_EPS_NUMEST") else None,
+            "nd_eb": clip_val(fe.get("NET_DEBT_TO_EBITDA"), -15.0, 25.0, 2),
         })
 
     now_bjt = datetime.now(BJT).strftime("%Y-%m-%d %H:%M")

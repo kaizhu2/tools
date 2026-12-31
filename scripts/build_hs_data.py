@@ -166,6 +166,58 @@ def main():
         for ch in chunks:
             f.write(ch)
 
+
+    # Also align 5Y PIT BEST_PE_RATIO -> hs/data/hs_pe.bin (exact same [N_items x N_dates] layout)
+    ntm_path = os.path.join(args.wb_dir, "shared", "bbg_5y", "ntm_consensus_5y.csv.gz")
+    pe_raw = {}
+    if os.path.exists(ntm_path):
+        with gzip.open(ntm_path, "rt", encoding="utf-8") as f:
+            rd = csv.reader(f)
+            hdr = next(rd)
+            it_i, id_i, ipe = hdr.index("bbg_ticker"), hdr.index("date"), hdr.index("BEST_PE_RATIO")
+            for r in rd:
+                t = r[it_i]
+                if t not in needed or not r[ipe]:
+                    continue
+                try:
+                    v = float(r[ipe])
+                except ValueError:
+                    continue
+                if math.isfinite(v) and 1.0 <= v <= 250.0:
+                    pe_raw.setdefault(t, []).append((r[id_i], v))
+        for t in pe_raw:
+            pe_raw[t].sort(key=lambda x: x[0])
+
+    pe_chunks = []
+    for it_out in items:
+        if it_out["m"] == "IDX":
+            pe_chunks.append(struct.pack(f"<{n_d}f", *([float("nan")] * n_d)))
+            continue
+        matched_pe = None
+        for cand in to_bbg_candidates({"code": it_out["c"], "market": it_out["m"]}):
+            if cand in pe_raw:
+                matched_pe = cand
+                break
+        if not matched_pe:
+            pe_chunks.append(struct.pack(f"<{n_d}f", *([float("nan")] * n_d)))
+            continue
+        recs = pe_raw[matched_pe]
+        arr_pe = [float("nan")] * n_d
+        p = 0
+        m = len(recs)
+        last_v = float("nan")
+        for ti, d in enumerate(dates):
+            while p < m and recs[p][0] <= d:
+                last_v = recs[p][1]
+                p += 1
+            arr_pe[ti] = last_v
+        pe_chunks.append(struct.pack(f"<{n_d}f", *arr_pe))
+    pe_bp = os.path.join(out_dir, "hs_pe.bin")
+    with open(pe_bp, "wb") as f:
+        for ch in pe_chunks:
+            f.write(ch)
+    print(f"hs_pe.bin: {os.path.getsize(pe_bp):,} B")
+
     print(f"Built HS dataset: {len(items)} items x {n_d} weeks ({dates[0]} .. {dates[-1]})")
     print(f"hs_meta.json: {os.path.getsize(mp):,} B | hs_prices.bin: {os.path.getsize(bp):,} B")
 

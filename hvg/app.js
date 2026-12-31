@@ -14,6 +14,8 @@
     meta: null,
     prices: null,
     itemIdx: 0,
+    ivMeta: null,
+    ivArr: null,
     lastModel: null
   };
 
@@ -181,6 +183,7 @@
     renderConeTable(M);
     renderDdChart(M);
     renderDistChart(M);
+    renderVrpChart(M);
     renderDdTable(M);
     syncChips();
   }
@@ -334,6 +337,65 @@
     }, true);
   }
 
+
+  function renderVrpChart(M) {
+    var sub = document.getElementById('vrpSub');
+    var el = document.getElementById('chartVrp');
+    if (!sub || !el) return;
+    var rec = state.ivMeta && state.ivMeta.by_code && state.ivMeta.by_code[M.item.c];
+    var ch = getChart('chartVrp');
+    if (!rec || !state.ivArr) {
+      sub.textContent = toSimp(M.item.n) + ' 暂无彭博 30D 期权隐含波动率数据（A股或非期权标的）';
+      if (ch) ch.clear();
+      el.innerHTML = '<div style="padding:48px 16px;text-align:center;color:var(--ink3);font-size:13px">该标的暂无 30D 期权隐含波动率序列（支持 659 只美/港股期权标的，如 NVDA / AAPL / META / 00700 / 09988）。</div>';
+      return;
+    }
+    var nD = state.ivMeta.n_dates;
+    var ivBase = rec.i * nD;
+    var rv4 = M.rollByW[4] || [];
+    // Align M.rDates against state.meta.dates
+    var d2i = {};
+    state.meta.dates.forEach(function (d, idx) { d2i[d] = idx; });
+    var xs = [], ivS = [], rvS = [], vrpS = [];
+    for (var i = 0; i < M.rDates.length; i++) {
+      var gi = d2i[M.rDates[i]];
+      if (gi == null) continue;
+      var ivv = state.ivArr[ivBase + gi];
+      var rvv = rv4[i];
+      if (isFinite(ivv) || rvv != null) {
+        xs.push(M.rDates[i]);
+        ivS.push(isFinite(ivv) ? +ivv.toFixed(1) : null);
+        rvS.push(rvv != null ? +rvv.toFixed(1) : null);
+        vrpS.push((isFinite(ivv) && rvv != null) ? +(ivv - rvv).toFixed(1) : null);
+      }
+    }
+    var curRv4 = M.cone[0] && isFinite(M.cone[0].cur) ? M.cone[0].cur : NaN;
+    var curVrp = isFinite(curRv4) ? (rec.iv30 - curRv4) : NaN;
+    sub.textContent =
+      '当前 IV30: ' + rec.iv30.toFixed(1) + '% (' + rec.iv_pct.toFixed(0) + '%分位) · ' +
+      'VRP (IV−RV4W): ' + (isFinite(curVrp) ? (curVrp >= 0 ? '+' : '') + curVrp.toFixed(1) + 'pp' : '—') +
+      (rec.skew != null ? ' · 90/110偏度 ' + (rec.skew >= 0 ? '+' : '') + rec.skew.toFixed(1) + '%' : '') +
+      (rec.pcr != null ? ' · Put/Call ' + rec.pcr.toFixed(2) : '');
+
+    if (!ch) ch = echarts.init(el);
+    ch.setOption({
+      tooltip: { trigger: 'axis', confine: true },
+      legend: { top: 0, type: 'scroll', data: ['30D 隐含波动率 IV30 (%)', '4W 已实现波动率 RV4W (%)', 'VRP (IV−RV, pp)'] },
+      grid: { top: 38, left: 48, right: 44, bottom: 46, containLabel: true },
+      dataZoom: [{ type: 'slider', height: 18, bottom: 6, start: 0, end: 100 }],
+      xAxis: { type: 'category', data: xs, axisLabel: { hideOverlap: true } },
+      yAxis: [
+        { type: 'value', name: '波动率%', scale: true },
+        { type: 'value', name: 'VRP pp', splitLine: { show: false } }
+      ],
+      series: [
+        { name: '30D 隐含波动率 IV30 (%)', type: 'line', data: ivS, showSymbol: false, lineStyle: { width: 2.3, color: '#d97706' }, itemStyle: { color: '#d97706' } },
+        { name: '4W 已实现波动率 RV4W (%)', type: 'line', data: rvS, showSymbol: false, lineStyle: { width: 1.8, color: '#2563eb' }, itemStyle: { color: '#2563eb' } },
+        { name: 'VRP (IV−RV, pp)', type: 'bar', yAxisIndex: 1, data: vrpS.map(function (v) { return { value: v, itemStyle: { color: v >= 0 ? 'rgba(18,135,74,0.38)' : 'rgba(200,54,43,0.40)' } }; }) }
+      ]
+    }, true);
+  }
+
   function renderDdTable(M) {
     var body = M.top10.map(function (ep, i) {
       return '<tr>' +
@@ -444,10 +506,17 @@
       ? WBFetch.fetchJSON(mUrls, { cacheKey: 'hs_meta_v1', timeoutMs: 15000 })
       : fetch(mUrls[0]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 
-    Promise.all([pMeta, fetchArrayBuffer(bUrls)])
+    var pIvM = (window.WBFetch && WBFetch.fetchJSON)
+      ? WBFetch.fetchJSON(['./data/hvg_iv_meta.json', '/tools/hvg/data/hvg_iv_meta.json'], { cacheKey: 'hvg_iv_m1', timeoutMs: 12000 }).catch(function () { return null; })
+      : fetch('./data/hvg_iv_meta.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var pIvB = fetchArrayBuffer(['./data/hvg_iv.bin', '/tools/hvg/data/hvg_iv.bin']).catch(function () { return null; });
+
+    Promise.all([pMeta, fetchArrayBuffer(bUrls), pIvM, pIvB])
       .then(function (res) {
         state.meta = res[0];
         state.prices = new Float32Array(res[1]);
+        state.ivMeta = res[2];
+        state.ivArr = res[3] ? new Float32Array(res[3]) : null;
         document.getElementById('asofTxt').textContent =
           '数据截至 ' + (state.meta.asof_date || '') + ' · ' + state.meta.n_items + ' 只标的 · 5Y 波动率锥';
         var qs = new URLSearchParams(location.search).get('code');

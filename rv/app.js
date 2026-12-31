@@ -5,7 +5,8 @@
     pb_roe:  { x: 'roe',   y: 'pb',     xl: 'ROE (%)',       yl: 'P/B (x)',        title: 'P/B vs ROE 估值回归' },
     pe_revg: { x: 'rev_g', y: 'pe_ntm', xl: '营收增速 (%)',  yl: 'NTM P/E (x)',    title: 'NTM P/E vs 营收增速 估值回归' },
     ev_opm:  { x: 'opm',   y: 'ev_eb',  xl: '营业利润率 (%)', yl: 'EV/EBITDA (x)',  title: 'EV/EBITDA vs 营业利润率 估值回归' },
-    ps_gm:   { x: 'gm',    y: 'ps',     xl: '毛利率 (%)',    yl: 'P/S (x)',        title: 'P/S vs 毛利率 估值回归' }
+    ps_gm:   { x: 'gm',    y: 'ps',     xl: '毛利率 (%)',    yl: 'P/S (x)',        title: 'P/S vs 毛利率 估值回归' },
+    pe_fcf:  { x: 'fcf_y', y: 'pe_ntm', xl: 'TTM FCF Yield (%)', yl: 'NTM P/E (x)', title: 'NTM P/E vs 自由现金流收益率回归' }
   };
 
   var state = {
@@ -184,7 +185,11 @@
       { k: 'gm', lbl: '毛利率%', d: 1 },
       { k: 'opm', lbl: '营业利润%', d: 1 },
       { k: 'rev_g', lbl: '营收增速%', d: 1 },
-      { k: 'dy', lbl: '股息率%', d: 2 }
+      { k: 'peg', lbl: 'PEG', d: 2 },
+      { k: 'fcf_y', lbl: 'FCF%', d: 1 },
+      { k: 'dy', lbl: '股息%', d: 2 },
+      { k: 'tp_up', lbl: '目标空间%', d: 1 },
+      { k: 'n_est', lbl: '覆盖数', d: 0 }
     ];
 
     var ths = '<th class="tl">公司</th>' + cols.map(function (c) {
@@ -296,7 +301,7 @@
     var ch = getChart('chartBar');
     if (!ch) return;
     var k = state.barMetric;
-    var lblMap = { pe_ntm: 'NTM P/E (x)', pb: 'P/B (x)', ev_eb: 'EV/EBITDA (x)', ps: 'P/S (x)', roe: 'ROE (%)' };
+    var lblMap = { pe_ntm: 'NTM P/E (x)', pb: 'P/B (x)', ev_eb: 'EV/EBITDA (x)', ps: 'P/S (x)', roe: 'ROE (%)', fcf_y: 'TTM FCF Yield (%)', tp_up: '一致目标价空间 (%)' };
     document.getElementById('barTitle').textContent = '可比组横向对比 · ' + lblMap[k];
     var list = items.filter(function (x) { return x[k] != null; }).sort(function (a, b) { return b[k] - a[k]; });
     var med = median(list.map(function (x) { return x[k]; }));

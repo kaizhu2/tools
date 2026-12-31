@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 13:57",
+  "updated_at": "2026-12-31 14:02",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -205,6 +205,22 @@
       "title": "跨资产宏观与冲击模拟 (MACRO)",
       "cadence": "daily",
       "updated_at": "2026-12-31 13:56",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-macro.yml"
+    },
+    "fxc": {
+      "title": "全球外汇交叉矩阵 (FXC)",
+      "cadence": "daily",
+      "updated_at": "2026-12-31 14:00",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-macro.yml"
+    },
+    "clk": {
+      "title": "美林投资时钟 (CLK)",
+      "cadence": "daily",
+      "updated_at": "2026-12-31 14:00",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"

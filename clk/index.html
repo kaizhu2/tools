@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>美林投资时钟与宏观周期轮动 (CLK) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>美林投资时钟 (CLK)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG ECST · 投资时钟与资产轮动</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-top">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>美林投资时钟四象限轨迹（增长动量 × 通胀动量）</h2>
+        <div class="pill-bar" id="tailBar">
+          <button class="pill" data-tail="12" type="button">12M 尾迹</button>
+          <button class="pill on" data-tail="24" type="button">24M 尾迹</button>
+          <button class="pill" data-tail="36" type="button">36M 尾迹</button>
+        </div>
+      </div>
+      <div class="anim-bar">
+        <button id="btnPlay" class="btn-play" type="button">▶ 播放周期轮动</button>
+        <span class="anim-ym" id="animYm">—</span>
+        <input id="animSlider" type="range" min="12" max="100" value="100">
+      </div>
+      <div id="chartClock" class="chart-clock"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>10 年实证：四大象限下各类资产年化收益 (%)</h2>
+        <span class="sec-sub">2016–2026 真实月度归因统计</span>
+      </div>
+      <div id="chartQuadPerf" class="chart-perf"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>10 年美国增长与通胀核心宏观指标走势（FRED 官方月度）</h2>
+      <span class="sec-sub">CPI / Core PCE / 工业产出 / 非农就业同比增速 (%)</span>
+    </div>
+    <div id="chartMacroTs" class="chart-ts"></div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>美林四象限 10 年资产年化收益与月度胜率矩阵</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="quadTable">
+        <thead>
+          <tr><th>周期象限</th><th>经典占优资产</th><th>样本月数</th><th>标普500 (年化/胜率)</th><th>长久期美债 TLT</th><th>COMEX 黄金</th><th>WTI 原油</th><th>美元现金 (3M)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      方法论说明：严格复刻美林证券 Trevor Greetham 投资时钟框架。<code>增长轴 (X)</code> = 工业产出 (<code>INDPRO</code>) 与非农就业 (<code>PAYEMS</code>) 同比增速相对 12M 趋势的标准化 Z 分均值（3M 平滑）；<code>通胀轴 (Y)</code> = CPI (<code>CPIAUCSL</code>) 与核心 PCE (<code>PCEPILFE</code>) 同比相对 12M 趋势的标准化 Z 分均值（3M 平滑）。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -147,6 +147,18 @@ MODULE_SPECS = {
         "paths": ["macro/data/macro_data.json"],
         "workflow": "update-macro.yml",
     },
+    "fxc": {
+        "title": "全球外汇交叉矩阵 (FXC)",
+        "cadence": "daily",
+        "paths": ["fxc/data/fxc_data.json"],
+        "workflow": "update-macro.yml",
+    },
+    "clk": {
+        "title": "美林投资时钟 (CLK)",
+        "cadence": "daily",
+        "paths": ["clk/data/clk_data.json"],
+        "workflow": "update-macro.yml",
+    },
 }
 
 DEFAULT_FX = {

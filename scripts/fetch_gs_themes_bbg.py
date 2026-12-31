@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
 Bloomberg Terminal (Windows Python 3.13 + xbbg 1.9.x / 0.7.x) Script:
-Fetch US Thematic Baskets (auto-detecting broker prefix such as USXI/UBSX/GSXU/GSXI/GSCB/MSXX)
-5Y weekly prices & constituent weights (INDX_MWEIGHT / INDX_MEMBERS).
+Fetch ALL 199 exact UBS US Thematic Baskets (UBXX* Index) + benchmarks (SPX/NDX/SOX/SGX)
+5Y weekly prices & constituent weights (INDX_MWEIGHT / INDX_MEMBERS) + official BBG names.
 
 Usage (on Windows PC with Bloomberg Terminal logged in):
-    # Mode 1: Auto-detect prefix (or specify --prefix XXXX matching the first 4 chars in your BBG screen)
-    python fetch_gs_themes_bbg.py --years 5 --out themes/data/gs_us_themes_bbg.json
-    python fetch_gs_themes_bbg.py --prefix USXI --years 5 --out themes/data/gs_us_themes_bbg.json
+    "C:\Program Files\Python313\python.exe" fetch_gs_themes_bbg.py --years 5 --out themes/data/gs_us_themes_bbg.json
 
-    # Mode 2 (100% exact match): Export your Bloomberg Excel/screen to CSV (columns: Security, Description)
-    python fetch_gs_themes_bbg.py --from-csv themes_list.csv --years 5 --out themes/data/gs_us_themes_bbg.json
+Optional flags:
+    --no-members        # Price-only mode (~15s); omit to also fetch INDX_MWEIGHT/INDX_MEMBERS
+    --batch-size 20     # BDH batch size (default: 20)
+    --extra-csv a.csv   # Optional extra tickers CSV (columns: Security, Description)
 
-Compatible with BOTH xbbg 1.9.x (Rust pyo3-xbbg, no separate blpapi needed) and legacy xbbg 0.7.x.
+After running, drop `themes/data/gs_us_themes_bbg.json` into `kaizhu2/tools/themes/data/`
+and run `python scripts/build_themes_data.py` to upgrade the US panel to Official UBS UBXX data.
 """
 from __future__ import annotations
 
@@ -24,123 +25,152 @@ import sys
 import time
 from pathlib import Path
 
-# Candidate 4-letter / 3-letter Bloomberg thematic basket prefixes to auto-probe
-CANDIDATE_PREFIXES = [
-    "USXI", "UBSX", "GSXU", "GSXI", "GSCB", "MSXX",
-    "GSX", "USXU", "GSXB", "JPUS", "CITI", "BAML",
+# All 199 exact UBS US Thematic Baskets (UBXX* Index) verified from user's Bloomberg list
+UBXX_TICKERS: list[str] = [
+    "UBXXQTUM Index", "UBXXCYBR Index", "UBXXGOLD Index", "UBXXHCGE Index", "UBXXHCBC Index",
+    "UBXXHOTL Index", "UBXXDOGE Index", "UBXXMDIA Index", "UBXXENCS Index", "UBXXCOPX Index",
+    "UBXXSORT Index", "UBXXBIO Index",  "UBXXMLPX Index", "UBXXHCBO Index", "UBXXMAHA Index",
+    "UBXXSPND Index", "UBXXMETL Index", "UBXXCOMM Index", "UBXXEXIS Index", "UBXXGLPW Index",
+    "UBXXCANB Index", "UBXXSTAP Index", "UBXXLIFE Index", "UBXXZERO Index", "UBXXWIN Index",
+    "UBXXSAAS Index", "UBXXHPC Index",  "UBXXVLTX Index", "UBXXHCOP Index", "UBXXEURO Index",
+    "UBXXHLTH Index", "UBXXINFR Index", "UBXXAIRK Index", "UBXXPHRM Index", "UBXXUSTW Index",
+    "UBXXBOND Index", "UBXXSEND Index", "UBXXRLST Index", "UBXXATRE Index", "UBXXRERE Index",
+    "UBXXPAY Index",  "UBXXIPO Index",  "UBXXSTAY Index", "UBXXHCBS Index", "UBXXTAXR Index",
+    "UBXXLATE Index", "UBXXPRME Index", "UBXXDEFS Index", "UBXXRESI Index", "UBXXWEB Index",
+    "UBXXAIRP Index", "UBXXHCVA Index", "UBXXREST Index", "UBXXCDEF Index", "UBXXLEVL Index",
+    "UBXXUTIL Index", "UBXXAERO Index", "UBXXNYCR Index", "UBXXACHM Index", "UBXXINTG Index",
+    "UBXXHCSV Index", "UBXXHCPU Index", "UBXXVOLT Index", "UBXXSHOR Index", "UBXXCPXA Index",
+    "UBXXTRIP Index", "UBXXLCYC Index", "UBXXFOOD Index", "UBXXRRLO Index", "UBXXSPAC Index",
+    "UBXXLOQL Index", "UBXXAIAD Index", "UBXXSERV Index", "UBXXMATR Index", "UBXXFIRK Index",
+    "UBXXHOLD Index", "UBXXCPGX Index", "UBXXMACH Index", "UBXXGLPF Index", "UBXXSORK Index",
+    "UBXXSCYC Index", "UBXXMNA Index",  "UBXXHCEQ Index", "UBXXINBR Index", "UBXXMERR Index",
+    "UBXXHCLI Index", "UBXXX400 Index", "UBXXSOFT Index", "UBXXSHRT Index", "UBXXINTL Index",
+    "UBXXHCYC Index", "UBXXPQLT Index", "UBXXENER Index", "UBXXNGAS Index", "UBXXHCNE Index",
+    "UBXXSCHM Index", "UBXXHARD Index", "UBXXLOWC Index", "UBXXPGRO Index", "UBXXGAME Index",
+    "UBXXHCRE Index", "UBXXUSA Index",  "UBXXRETL Index", "UBXXDEFT Index", "UBXXGLPH Index",
+    "UBXXSOL Index",  "UBXXHIQL Index", "UBXXHDBD Index", "UBXXCWEB Index", "UBXXINDU Index",
+    "UBXXMNAH Index", "UBXXCONH Index", "UBXXINFL Index", "UBXXHYG Index",  "UBXXWAST Index",
+    "UBXXBPRD Index", "UBXXGROW Index", "UBXXWAGE Index", "UBXXTRAN Index", "UBXXPCIN Index",
+    "UBXXPAPR Index", "UBXXDEMW Index", "UBXXOPEN Index", "UBXXUSTL Index", "UBXXTANG Index",
+    "UBXXMCRO Index", "UBXXDISC Index", "UBXXEMEX Index", "UBXXRRHI Index", "UBXXSTAG Index",
+    "UBXXRIPS Index", "UBXXHOME Index", "UBXXREPW Index", "UBXXNCLR Index", "UBXXAUTO Index",
+    "UBXXCHEX Index", "UBXXHCCA Index", "UBXXCYCL Index", "UBXXFINL Index", "UBXXCYCX Index",
+    "UBXXERLY Index", "UBXXANTH Index", "UBXXRARE Index", "UBXXOSX Index",  "UBXXTTL Index",
+    "UBXXEXPO Index", "UBXXSPEC Index", "UBXXMETA Index", "UBXXOFFC Index", "UBXXPVAL Index",
+    "UBXXRNEW Index", "UBXXBLDR Index", "UBXXLUCK Index", "UBXXTECH Index", "UBXXSEMX Index",
+    "UBXXDRON Index", "UBXXMABK Index", "UBXXAIIN Index", "UBXXSHOP Index", "UBXXMEME Index",
+    "UBXXCUT Index",  "UBXXHCRN Index", "UBXXBDC Index",  "UBXXTRAD Index", "UBXXCCYC Index",
+    "UBXXLFIN Index", "UBXXLCBK Index", "UBXXBRCK Index", "UBXXWLTH Index", "UBXXUFO Index",
+    "UBXXFINT Index", "UBXXGOOD Index", "UBXXHYPE Index", "UBXXCOFI Index", "UBXXLOSE Index",
+    "UBXXAIRB Index", "UBXXTFIN Index", "UBXXCRED Index", "UBXXA100 Index", "UBXXALTS Index",
+    "UBXXAIW Index",  "UBXXMEMO Index", "UBXXSEMI Index", "UBXXAIRL Index", "UBXXBANK Index",
+    "UBXXMEGA Index", "UBXXBCHM Index", "UBXXOPTC Index", "UBXXMAG7 Index", "UBXXAUTN Index",
+    "UBXXAISP Index", "UBXXURNM Index", "UBXXSEMA Index", "UBXXRGBK Index", "UBXXOPAI Index",
+    "UBXXEVS Index",  "UBXXAPFT Index", "UBXXDSPC Index", "UBXXCRYP Index",
 ]
 
-# Core thematic basket suffixes matching the Bloomberg thematic monitor screenshot
-# Format: (suffix, zh_name, en_name, category)
-THEME_SUFFIXES: list[tuple[str, str, str, str]] = [
-    # 1. AI / 科技硬核
-    ("QTUM", "量子计算", "Quantum Computing", "AI与硬科技"),
-    ("CYBR", "网络安全", "Cyber Security", "AI与硬科技"),
-    ("SOFT", "AI抗冲击软件", "Software AI Resilient", "AI与硬科技"),
-    ("AISF", "AI软件先锋", "AI Software Pioneers", "AI与硬科技"),
-    ("OPAI", "OpenAI生态链", "OpenAI Ecosystem", "AI与硬科技"),
-    ("ANTH", "Anthropic生态链", "Anthropic Ecosystem", "AI与硬科技"),
-    ("MEMO", "存储芯片", "Memory", "AI与硬科技"),
-    ("OPTN", "光通信与网络", "Optical & Networking", "AI与硬科技"),
-    ("SEMI", "半导体及设备", "Semis & Semi Equip", "AI与硬科技"),
-    ("SCHP", "AI暴露半导体", "AI-Exposed Semis", "AI与硬科技"),
-    ("MEGA", "超大盘科技", "Mega Cap Tech", "AI与硬科技"),
-    ("DATC", "数据中心", "Data Centers", "AI与硬科技"),
-    ("AIAD", "AI应用采纳者", "AI Adopters", "AI与硬科技"),
-    ("AIRK", "AI颠覆风险", "AI Risk", "AI与硬科技"),
-    ("SAAS", "高增长SaaS", "High Growth SaaS", "AI与硬科技"),
-    ("TECH", "科技硬件", "Tech Hardware", "AI与硬科技"),
-    ("CRYP", "加密货币生态", "Crypto & Crypto Linked", "AI与硬科技"),
-    ("META", "元宇宙与AR", "Metaverse", "AI与硬科技"),
-    ("COMM", "通信服务", "Communication Services", "AI与硬科技"),
-    ("MEDA", "媒体与娱乐", "Media & Entertainment", "AI与硬科技"),
-    # 2. 电力 / 核电 / 资源能源
-    ("AIPW", "AI电力基建", "AI Power", "电力与资源"),
-    ("NUCL", "核能发电", "Nuclear Energy", "电力与资源"),
-    ("URNM", "铀矿开采", "Uranium Miners", "电力与资源"),
-    ("GOLD", "黄金矿业", "Gold Miners", "电力与资源"),
-    ("COPR", "铜矿开采", "Copper Miners", "电力与资源"),
-    ("RARE", "稀土战略金属", "Rare Earths", "电力与资源"),
-    ("RNW", "可再生能源", "Renewable Energy", "电力与资源"),
-    ("ENER", "传统油气能源", "Energy", "电力与资源"),
-    ("EXPD", "油气勘探开采", "Exploration & Production", "电力与资源"),
-    ("METL", "金属与采矿", "Metals & Mining", "电力与资源"),
-    ("CHEM", "基础化工", "Basic Chemicals", "电力与资源"),
-    ("UTIL", "公用事业", "Utilities", "电力与资源"),
-    ("MLPS", "能源管道MLP", "MLPs", "电力与资源"),
-    ("INFR", "美国基建", "U.S. Infrastructure", "电力与资源"),
-    # 3. 军工 / 航空航天 / 智驾出行
-    ("DEFN", "国防军工", "Defense", "制造与出行"),
-    ("SPND", "国防开支受益", "Defense Spending", "制造与出行"),
-    ("DRON", "无人机与eVTOL", "Drones & eVTOLs", "制造与出行"),
-    ("SPC", "太空探索商业航天", "Space Exploration", "制造与出行"),
-    ("AERO", "航空航天", "Aerospace", "制造与出行"),
-    ("AUTV", "自动驾驶", "Autonomous Vehicles", "制造与出行"),
-    ("EVS", "电动车产业链", "Electric Vehicles", "制造与出行"),
-    ("AUTO", "汽车及零部件", "Autos & Auto Parts", "制造与出行"),
-    ("RESI", "美国制造业回流", "US Reshoring", "制造与出行"),
-    ("BLDR", "住宅建筑商", "Homebuilders", "制造与出行"),
-    ("TRAN", "交通运输", "Transportation", "制造与出行"),
-    # 4. 医药 / GLP-1 / 消费
-    ("GLPW", "GLP-1减肥药赢家", "GLP-1 Winners", "医药与消费"),
-    ("GLPL", "GLP-1冲击受损", "GLP-1 Food Losers", "医药与消费"),
-    ("BIO", "生物科技", "Biotechnology", "医药与消费"),
-    ("PHRM", "大型制药", "Pharmaceuticals", "医药与消费"),
-    ("HLTH", "医疗保健", "Health Care", "医药与消费"),
-    ("LIFE", "生命科学工具", "Life Sciences Tools", "医药与消费"),
-    ("STAP", "必需消费品", "Consumer Staples", "医药与消费"),
-    ("DISC", "可选消费", "Consumer Discretionary", "医药与消费"),
-    ("SHOP", "零售百货", "Retail", "医药与消费"),
-    ("LEIS", "旅游休闲酒店", "Travel & Leisure", "医药与消费"),
-    ("REST", "餐饮连锁", "Restaurants", "医药与消费"),
-    ("APRL", "服装鞋履", "Apparel & Footwear", "医药与消费"),
-    # 5. 金融 / 宏观 / 政策 / 因子
-    ("BANK", "大型银行", "Banks", "金融与因子"),
-    ("REGB", "区域银行", "Regional Banks", "金融与因子"),
-    ("FINL", "大金融", "Financials", "金融与因子"),
-    ("ALTS", "另类资管PE", "Alternative AMs", "金融与因子"),
-    ("PAYM", "数字支付", "Payments", "金融与因子"),
-    ("REIT", "房地产REITs", "Real Estate", "金融与因子"),
-    ("SHRT", "高空头逼空篮子", "High Short Interest", "金融与因子"),
-    ("MEME", "散户Meme热股", "Meme Stocks", "金融与因子"),
-    ("IPO", "次新股IPO篮子", "IPO Basket", "金融与因子"),
-    ("QUAL", "高质量资产负债表", "High Quality Bal Sheets", "金融与因子"),
-    ("LOQL", "低质量资产负债表", "Low Quality Bal Sheets", "金融与因子"),
-    ("GROW", "纯粹成长因子", "Pure Growth", "金融与因子"),
-    ("VALU", "纯粹价值因子", "Pure Value", "金融与因子"),
-    ("RATE", "降息受益篮子", "Rate Cut Winners", "金融与因子"),
-    ("INFL", "通胀受益篮子", "Inflation Beneficiaries", "金融与因子"),
-    ("CHIN", "中国营收敞口", "China Exposed", "金融与因子"),
-    ("DOGE", "DOGE削减开支风险", "DOGE Risk", "金融与因子"),
-    ("MAHA", "MAHA医疗政策风险", "MAHA Risk", "金融与因子"),
-]
+BENCH_TICKERS = ["SPX Index", "NDX Index", "SOX Index", "SGX Index"]
+
+# Flagship Chinese display names (any unmapped ticker uses its live Bloomberg NAME field)
+ZH_NAMES: dict[str, tuple[str, str]] = {
+    "UBXXQTUM": ("量子计算", "AI与硬科技"),
+    "UBXXCYBR": ("网络安全", "AI与硬科技"),
+    "UBXXGOLD": ("黄金矿业", "电力与资源"),
+    "UBXXCOPX": ("铜矿开采", "电力与资源"),
+    "UBXXSOFT": ("AI软件与SaaS", "AI与硬科技"),
+    "UBXXSORT": ("AI抗冲击软件", "AI与硬科技"),
+    "UBXXSAAS": ("高增长SaaS", "AI与硬科技"),
+    "UBXXOPAI": ("OpenAI生态链", "AI与硬科技"),
+    "UBXXANTH": ("Anthropic生态链", "AI与硬科技"),
+    "UBXXMEMO": ("存储芯片", "AI与硬科技"),
+    "UBXXOPTC": ("光通信与网络", "AI与硬科技"),
+    "UBXXSEMI": ("半导体及设备", "AI与硬科技"),
+    "UBXXSEMA": ("AI暴露半导体", "AI与硬科技"),
+    "UBXXAISP": ("AI软件先锋", "AI与硬科技"),
+    "UBXXAIAD": ("AI应用采纳者", "AI与硬科技"),
+    "UBXXAIRK": ("AI颠覆风险", "AI与硬科技"),
+    "UBXXAIIN": ("AI工业基建", "AI与硬科技"),
+    "UBXXAIW":  ("AI赢家篮子", "AI与硬科技"),
+    "UBXXA100": ("AI 100指数", "AI与硬科技"),
+    "UBXXMAG7": ("科技七巨头Mag7", "AI与硬科技"),
+    "UBXXMEGA": ("超大盘科技", "AI与硬科技"),
+    "UBXXTECH": ("信息技术", "AI与硬科技"),
+    "UBXXCRYP": ("加密货币生态", "AI与硬科技"),
+    "UBXXMETA": ("元宇宙与AR", "AI与硬科技"),
+    "UBXXAIRP": ("AI可再生电力", "电力与资源"),
+    "UBXXVOLT": ("AI电力基建", "电力与资源"),
+    "UBXXNCLR": ("核能发电", "电力与资源"),
+    "UBXXURNM": ("铀矿开采", "电力与资源"),
+    "UBXXRARE": ("稀土战略金属", "电力与资源"),
+    "UBXXRNEW": ("可再生能源", "电力与资源"),
+    "UBXXENER": ("传统油气能源", "电力与资源"),
+    "UBXXNGAS": ("天然气", "电力与资源"),
+    "UBXXMETL": ("金属与采矿", "电力与资源"),
+    "UBXXUTIL": ("公用事业", "电力与资源"),
+    "UBXXMLPX": ("能源管道MLP", "电力与资源"),
+    "UBXXINFR": ("美国基建", "电力与资源"),
+    "UBXXSPND": ("国防开支受益", "制造与出行"),
+    "UBXXPRME": ("国防主承包商", "制造与出行"),
+    "UBXXAERO": ("航空航天", "制造与出行"),
+    "UBXXDRON": ("无人机与eVTOL", "制造与出行"),
+    "UBXXUFO":  ("太空探索航天", "制造与出行"),
+    "UBXXAUTN": ("自动驾驶", "制造与出行"),
+    "UBXXEVS":  ("电动车产业链", "制造与出行"),
+    "UBXXAUTO": ("汽车及零部件", "制造与出行"),
+    "UBXXBLDR": ("住宅建筑商", "制造与出行"),
+    "UBXXTRAN": ("交通运输", "制造与出行"),
+    "UBXXGLPW": ("GLP-1减肥药赢家", "医药与消费"),
+    "UBXXGLPF": ("GLP-1食品受损", "医药与消费"),
+    "UBXXGLPH": ("GLP-1医疗受损", "医药与消费"),
+    "UBXXBIO":  ("生物科技", "医药与消费"),
+    "UBXXPHRM": ("大型制药", "医药与消费"),
+    "UBXXHLTH": ("医疗保健", "医药与消费"),
+    "UBXXLIFE": ("生命科学工具", "医药与消费"),
+    "UBXXSTAP": ("必需消费品", "医药与消费"),
+    "UBXXDISC": ("可选消费", "医药与消费"),
+    "UBXXSHOP": ("零售百货", "医药与消费"),
+    "UBXXREST": ("餐饮连锁", "医药与消费"),
+    "UBXXHOTL": ("酒店REITs", "医药与消费"),
+    "UBXXBANK": ("大型银行", "金融与因子"),
+    "UBXXRGBK": ("区域银行", "金融与因子"),
+    "UBXXFINL": ("大金融", "金融与因子"),
+    "UBXXALTS": ("另类资管PE", "金融与因子"),
+    "UBXXPAY":  ("数字支付", "金融与因子"),
+    "UBXXFINT": ("金融科技", "金融与因子"),
+    "UBXXRLST": ("房地产REITs", "金融与因子"),
+    "UBXXSHRT": ("高空头逼空篮子", "金融与因子"),
+    "UBXXMEME": ("散户Meme热股", "金融与因子"),
+    "UBXXIPO":  ("次新股IPO篮子", "金融与因子"),
+    "UBXXHIQL": ("高质量资产负债表", "金融与因子"),
+    "UBXXLOQL": ("低质量资产负债表", "金融与因子"),
+    "UBXXPGRO": ("纯粹成长因子", "金融与因子"),
+    "UBXXPVAL": ("纯粹价值因子", "金融与因子"),
+    "UBXXCUT":  ("降息受益篮子", "金融与因子"),
+    "UBXXINFL": ("通胀受益篮子", "金融与因子"),
+    "UBXXDOGE": ("DOGE削减开支风险", "金融与因子"),
+    "UBXXMAHA": ("MAHA医疗政策风险", "金融与因子"),
+    "UBXXCHEX": ("中国营收敞口", "金融与因子"),
+}
 
 
-def load_csv_baskets(csv_path: str) -> list[tuple[str, str, str, str, str]]:
-    """Load tickers from a BBG export CSV (supports Security/Description or ticker/name/category)."""
-    out = []
-    with open(csv_path, "r", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
-            tkr = norm.get("security") or norm.get("ticker") or ""
-            if not tkr:
-                continue
-            if " " not in tkr:
-                tkr = f"{tkr} Index"
-            sid = norm.get("id") or tkr.split()[0]
-            desc = norm.get("description") or norm.get("name") or sid
-            zh = norm.get("zh_name") or desc
-            en = norm.get("en_name") or desc
-            cat = norm.get("category") or "美股主题篮子"
-            out.append((tkr, sid, zh, en, cat))
-    return out
+def classify_category(sid: str, name: str) -> str:
+    if sid in ZH_NAMES:
+        return ZH_NAMES[sid][1]
+    u = (sid + " " + name).upper()
+    if any(k in u for k in ("AI", "SEMI", "SOFT", "SAAS", "TECH", "CYBR", "WEB", "CHIP", "CLOUD", "QUANT", "CRYP", "META", "OPTC", "MEMO", "GAME", "COMM", "MDIA", "HARD")):
+        return "AI与硬科技"
+    if any(k in u for k in ("GOLD", "COPR", "COPX", "METL", "ENER", "OIL", "GAS", "UTIL", "NCLR", "URNM", "RNEW", "RARE", "CHEM", "CHM", "MATR", "VOLT", "MLPX", "INFR", "WAST")):
+        return "电力与资源"
+    if any(k in u for k in ("AERO", "DEF", "DRON", "AUTO", "EVS", "TRAN", "AIRL", "BLDR", "HOME", "MACH", "INDU", "CPX", "UFO", "SHOR", "BPRD")):
+        return "制造与出行"
+    if any(k in u for k in ("HC", "BIO", "PHRM", "HLTH", "LIFE", "GLP", "STAP", "DISC", "FOOD", "REST", "SHOP", "RETL", "HOTL", "TRIP", "STAY", "APFT", "CANB", "LUCK", "GOOD", "CONH")):
+        return "医药与消费"
+    return "金融与因子"
 
 
 def init_xbbg():
-    """Configure xbbg cleanly for both xbbg 1.9.x (pyo3-xbbg) and legacy 0.7.x."""
     import xbbg
     from xbbg import blp
-
     for obj in (xbbg, blp):
         if hasattr(obj, "set_backend"):
             try:
@@ -156,7 +186,6 @@ def init_xbbg():
 
 
 def extract_bdh_series(df, expected_tickers: list[str]):
-    """Universal parser for blp.bdh() output across xbbg 1.9.x (long/flat) and 0.7.x (MultiIndex)."""
     import pandas as pd
 
     out: dict[str, pd.Series] = {}
@@ -205,19 +234,32 @@ def extract_bdh_series(df, expected_tickers: list[str]):
     return out
 
 
-def probe_prefix(blp) -> str | None:
-    """Fast 1-second probe to find which broker prefix (USXI/UBSX/GSXU/GSXI/...) is valid on this terminal."""
-    probe_suffixes = ["CYBR", "QTUM", "GLPW", "GOLD", "STAP"]
-    for pref in CANDIDATE_PREFIXES:
-        cands = [f"{pref}{suf} Index" for suf in probe_suffixes]
+def fetch_bdp_names(blp, tickers: list[str]) -> dict[str, str]:
+    """Fetch official Bloomberg NAME for all tickers in batches."""
+    names: dict[str, str] = {}
+    for i in range(0, len(tickers), 50):
+        chunk = tickers[i : i + 50]
         try:
-            df = blp.bdp(cands, "PX_LAST")
-            if df is not None and not getattr(df, "empty", True) and len(df) > 0:
-                print(f"  [AUTO-DETECT] Matched valid prefix: {pref}* Index ({len(df)} probe hits)")
-                return pref
+            df = blp.bdp(chunk, "NAME")
+            if df is None or getattr(df, "empty", True):
+                continue
+            cols = {str(c).lower(): c for c in df.columns}
+            sec_col = cols.get("security") or cols.get("ticker")
+            val_col = cols.get("name") or cols.get("value")
+            if sec_col and val_col:
+                for _, row in df.iterrows():
+                    s = str(row[sec_col]).strip()
+                    v = str(row[val_col]).strip()
+                    if s and v and v.lower() != "nan":
+                        names[s] = v
+            elif val_col:
+                for idx, row in df.iterrows():
+                    v = str(row[val_col]).strip()
+                    if v and v.lower() != "nan":
+                        names[str(idx).strip()] = v
         except Exception:
-            continue
-    return None
+            pass
+    return names
 
 
 def fetch_bdh_chunk(blp, tickers: list[str], start_str: str, end_str: str) -> dict:
@@ -241,9 +283,7 @@ def fetch_bdh_chunk(blp, tickers: list[str], start_str: str, end_str: str) -> di
 
 def normalize_member_code(bbg_member: str) -> str:
     parts = str(bbg_member).strip().split()
-    if not parts:
-        return ""
-    return parts[0].replace("/", ".")
+    return parts[0].replace("/", ".") if parts else ""
 
 
 def fetch_members(blp, ticker: str) -> list[dict]:
@@ -288,14 +328,12 @@ def fetch_members(blp, ticker: str) -> list[dict]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Fetch US Thematic Baskets from Bloomberg (xbbg 1.9+ / 0.7)")
-    ap.add_argument("--prefix", default="", help="Exact ticker prefix from your BBG screen (e.g. USXI, UBSX, GSXU)")
+    ap = argparse.ArgumentParser(description="Fetch all 199 UBS UBXX* US Thematic Baskets from Bloomberg")
     ap.add_argument("--years", type=int, default=5, help="History lookback in years (default: 5)")
     ap.add_argument("--out", default="themes/data/gs_us_themes_bbg.json", help="Output JSON path")
-    ap.add_argument("--from-csv", default="", help="Use ONLY tickers from a BBG exported CSV (Security, Description)")
-    ap.add_argument("--extra-csv", default="", help="Append additional BBG index tickers from CSV")
-    ap.add_argument("--no-members", action="store_true", help="Skip INDX_MWEIGHT/INDX_MEMBERS fetch")
-    ap.add_argument("--batch-size", type=int, default=10, help="BDH batch size (default: 10)")
+    ap.add_argument("--extra-csv", default="", help="Optional extra tickers CSV (columns: Security, Description)")
+    ap.add_argument("--no-members", action="store_true", help="Skip INDX_MWEIGHT/INDX_MEMBERS (faster price-only run)")
+    ap.add_argument("--batch-size", type=int, default=20, help="BDH batch size (default: 20)")
     args = ap.parse_args()
 
     try:
@@ -310,42 +348,35 @@ def main() -> None:
     start_str = start_dt.strftime("%Y-%m-%d")
     end_str = end_dt.strftime("%Y-%m-%d")
 
-    print("[0/3] Testing Bloomberg connection with SPX Index...")
-    smoke_df = blp.bdh("SPX Index", "PX_LAST", start_date=(end_dt - dt.timedelta(days=30)).strftime("%Y-%m-%d"), end_date=end_str)
-    smoke_parsed = extract_bdh_series(smoke_df, ["SPX Index"])
-    if "SPX Index" not in smoke_parsed:
-        print(f"[ERROR] SPX Index parse failed. Columns={list(smoke_df.columns)}", file=sys.stderr)
-        sys.exit(2)
-    print(f"  OK! SPX Index latest={smoke_parsed['SPX Index'].iloc[-1]:.2f}")
+    # 0. Smoke test SPX + UBXXQTUM
+    print("[0/4] Testing Bloomberg connection with SPX Index & UBXXQTUM Index...")
+    smoke_df = blp.bdh(["SPX Index", "UBXXQTUM Index"], "PX_LAST", start_date=(end_dt - dt.timedelta(days=30)).strftime("%Y-%m-%d"), end_date=end_str)
+    smoke_parsed = extract_bdh_series(smoke_df, ["SPX Index", "UBXXQTUM Index"])
+    for k in ("SPX Index", "UBXXQTUM Index"):
+        if k in smoke_parsed:
+            print(f"  OK! {k} latest={smoke_parsed[k].iloc[-1]:.2f}")
+        else:
+            print(f"  [WARN] {k} not returned in smoke test (check entitlement if UBXX* fails)")
 
-    if args.from_csv:
-        baskets = load_csv_baskets(args.from_csv)
-    else:
-        prefix = args.prefix.strip().upper()
-        if not prefix:
-            print("  Probing valid thematic basket prefix (USXI/UBSX/GSXU/GSXI/GSCB/MSXX...)...")
-            prefix = probe_prefix(blp) or ""
-        if not prefix:
-            print(
-                "\n[ACTION NEEDED] None of the built-in prefixes matched on your Bloomberg terminal.\n"
-                "Please check the first 4 letters of 'Quantum Computing' in your Excel/BBG table and run:\n"
-                "    python fetch_gs_themes_bbg.py --prefix <4_LETTERS>\n"
-                "OR save your Excel table as CSV (columns: Security, Description) and run:\n"
-                "    python fetch_gs_themes_bbg.py --from-csv your_table.csv\n",
-                file=sys.stderr,
-            )
-            sys.exit(3)
-        baskets = [(f"{prefix}{suf} Index", f"{prefix}{suf}", zh, en, cat) for suf, zh, en, cat in THEME_SUFFIXES]
-        if args.extra_csv:
-            baskets.extend(load_csv_baskets(args.extra_csv))
+    tickers = list(dict.fromkeys(UBXX_TICKERS))
+    if args.extra_csv:
+        with open(args.extra_csv, "r", encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+                t = norm.get("security") or norm.get("ticker") or ""
+                if t and t not in tickers:
+                    tickers.append(t if " " in t else f"{t} Index")
 
-    tickers = [b[0] for b in baskets] + ["SPX Index"]
-    print(f"[1/3] Fetching {len(tickers)} daily price series ({start_str} .. {end_str}), resampling to weekly...")
+    print(f"[1/4] Fetching official Bloomberg NAME metadata for {len(tickers)} UBXX baskets...")
+    bbg_names = fetch_bdp_names(blp, tickers)
+    print(f"  Metadata received: {len(bbg_names)}/{len(tickers)}")
 
+    all_fetch = tickers + BENCH_TICKERS
+    print(f"[2/4] Fetching {len(all_fetch)} daily price series ({start_str} .. {end_str}), resampling to weekly W-MON...")
     series_map: dict[str, pd.Series] = {}
     bad_tickers: list[str] = []
-    for i in range(0, len(tickers), args.batch_size):
-        chunk = tickers[i : i + args.batch_size]
+    for i in range(0, len(all_fetch), args.batch_size):
+        chunk = all_fetch[i : i + args.batch_size]
         got = fetch_bdh_chunk(blp, chunk, start_str, end_str)
         for tkr in chunk:
             if tkr in got:
@@ -354,59 +385,71 @@ def main() -> None:
                     series_map[tkr] = w
             else:
                 bad_tickers.append(tkr)
-        print(f"  Progress: {min(i + args.batch_size, len(tickers))}/{len(tickers)} fetched ({len(series_map)} ok, {len(bad_tickers)} skipped)")
-        time.sleep(0.15)
+        print(f"  Progress: {min(i + args.batch_size, len(all_fetch))}/{len(all_fetch)} ({len(series_map)} ok, {len(bad_tickers)} skipped)")
+        time.sleep(0.1)
 
-    if len(series_map) <= 1:
-        print("[ERROR] Only SPX succeeded; check ticker prefix or Bloomberg entitlement for these custom baskets.", file=sys.stderr)
+    ok_tickers = [t for t in tickers if t in series_map]
+    if not ok_tickers:
+        print("[ERROR] No UBXX* price data retrieved.", file=sys.stderr)
         sys.exit(2)
 
     all_dates = sorted({d.strftime("%Y-%m-%d") for s in series_map.values() for d in s.index})
     idx_dt = pd.to_datetime(all_dates)
 
-    ok_baskets = [b for b in baskets if b[0] in series_map]
-    print(f"[2/3] Fetching constituent weights (INDX_MWEIGHT) for {len(ok_baskets)} valid themes...")
+    print(f"[3/4] Fetching constituent weights (INDX_MWEIGHT) for {len(ok_tickers)} UBXX themes...")
     themes_out = []
-    for k, (tkr, sid, zh, en, cat) in enumerate(ok_baskets, 1):
+    for k, tkr in enumerate(ok_tickers, 1):
+        sid = tkr.split()[0]
+        en_name = bbg_names.get(tkr, sid)
+        zh_name = ZH_NAMES[sid][0] if sid in ZH_NAMES else en_name
+        cat = classify_category(sid, en_name)
+
         s_re = series_map[tkr].reindex(idx_dt).ffill()
         vals = [None if pd.isna(v) else round(float(v), 4) for v in s_re.tolist()]
         members = [] if args.no_members else fetch_members(blp, tkr)
         themes_out.append({
             "id": sid,
             "bbg_ticker": tkr,
-            "name": zh,
-            "en_name": en,
+            "name": zh_name,
+            "en_name": en_name,
             "category": cat,
             "n_members": len(members),
             "members": members,
             "px": vals,
         })
-        if not args.no_members and k % 10 == 0:
-            print(f"  Members progress: {k}/{len(ok_baskets)}")
+        if not args.no_members and k % 20 == 0:
+            print(f"  Members progress: {k}/{len(ok_tickers)}")
 
     spx_vals = None
     if "SPX Index" in series_map:
         s_re = series_map["SPX Index"].reindex(idx_dt).ffill()
         spx_vals = [None if pd.isna(v) else round(float(v), 4) for v in s_re.tolist()]
 
+    bench_extra = {}
+    for bt in ("NDX Index", "SOX Index", "SGX Index"):
+        if bt in series_map:
+            s_re = series_map[bt].reindex(idx_dt).ffill()
+            bench_extra[bt] = [None if pd.isna(v) else round(float(v), 4) for v in s_re.tolist()]
+
     now_bjt = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     payload = {
         "updated_at": now_bjt,
-        "source": "Bloomberg Official Themes",
+        "source": "Bloomberg UBS UBXX Official",
         "freq": "W",
         "asof_date": all_dates[-1],
         "n_themes": len(themes_out),
         "dates": all_dates,
         "spx_px": spx_vals,
+        "benchmarks": bench_extra,
         "themes": themes_out,
     }
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    print(f"[3/3] Saved {len(themes_out)} official themes -> {out_path} ({out_path.stat().st_size/1024:.1f} KB)")
+    print(f"[4/4] Saved {len(themes_out)} official UBXX themes -> {out_path} ({out_path.stat().st_size/1024:.1f} KB)")
     if bad_tickers:
-        print(f"  Skipped invalid/unentitled tickers ({len(bad_tickers)}): {', '.join(bad_tickers[:20])}")
+        print(f"  Skipped ({len(bad_tickers)}): {', '.join(bad_tickers[:20])}")
 
 
 if __name__ == "__main__":

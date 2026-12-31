@@ -1,0 +1,224 @@
+/* HVG · Bloomberg Historical Volatility Cone & Drawdown Anatomy Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.hvg-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+.hvg-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.hvg-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.hvg-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+.hvg-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border: 1.5px solid var(--blue);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 13.5px/1 inherit;
+  outline: none;
+}
+.hvg-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 5px;
+}
+.hvg-dd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 12px 32px rgba(16, 20, 24, .16);
+  z-index: 100;
+  display: none;
+  padding: 4px;
+}
+.hvg-dd.open { display: block; }
+.hvg-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.hvg-dd-item:hover { background: var(--panel2); }
+.hvg-dd-code { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 78px; color: var(--blue); }
+.hvg-dd-mkt { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(43, 95, 138, .12); color: var(--blue); }
+
+.hvg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.hvg-chip {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: 600 11.5px/1.4 inherit;
+  cursor: pointer;
+}
+.hvg-chip:hover { border-color: var(--blue); color: var(--blue); }
+.hvg-chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.hvg-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.hvg-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.hvg-kpi-lbl { font-size: 11px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; white-space: normal; overflow-wrap: break-word; }
+.hvg-kpi-val { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: break-word; }
+.hvg-kpi-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: break-word; }
+.val-up { color: var(--up); font-weight: 700; }
+.val-down { color: var(--down); font-weight: 700; }
+
+.hvg-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.hvg-sec-hd h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hvg-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.hvg-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.hvg-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+
+.hvg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .hvg-grid-2 { grid-template-columns: 1fr; }
+}
+.hvg-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.hvg-grid-2 .hvg-panel { margin-bottom: 0; }
+.hvg-panel-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.hvg-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.hvg-panel-note { font-size: 11px; color: var(--ink3); }
+.hvg-chart { width: 100%; height: 325px; flex: 1; min-height: 260px; }
+@media (max-width: 768px) {
+  .hvg-chart { height: 260px; }
+}
+
+.hvg-tbl-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.hvg-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.hvg-tbl thead th {
+  padding: 8px 8px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+}
+.hvg-tbl thead th.tl { text-align: left; }
+.hvg-tbl tbody td {
+  padding: 7px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.hvg-tbl tbody td.tl { text-align: left; }
+.hvg-tbl tbody tr:hover { background: var(--panel2); }
+.hvg-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.hvg-pill.hi { background: rgba(200, 54, 43, .14); color: var(--down); }
+.hvg-pill.lo { background: rgba(18, 135, 74, .14); color: var(--up); }
+.hvg-pill.mid { background: var(--panel2); color: var(--ink2); }
+.hvg-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

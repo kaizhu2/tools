@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>波动率锥与回撤解剖 (HVG) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>HVG · 波动率锥与回撤</span></a>
+    <nav>
+      <a class="on" href="./index.html">波动率与回撤 (HVG)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="hvg-wrap" id="hvgRoot">
+  <!-- Control Bar -->
+  <div class="hvg-bar">
+    <div class="hvg-bar-row">
+      <div class="hvg-search">
+        <input id="tickerInput" type="text" autocomplete="off" placeholder="输入个股或指数（如 NVDA / ^GSPC / 00700 / 茅台）">
+        <button id="tickerClear" class="hvg-clear" type="button" title="清空">×</button>
+        <div id="tickerDd" class="hvg-dd"></div>
+      </div>
+
+      <div class="hvg-chips" id="quickChips">
+        <span>快捷标的:</span>
+        <button type="button" class="hvg-chip" data-code="^GSPC">标普500</button>
+        <button type="button" class="hvg-chip" data-code="^HSI">恒生指数</button>
+        <button type="button" class="hvg-chip" data-code="000300.SH">沪深300</button>
+        <button type="button" class="hvg-chip" data-code="NVDA">NVDA</button>
+        <button type="button" class="hvg-chip" data-code="TSLA">TSLA</button>
+        <button type="button" class="hvg-chip" data-code="00700">00700 腾讯</button>
+        <button type="button" class="hvg-chip" data-code="600519.SH">600519 茅台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Volatility & Tail-Risk KPI Strip -->
+  <div class="hvg-kpis" id="kpiStrip"></div>
+
+  <!-- Row 1: Volatility Cone + Rolling Multi-Window Volatility -->
+  <div class="hvg-grid-2">
+    <div class="hvg-panel">
+      <div class="hvg-panel-hd">
+        <h3>5 年历史波动率锥 (Bloomberg Volatility Cone)</h3>
+        <span class="hvg-panel-note">对数周收益年化 σ · 对比当前波动率与 5Y 分位区间</span>
+      </div>
+      <div id="chartCone" class="hvg-chart"></div>
+    </div>
+    <div class="hvg-panel">
+      <div class="hvg-panel-hd">
+        <h3>多期限滚动已实现波动率轨迹 (4W / 13W / 26W / 52W)</h3>
+        <span class="hvg-panel-note">识别波动率扩张周期与低波压缩窗口</span>
+      </div>
+      <div id="chartRollVol" class="hvg-chart"></div>
+    </div>
+  </div>
+
+  <!-- Volatility Cone Term Table -->
+  <div class="hvg-sec-hd">
+    <h2>
+      <span>各期限波动率分位表 (Term Structure &amp; Percentiles)</span>
+      <span class="hvg-sec-sub">辅助期权买/卖波择时与动态仓位管理</span>
+    </h2>
+  </div>
+  <div class="hvg-panel">
+    <div class="hvg-tbl-wrap" id="coneTableWrap"></div>
+  </div>
+
+  <!-- Row 2: 5Y Underwater Drawdown + Weekly Return Distribution & VaR -->
+  <div class="hvg-grid-2">
+    <div class="hvg-panel">
+      <div class="hvg-panel-hd">
+        <h3>5 年水下回撤全景图 (Underwater Drawdown)</h3>
+        <span class="hvg-panel-note">标注最大回撤深度与水下持续时长</span>
+      </div>
+      <div id="chartDd" class="hvg-chart"></div>
+    </div>
+    <div class="hvg-panel">
+      <div class="hvg-panel-hd">
+        <h3>周收益率分布与 95% / 99% VaR 尾部风险</h3>
+        <span class="hvg-panel-note" id="distNote">—</span>
+      </div>
+      <div id="chartDist" class="hvg-chart"></div>
+    </div>
+  </div>
+
+  <!-- Top-10 Historical Drawdowns Table -->
+  <div class="hvg-sec-hd">
+    <h2>
+      <span>历史前 10 大回撤解剖表 (Top 10 Drawdown Episodes)</span>
+      <span class="hvg-sec-sub" id="ddSub">按最大跌幅排序 · 精确记录峰值日、谷底日与创新高修复耗时</span>
+    </h2>
+    <button type="button" class="hvg-vbtn" id="btnExportCsv">导出回撤明细 CSV</button>
+  </div>
+  <div class="hvg-panel">
+    <div class="hvg-tbl-wrap" id="ddTableWrap"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

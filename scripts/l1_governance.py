@@ -63,6 +63,12 @@ MODULE_SPECS = {
         "paths": ["rv/data/rv_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "hvg": {
+        "title": "波动率锥与回撤 (HVG)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

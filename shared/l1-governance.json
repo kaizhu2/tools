@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:09",
+  "updated_at": "2026-12-31 11:15",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -96,6 +96,14 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
+    },
+    "hvg": {
+      "title": "波动率锥与回撤 (HVG)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 10:40",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
     }
   }
 }

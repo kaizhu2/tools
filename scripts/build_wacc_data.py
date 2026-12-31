@@ -23,10 +23,51 @@ from datetime import datetime, timezone, timedelta
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
 
+DEFAULT_FX = {"USDCNY": 6.657, "USDHKD": 7.842}
+
+
+def load_live_fx():
+    fx = dict(DEFAULT_FX)
+    for rel in ("shared/l1-governance.json", "fxc/data/fxc_data.json"):
+        p = os.path.join(REPO_ROOT, rel)
+        if not os.path.exists(p):
+            continue
+        try:
+            d = json.load(open(p, "r", encoding="utf-8"))
+            if isinstance(d.get("fx"), dict):
+                fx["USDCNY"] = float(d["fx"].get("USDCNY", fx["USDCNY"]))
+                fx["USDHKD"] = float(d["fx"].get("USDHKD", fx["USDHKD"]))
+                return fx
+            codes = [x["c"] for x in (d.get("ccys") or []) if isinstance(x, dict) and "c" in x]
+            spot = d.get("spot") or []
+            if "USD" in codes and "CNY" in codes and "HKD" in codes:
+                iu, ic, ih = codes.index("USD"), codes.index("CNY"), codes.index("HKD")
+                fx["USDCNY"] = round(float(spot[iu][ic]), 4)
+                fx["USDHKD"] = round(float(spot[iu][ih]), 4)
+                return fx
+        except Exception:
+            pass
+    return fx
+
+
+def infer_hk_rep_fx(mc_hkd, pe, ni_4q, fx):
+    """Snap HK reporting currency -> HKD multiplier (HKD=1.0, CNY=1/HKDCNY, USD=USDHKD)."""
+    cny_to_hkd = fx["USDHKD"] / fx["USDCNY"]
+    if mc_hkd and pe and pe > 0.5 and ni_4q and ni_4q > 0:
+        r = (mc_hkd / pe) / ni_4q
+        if 5.8 <= r <= 9.8:
+            return fx["USDHKD"]
+        if 1.09 <= r <= 1.45:
+            return cny_to_hkd
+        if 0.80 <= r < 1.09:
+            return 1.0
+    return 1.0
+
+
 DEFAULT_PARAMS = {
     "US": {"rf": 4.25, "erp": 5.00, "tax": 21.0, "bm": "^GSPC"},  # dynamically synced to ycrv_data.json 10Y below
     "HK": {"rf": 3.80, "erp": 6.50, "tax": 16.5, "bm": "^HSI"},
-    "A":  {"rf": 1.80, "erp": 6.00, "tax": 25.0, "bm": "000300.SH"},
+    "A":  {"rf": 1.80, "erp": 6.00, "tax": 25.0, "bm": "000300.SH"},  # dynamically synced to GTCNY10Y Govt below
 }
 
 try:
@@ -36,7 +77,7 @@ try:
         _i10 = _yd.get("tenors", []).index("10Y")
         _v10 = _yd["snapshots"]["now"]["vals"][_i10]
         if isinstance(_v10, (int, float)) and 0.5 <= _v10 <= 12.0:
-            MARKET_PARAMS["US"]["rf"] = round(float(_v10), 2)
+            DEFAULT_PARAMS["US"]["rf"] = round(float(_v10), 2)
 except Exception:
     pass
 
@@ -203,7 +244,28 @@ def main():
                 if prev is None or r[i_d] >= prev[0]:
                     mc_map[t] = (r[i_d], mc)
 
-    # 3. Fundamentals quarterly history (ROIC, ROE, Debt/Asset, Total Assets, P/B)
+    # Sync China 10Y CGB yield (GTCNY10Y Govt) from macro_factors_5y.csv.gz if available
+    mf_path = os.path.join(bbg_dir, "macro_factors_5y.csv.gz")
+    if os.path.exists(mf_path):
+        try:
+            best_cgb = None
+            with gzip.open(mf_path, "rt", encoding="utf-8") as f:
+                rd = csv.reader(f)
+                hdr = next(rd)
+                i_t, i_d, i_p = hdr.index("bbg_ticker"), hdr.index("date"), hdr.index("PX_LAST")
+                for r in rd:
+                    if r[i_t] == "GTCNY10Y Govt":
+                        v = pfloat(r[i_p], 0.3, 10.0)
+                        if v is not None and (best_cgb is None or r[i_d] >= best_cgb[0]):
+                            best_cgb = (r[i_d], v)
+            if best_cgb is not None:
+                DEFAULT_PARAMS["A"]["rf"] = round(best_cgb[1], 2)
+        except Exception:
+            pass
+
+    fx = load_live_fx()
+
+    # 3. Fundamentals quarterly history (ROIC, ROE, Debt/Asset, Total Assets, P/B, P/E, Net Income)
     qdata = {}
     max_date = ""
     with gzip.open(os.path.join(bbg_dir, "fundamentals_5y.csv.gz"), "rt", encoding="utf-8") as f:
@@ -239,6 +301,10 @@ def main():
             put("lev", pfloat(r[idx["TOT_DEBT_TO_TOT_ASSET"]], 0, 120))
             put("ast", pfloat(r[idx["BS_TOT_ASSET"]], lo=0.01))
             put("pb", pfloat(r[idx["PX_TO_BOOK_RATIO"]], 0.05, 150))
+            if "PE_RATIO" in idx:
+                put("pe", pfloat(r[idx["PE_RATIO"]], 0.5, 500))
+            if "NET_INCOME" in idx:
+                put("ni", pfloat(r[idx["NET_INCOME"]]))
 
     # 4. EV/EBITDA & Net Debt/EBITDA from fundamentals_extra_5y.csv.gz
     ev_map = {}
@@ -297,12 +363,20 @@ def main():
         cur_lev = last_f("lev")
         cur_ast = last_f("ast")
         cur_pb = last_f("pb")
+        cur_pe = last_f("pe")
         cur_mc = mc_map[matched_t][1] if matched_t in mc_map else None
 
-        # Capital weights W_e, W_d
+        # Normalize HK reporting currency (CNY/USD -> HKD) so Total Debt & Market Cap share the exact same currency
+        rep_fx = 1.0
+        if mkt == "HK":
+            ni_vals = [qm_all[q]["ni"][1] for q in qtrs if "ni" in qm_all[q]]
+            ni_4q = sum(ni_vals[-4:]) if len(ni_vals) >= 4 else None
+            rep_fx = infer_hk_rep_fx(cur_mc, cur_pe, ni_4q, fx)
+
+        # Capital weights W_e, W_d (both numerator & denominator in trading currency)
         wd = 0.20
         if cur_mc and cur_mc > 0 and cur_ast and cur_lev is not None:
-            tot_debt = cur_ast * (cur_lev / 100.0)
+            tot_debt = cur_ast * rep_fx * (cur_lev / 100.0)
             wd = max(0.0, min(0.85, tot_debt / (cur_mc + tot_debt)))
         elif cur_lev is not None:
             wd = max(0.0, min(0.85, cur_lev / 100.0 * 0.6))

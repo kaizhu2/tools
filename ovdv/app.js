@@ -128,7 +128,8 @@
           if (!it) return '';
           return '<b>' + it.c + ' · ' + it.n + '</b> (' + it.m + ' · ' + (it.s || '—') + ')<br>' +
             '30D ATM IV：<b>' + fmt(it.iv, 2, '%') + '</b>（5Y分位 ' + fmt(it.iv_p5y, 0, '%') + ' / 1Y Rank ' + fmt(it.ivr_1y, 0, '%') + '）<br>' +
-            'RV4W：' + fmt(it.rv, 2, '%') + ' ｜ VRP：<b>' + fmtSgn(it.vrp, 2, ' pt') + '</b><br>' +
+            'HV(13W)：' + fmt(it.rv, 2, '%') + ' ｜ VRP：<b>' + fmtSgn(it.vrp, 2, ' pt') + '</b><br>' +
+            '期限结构(90D−30D)：<b>' + fmtSgn(it.ts, 2, ' pt') + '</b> ｜ 25D Skew：' + fmtSgn(it.sk25, 2, ' pt') + '<br>' +
             '90/110 Skew：<b>' + fmtSgn(it.sk, 2, ' pt') + '</b> ｜ 总OI：' + fmtOI(it.oi);
         }
       },
@@ -224,9 +225,11 @@
     var vrpCls = it.vrp !== null ? (it.vrp >= 8 ? ' rich' : (it.vrp <= -3 ? ' cheap' : '')) : '';
     document.getElementById('drillBadges').innerHTML =
       '<span class="dbadge">30D IV ' + fmt(it.iv, 1, '%') + '</span>' +
+      (it.iv90 !== null && it.iv90 !== undefined ? '<span class="dbadge">90D IV ' + fmt(it.iv90, 1, '%') + ' (' + fmtSgn(it.ts, 1, 'pt') + ')</span>' : '') +
       '<span class="dbadge">5Y分位 ' + fmt(it.iv_p5y, 0, '%') + '</span>' +
       '<span class="dbadge' + vrpCls + '">VRP ' + fmtSgn(it.vrp, 1, 'pt') + '</span>' +
-      '<span class="dbadge">Skew ' + fmtSgn(it.sk, 1, 'pt') + '</span>' +
+      '<span class="dbadge">90/110 Skew ' + fmtSgn(it.sk, 1, 'pt') + '</span>' +
+      (it.sk25 !== null && it.sk25 !== undefined ? '<span class="dbadge">25D Skew ' + fmtSgn(it.sk25, 1, 'pt') + '</span>' : '') +
       '<span class="dbadge">总OI ' + fmtOI(it.oi) + '</span>' +
       (it.ern_d ? '<span class="dbadge">下次财报 ' + it.ern_d + '</span>' : '');
 
@@ -265,7 +268,7 @@
             { name: 'Put/Call OI 比率', type: 'line', data: h.pcr, smooth: true, connectNulls: true, lineStyle: { width: 2.2, color: '#7c3aed' }, itemStyle: { color: '#7c3aed' }, areaStyle: { color: 'rgba(124,58,237,.12)' }, markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#94a3b8' }, data: [{ yAxis: 1.0 }] } }
           ];
         } else {
-          document.getElementById('drillSub').textContent = '5 年 30D ATM 隐含波动率 (IV) vs 4W 实际波动率 (RV4W)';
+          document.getElementById('drillSub').textContent = '5 年 30D ATM 隐含波动率 (IV) vs 13W 历史波动率 (HV13W)';
           var validIv = (h.iv || []).filter(function (v) { return v !== null && isFinite(v); });
           var avgIv = validIv.length ? validIv.reduce(function (a, b) { return a + b; }, 0) / validIv.length : null;
           series = [
@@ -275,7 +278,7 @@
               markLine: avgIv !== null ? { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#6355a8', opacity: 0.6 }, label: { formatter: '5Y均值 ' + avgIv.toFixed(1) + '%', color: '#6355a8', fontSize: 10 }, data: [{ yAxis: Number(avgIv.toFixed(1)) }] } : undefined
             },
             {
-              name: '4W 实际波动率 RV4W (%)', type: 'line', data: h.rv, smooth: true, connectNulls: true,
+              name: '13W 历史波动率 HV13W (%)', type: 'line', data: h.rv, smooth: true, connectNulls: true,
               lineStyle: { width: 1.8, color: '#059669' }, itemStyle: { color: '#059669' }, areaStyle: { color: 'rgba(5,150,105,.10)' }
             }
           ];
@@ -352,9 +355,10 @@
   function renderTable(items) {
     var cols = [
       { k: 'c', l: '代码' }, { k: 'n', l: '简称' }, { k: 'm', l: '市场' }, { k: 's', l: '行业' },
-      { k: 'iv', l: '30D IV%' }, { k: 'rv', l: 'RV4W%' }, { k: 'vrp', l: 'VRP(pt)' },
-      { k: 'iv_p5y', l: '5Y分位' }, { k: 'ivr_1y', l: '1Y Rank' }, { k: 'chg1m', l: '1M变动' },
-      { k: 'sk', l: '90/110 Skew' }, { k: 'bfly', l: '曲率Bfly' }, { k: 'pcr_oi', l: 'P/C OI' }, { k: 'oi', l: '总OI' }
+      { k: 'iv', l: '30D IV%' }, { k: 'rv', l: 'HV13W%' }, { k: 'vrp', l: 'VRP(pt)' },
+      { k: 'ts', l: '90D−30D' }, { k: 'iv_p5y', l: '5Y分位' }, { k: 'ivr_1y', l: '1Y Rank' },
+      { k: 'chg1m', l: '1M变动' }, { k: 'sk', l: '90/110 Skew' }, { k: 'sk25', l: '25D Skew' },
+      { k: 'pcr_oi', l: 'P/C OI' }, { k: 'oi', l: '总OI' }
     ];
     var thead = document.querySelector('#rankTable thead');
     thead.innerHTML = '<tr>' + cols.map(function (c) {
@@ -385,11 +389,12 @@
         '<td><b>' + fmt(x.iv, 1, '%') + '</b></td>' +
         '<td>' + fmt(x.rv, 1, '%') + '</td>' +
         '<td><span class="vpill ' + vCls + '">' + fmtSgn(x.vrp, 1, '') + '</span></td>' +
+        '<td>' + fmtSgn(x.ts, 1, '') + '</td>' +
         '<td>' + fmt(x.iv_p5y, 0, '%') + '</td>' +
         '<td>' + fmt(x.ivr_1y, 0, '%') + '</td>' +
         '<td>' + fmtSgn(x.chg1m, 1, 'pt') + '</td>' +
         '<td><b>' + fmtSgn(x.sk, 1, '') + '</b></td>' +
-        '<td>' + fmtSgn(x.bfly, 1, '') + '</td>' +
+        '<td>' + fmtSgn(x.sk25, 1, '') + '</td>' +
         '<td>' + fmt(x.pcr_oi, 2, '') + '</td>' +
         '<td>' + fmtOI(x.oi) + '</td>' +
         '</tr>';
@@ -484,9 +489,9 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', function () {
       var rows = getSortedRows(filteredItems());
-      var lines = ['Code,Name,Market,Sector,IV30D,RV4W,VRP,IV_5Y_PctRank,IV_1Y_Rank,IV_1M_Chg,Skew_90_110,Butterfly,PCR_OI,TotalOI,NextEarnings'];
+      var lines = ['Code,Name,Market,Sector,IV30D,IV60D,IV90D,TermSlope_90_30,HV13W,VRP,IV_5Y_PctRank,IV_1Y_Rank,IV_1M_Chg,Skew_90_110,Skew_25D,Butterfly,PCR_OI,TotalOI,NextEarnings'];
       rows.forEach(function (x) {
-        lines.push([x.c, '"' + (x.n || '').replace(/"/g, '""') + '"', x.m, '"' + (x.s || '') + '"', x.iv, x.rv, x.vrp, x.iv_p5y, x.ivr_1y, x.chg1m, x.sk, x.bfly, x.pcr_oi, x.oi, x.ern_d || ''].join(','));
+        lines.push([x.c, '"' + (x.n || '').replace(/"/g, '""') + '"', x.m, '"' + (x.s || '') + '"', x.iv, x.iv60, x.iv90, x.ts, x.rv, x.vrp, x.iv_p5y, x.ivr_1y, x.chg1m, x.sk, x.sk25, x.bfly, x.pcr_oi, x.oi, x.ern_d || ''].join(','));
       });
       var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');

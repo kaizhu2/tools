@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>空头拥挤与逼空雷达 (SI) · WorkBuddy Tools</title>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../shared/unified-ui.css">
@@ -113,7 +112,7 @@
       </table>
     </div>
     <div class="note-box">
-      逼空潜力分（0–100）= 市场内横截面分位加权：40% 最新 SI% 分位 + 25% 回补天数 DTC 分位 + 20% 近 1M 股价涨幅分位（逼空触发动能）+ 15% 过去 5 年空头拥挤历史分位。美股 SI% 为 FINRA 官方空头占自由流通股比例；港股为香港证监会（SFC）每周淡仓申报占总市值比例；A 股为沪深交易所融券余额占总市值比例（同步提供融资占流通市值 RZYEZB%）。
+      逼空潜力分（0–100）= 市场内横截面分位加权（40% SI% 分位 + 25% 回补天数 DTC 分位 + 20% 近 1M 涨幅分位 + 15% 5Y 拥挤度分位）× 物理逼空可行性系数（当 <code>SI &lt; 1.5%</code> 且 <code>DTC &lt; 2.5天</code> 时按 <code>0.10 + 0.90 × √max(SI/1.5, DTC/2.5)</code> 衰减，杜绝低融券标的虚高预警）。美股 SI% 为 FINRA 官方空头占自由流通股比例；港股为香港证监会（SFC）每周淡仓申报占总市值比例；A 股为沪深交易所融券余额占总市值比例（同步提供融资占流通市值 RZYEZB%）。
     </div>
   </div>
 </div>

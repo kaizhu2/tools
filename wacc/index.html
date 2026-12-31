@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>资本成本与价值创造 (WACC) · WorkBuddy Tools</title>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../shared/unified-ui.css">
@@ -128,7 +127,7 @@
       </table>
     </div>
     <div class="note-box">
-      公式口径：<code>WACC = We × Ke + Wd × Kd × (1 − Tax)</code>，其中 <code>Ke = Rf + Beta × ERP</code>（Beta 由 2Y 周频收益率对市场基准回归并支持 Blume 调整），<code>Kd = Rf + 信用利差(按资产负债率分级)</code>，<code>Wd = 总负债 / (市值 + 总负债)</code>；<code>EVA 利差 = ROIC − WACC</code>。上方滑块可实时进行利率与风险溢价压力测试。
+      公式口径：<code>WACC = We × Ke + Wd × Kd × (1 − Tax)</code>，其中 <code>Ke = Rf + Beta × ERP</code>（US Rf 自动同步 YCRV 10Y 美债利率，A 股 Rf 同步 10Y 中国国债收益率 GTCNY10Y；Beta 由 2Y 周频收益率对市场基准回归并支持 Blume 调整），<code>Kd = Rf + 信用利差(按资产负债率分级)</code>，<code>Wd = 总负债 / (市值 + 总负债)</code>（港股已自动将 CNY/USD 财报口径折算为 HKD 同币种）；<code>EVA 利差 = ROIC − WACC</code>。上方滑块可实时进行利率与风险溢价压力测试。
     </div>
   </div>
 </div>

@@ -106,7 +106,8 @@ def main():
         except Exception:
             pass
 
-    # 1. Load weekly prices -> compute 4W annualized realized vol series (sqrt(52)*std of 4 weekly log returns)
+    # 1. Load weekly prices -> compute 13W (~90D) annualized Historical Vol (sqrt(52)*std of 13 weekly log returns)
+    # Using 13W (df=12) instead of 4W (df=3) reduces sampling noise by ~2.5x and aligns with Bloomberg OVDV 90D HV.
     px_raw = {}
     with gzip.open(os.path.join(bbg_dir, "prices_vol_mc_5y.csv.gz"), "rt", encoding="utf-8") as f:
         rd = csv.reader(f)
@@ -120,7 +121,7 @@ def main():
             if p is not None:
                 px_raw.setdefault(t, []).append((r[i_d], p))
 
-    rv_idx = {}  # ticker -> (dates, px_list, rv4w_list)
+    rv_idx = {}  # ticker -> (dates, px_list, hv13w_list)
     for t, rows in px_raw.items():
         rows.sort(key=lambda x: x[0])
         ds = [x[0] for x in rows]
@@ -134,8 +135,8 @@ def main():
                 lrs.append(None)
         rvs = []
         for i in range(len(ps)):
-            win = [lrs[j] for j in range(max(1, i - 4), i + 1) if lrs[j] is not None]
-            if len(win) >= 4:
+            win = [lrs[j] for j in range(max(1, i - 12), i + 1) if lrs[j] is not None]
+            if len(win) >= 8:
                 mu = sum(win) / len(win)
                 var = sum((x - mu) ** 2 for x in win) / (len(win) - 1)
                 rv = math.sqrt(var * 52.0) * 100.0
@@ -143,6 +144,37 @@ def main():
             else:
                 rvs.append(None)
         rv_idx[t] = (ds, ps, rvs)
+
+    # 1b. Load real BBG Term Structure (60D/90D IV) & 25-Delta Put-Call Skew from options_term_25d_5y.csv.gz
+    term_latest = {}  # ticker -> (date, iv60, iv90, p25, c25)
+    term_path = os.path.join(bbg_dir, "options_term_25d_5y.csv.gz")
+    if os.path.exists(term_path):
+        with gzip.open(term_path, "rt", encoding="utf-8") as f:
+            rd = csv.reader(f)
+            hdr = next(rd)
+            idx_t = {c: i for i, c in enumerate(hdr)}
+            it_i, id_i = idx_t["bbg_ticker"], idx_t["date"]
+            i_60 = idx_t.get("60DAY_IMPVOL_100.0%MNY_DF")
+            i_90 = idx_t.get("3MTH_IMPVOL_100.0%MNY_DF")
+            i_p25 = idx_t.get("1M_PUT_IMP_VOL_25DELTA_DFLT")
+            i_c25 = idx_t.get("1M_CALL_IMP_VOL_25DELTA_DFLT")
+            for r in rd:
+                t = r[it_i]
+                if t not in needed:
+                    continue
+                d = r[id_i]
+                prev = term_latest.get(t)
+                if prev is not None and d < prev[0]:
+                    continue
+                v60 = pfloat(r[i_60], 1.0, 400.0) if i_60 is not None else None
+                v90 = pfloat(r[i_90], 1.0, 400.0) if i_90 is not None else None
+                vp25 = pfloat(r[i_p25], 1.0, 500.0) if i_p25 is not None else None
+                vc25 = pfloat(r[i_c25], 1.0, 500.0) if i_c25 is not None else None
+                if any(x is not None for x in (v60, v90, vp25, vc25)):
+                    if prev is None or d > prev[0]:
+                        term_latest[t] = (d, v60, v90, vp25, vc25)
+                    else:
+                        term_latest[t] = (d, v60 or prev[1], v90 or prev[2], vp25 or prev[3], vc25 or prev[4])
 
     # 2. Load options_iv_skew_5y.csv.gz
     opt_raw = {}
@@ -256,6 +288,13 @@ def main():
         if hpts[-1][0] != enriched[-1][0]:
             hpts.append(enriched[-1])
 
+        # Term structure & 25-Delta skew from BBG options_term_25d_5y
+        t_rec = term_latest.get(matched_t)
+        iv60 = r2(t_rec[1]) if t_rec else None
+        iv90 = r2(t_rec[2]) if t_rec else None
+        ts_slope = round(iv90 - cur_iv, 2) if (iv90 is not None and cur_iv is not None) else None
+        sk25 = round(t_rec[3] - t_rec[4], 2) if (t_rec and t_rec[3] is not None and t_rec[4] is not None) else None
+
         hist_shards[mkt][code] = {
             "d": [x[0] for x in hpts],
             "px": [x[1] for x in hpts],
@@ -265,6 +304,7 @@ def main():
             "pcr": [x[8] for x in hpts],
             "smile": [cur_iv90, cur_iv, cur_iv110],
             "med_smile": med_smile,
+            "term": [cur_iv, iv60, iv90],
         }
 
         # Sell-Vol attractiveness score: high VRP + high 5Y IV percentile
@@ -279,12 +319,16 @@ def main():
             "s": it.get("sector", ""),
             "px": last[1],
             "iv": cur_iv,
+            "iv60": iv60,
+            "iv90": iv90,
+            "ts": ts_slope,
             "rv": cur_rv,
             "vrp": cur_vrp,
             "iv_p5y": iv_p5y,
             "ivr_1y": ivr_1y,
             "chg1m": iv_chg1m,
             "sk": cur_skew,
+            "sk25": sk25,
             "sk_p5y": skew_p5y,
             "bfly": bfly,
             "pcr_oi": cur_pcr_oi,

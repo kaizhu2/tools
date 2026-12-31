@@ -22,7 +22,7 @@ from datetime import datetime, timezone, timedelta
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
 
-DEFAULT_FX = {"USDCNY": 6.7017, "USDHKD": 7.8263}
+DEFAULT_FX = {"USDCNY": 6.657, "USDHKD": 7.842}
 
 
 def to_bbg_candidates(item):
@@ -410,6 +410,8 @@ def main():
 
     # Compute per-market cross-sectional Squeeze Score (0-100)
     # 40% SI% rank + 25% DTC rank + 20% 1M price momentum rank + 15% 5Y crowding percentile
+    # Scaled by physical squeeze feasibility so negligible short interest (e.g. A-share DTC < 0.2d, SI < 0.1%)
+    # cannot trigger misleading high squeeze alerts while stocks with SI >= 1.5% or DTC >= 2.5d remain unattenuated.
     for mkt in ("US", "HK", "A"):
         sub = [x for x in items if x["m"] == mkt]
         if not sub:
@@ -419,8 +421,12 @@ def main():
         r_mom = pct_ranks([x["r1m"] for x in sub])
         for x, rsi, rdtc, rmom in zip(sub, r_si, r_dtc, r_mom):
             r5y = x["si_5y"] if x["si_5y"] is not None else 50.0
-            sq = 0.40 * rsi + 0.25 * rdtc + 0.20 * rmom + 0.15 * r5y
-            x["sq"] = round(sq, 1)
+            raw_sq = 0.40 * rsi + 0.25 * rdtc + 0.20 * rmom + 0.15 * r5y
+            si_v = max(0.0, x["si"] or 0.0)
+            dtc_v = max(0.0, x["dtc"] or 0.0)
+            phys = min(1.0, max(si_v / 1.5, dtc_v / 2.5))
+            scale = 0.10 + 0.90 * math.sqrt(phys)
+            x["sq"] = round(raw_sq * scale, 1)
 
     items.sort(key=lambda x: -(x.get("sq") or 0))
 

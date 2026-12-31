@@ -53,6 +53,8 @@ jobs:
                    shared/bbg_5y/sfc_hk_short_5y.csv.gz \
                    shared/bbg_5y/a_margin_5y.csv.gz \
                    shared/bbg_5y/options_iv_skew_5y.csv.gz \
+                   shared/bbg_5y/options_term_25d_5y.csv.gz \
+                   shared/bbg_5y/macro_factors_5y.csv.gz \
                    shared/bbg_5y/earnings_surprise_5y.csv.gz; do
             curl -fsSL -H "Authorization: token ${WB_TOKEN}" \
               "https://raw.githubusercontent.com/kaizhu2/workbuddy/main/${p}" \

@@ -20,7 +20,7 @@ from datetime import datetime, timezone, timedelta
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
 
-DEFAULT_FX = {"USDCNY": 6.7017, "USDHKD": 7.8263}
+DEFAULT_FX = {"USDCNY": 6.657, "USDHKD": 7.842}
 
 
 def to_bbg_candidates(item):

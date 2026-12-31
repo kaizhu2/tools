@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, REPO_ROOT)
-from scripts.l1_governance import MODULE_SPECS
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from l1_governance import MODULE_SPECS
 
 
 def read_text(path):
@@ -79,7 +79,7 @@ def main():
 
     # Gate 4: Zero card/KPI ellipsis truncation in module CSS
     for p in glob.glob(os.path.join(REPO_ROOT, "**", "*.css"), recursive=True):
-        rel = os.path.relpath(p, REPO_ROOT)
+        rel = os.path.relpath(p, REPO_ROOT).replace("\\", "/")
         if rel in ("common.css", "theme-dark.css", "colorscheme.css", "shared/unified-ui.css"):
             continue
         t = read_text(p)
@@ -126,16 +126,17 @@ def main():
             if not os.path.exists(target):
                 failures.append(f"Gate7({rel}): broken local {attr}='{val}'")
 
-    # Gate 8: JS syntax check via node --check
+    # Gate 8: JS syntax check via node --check (Python 3.6-3.12 compatible)
     js_files = [
         p for p in glob.glob(os.path.join(REPO_ROOT, "**", "*.js"), recursive=True)
         if "vendor" not in p
     ]
     for p in js_files:
-        rel = os.path.relpath(p, REPO_ROOT)
-        res = subprocess.run(["node", "--check", p], capture_output=True, text=True)
-        if res.returncode != 0:
-            failures.append(f"Gate8({rel}): JS syntax error: {res.stderr.strip()[:200]}")
+        rel = os.path.relpath(p, REPO_ROOT).replace("\\", "/")
+        proc = subprocess.Popen(["node", "--check", p], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        _, err = proc.communicate()
+        if proc.returncode != 0:
+            failures.append(f"Gate8({rel}): JS syntax error: {err.decode('utf-8', 'replace').strip()[:200]}")
 
     # Gate 9: Non-empty HTML (>1000 bytes) & updated_at first key in data JSONs
     for p in html_files:
@@ -156,13 +157,69 @@ def main():
         if bn not in wf_all:
             failures.append(f"Gate10: build script '{bn}' is not wired into any GitHub Actions workflow")
 
+    # Gate 11: Cross-Tool BBG Data Parity, FX Unity & Page Caching Hygiene
+    for p in html_files:
+        rel = os.path.relpath(p, REPO_ROOT).replace("\\", "/")
+        if "no-store" in read_text(p):
+            failures.append(f"Gate11({rel}): contains Cache-Control no-store meta tag")
+    # Check orphan subpage folders not registered in index.html cards
+    card_set = set(card_ids)
+    for p in subpages:
+        top_dir = os.path.relpath(p, REPO_ROOT).replace("\\", "/").split("/")[0]
+        if top_dir not in card_set:
+            failures.append(f"Gate11({top_dir}): orphan tool directory not linked on index.html")
+    # Cross-tool FX unity: l1-governance.json == rv_snapshot.json == fxc_data.json
+    try:
+        gov_fx = gov_json.get("fx", {})
+        fxc_d = json.loads(read_text(os.path.join(REPO_ROOT, "fxc", "data", "fxc_data.json")))
+        rv_d = json.loads(read_text(os.path.join(REPO_ROOT, "rv", "data", "rv_snapshot.json")))
+        codes = [x["c"] for x in (fxc_d.get("ccys") or []) if isinstance(x, dict) and "c" in x]
+        spot = fxc_d.get("spot", [])
+        fxc_usdcny = round(float(spot[codes.index("USD")][codes.index("CNY")]), 4)
+        fxc_usdhkd = round(float(spot[codes.index("USD")][codes.index("HKD")]), 4)
+        if abs(float(gov_fx.get("USDCNY", 0)) - fxc_usdcny) > 0.01:
+            failures.append(f"Gate11(FX): l1-governance USDCNY={gov_fx.get('USDCNY')} != fxc {fxc_usdcny}")
+        if abs(float(rv_d.get("fx", {}).get("USDCNY", 0)) - fxc_usdcny) > 0.01:
+            failures.append(f"Gate11(FX): rv_snapshot USDCNY={rv_d.get('fx', {}).get('USDCNY')} != fxc {fxc_usdcny}")
+        if abs(float(rv_d.get("fx", {}).get("USDHKD", 0)) - fxc_usdhkd) > 0.01:
+            failures.append(f"Gate11(FX): rv_snapshot USDHKD={rv_d.get('fx', {}).get('USDHKD')} != fxc {fxc_usdhkd}")
+    except Exception as e:
+        failures.append(f"Gate11(FX): verification failed: {e}")
+    # WACC US Rf == YCRV 10Y live yield
+    try:
+        ycrv_d = json.loads(read_text(os.path.join(REPO_ROOT, "ycrv", "data", "ycrv_data.json")))
+        wacc_d = json.loads(read_text(os.path.join(REPO_ROOT, "wacc", "data", "wacc_snapshot.json")))
+        y10 = round(float(ycrv_d["snapshots"]["now"]["vals"][ycrv_d["tenors"].index("10Y")]), 2)
+        w_rf = round(float(wacc_d["defaults"]["US"]["rf"]), 2)
+        if abs(w_rf - y10) > 0.05:
+            failures.append(f"Gate11(WACC): US Rf={w_rf}% != YCRV 10Y={y10}%")
+    except Exception as e:
+        failures.append(f"Gate11(WACC): verification failed: {e}")
+    # SI physical squeeze sanity: low DTC (<0.2d) & low SI (<0.1%) must not score >= 45
+    try:
+        si_d = json.loads(read_text(os.path.join(REPO_ROOT, "si", "data", "si_snapshot.json")))
+        bad_sq = [x["c"] for x in si_d.get("items", []) if (x.get("si") or 0) < 0.1 and (x.get("dtc") or 0) < 0.2 and (x.get("sq") or 0) >= 45]
+        if bad_sq:
+            failures.append(f"Gate11(SI): {len(bad_sq)} negligible-short stocks scored sq>=45 (e.g. {bad_sq[:3]})")
+    except Exception as e:
+        failures.append(f"Gate11(SI): verification failed: {e}")
+    # OVDV 90D/25D term enrichment & VRP sanity
+    try:
+        ov_d = json.loads(read_text(os.path.join(REPO_ROOT, "ovdv", "data", "ovdv_snapshot.json")))
+        ov_items = ov_d.get("items", [])
+        n_ts = sum(1 for x in ov_items if x.get("ts") is not None)
+        if ov_items and n_ts < len(ov_items) * 0.5:
+            failures.append(f"Gate11(OVDV): term slope coverage too low ({n_ts}/{len(ov_items)})")
+    except Exception as e:
+        failures.append(f"Gate11(OVDV): verification failed: {e}")
+
     if failures:
         print(f"AUDIT FAILED ({len(failures)} issues):")
         for f in failures:
             print("  -", f)
         sys.exit(1)
     else:
-        print(f"ALL 10 PARITY GATES PASSED ({len(html_files)} HTML pages, {len(card_ids)} homepage cards, {len(js_files)} JS files).")
+        print(f"ALL 11 PARITY & BBG ACCURACY GATES PASSED ({len(html_files)} HTML pages, {len(card_ids)} homepage cards, {len(js_files)} JS files).")
 
 
 if __name__ == "__main__":

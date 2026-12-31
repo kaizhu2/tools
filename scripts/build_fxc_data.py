@@ -98,8 +98,9 @@ def main():
         return (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
 
     ytd_base = f"{int(asof[:4]) - 1}-12-31"
+    prev_1d = master_dates[-2] if len(master_dates) >= 2 else shift_d(1)
     win_dates = {
-        "1d": shift_d(2),
+        "1d": prev_1d,
         "1w": shift_d(7),
         "1m": shift_d(30),
         "3m": shift_d(90),

@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>期权隐波与偏度扫描器 (OVDV) · WorkBuddy Tools</title>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../shared/unified-ui.css">
@@ -80,9 +79,9 @@
     <div class="grid-drill">
       <div>
         <div class="sec-hd" style="margin-bottom:6px">
-          <span class="sec-sub" id="drillSub">5 年 30D ATM 隐含波动率 vs 4W 实际波动率</span>
+          <span class="sec-sub" id="drillSub">5 年 30D ATM 隐含波动率 vs 13W 历史波动率</span>
           <div class="pill-bar" id="drillModeBar">
-            <button class="pill on" data-dmode="ivrv" type="button">IV vs RV4W</button>
+            <button class="pill on" data-dmode="ivrv" type="button">IV vs HV13W</button>
             <button class="pill" data-dmode="skew" type="button">90/110 偏度走势</button>
             <button class="pill" data-dmode="pcr" type="button">Put/Call OI 比率</button>
           </div>
@@ -118,7 +117,7 @@
       </table>
     </div>
     <div class="note-box">
-      口径说明：数据源自 WorkBuddy 5 年 Bloomberg 期权曲面表（美股 + 港股共 654 只期权标的）。<code>VRP = 30D ATM IV − 4W 年化实际波动率 (RV4W)</code>，正值代表期权隐波相对实际波动偏贵；<code>90/110 Skew = 90% OTM Put IV − 110% OTM Call IV</code>，正值越大代表下跌尾部保护越昂贵，负值代表上涨 Call Wing 抢筹；<code>Butterfly = (IV90+IV110)/2 − IV100</code> 刻画肥尾曲率。
+      口径说明：数据源自 WorkBuddy 5 年 Bloomberg 期权曲面表（美股 + 港股期权标的，含 30D/60D/90D 期限结构与 25-Delta 偏度）。<code>VRP = 30D ATM IV − 13W 年化历史波动率 (HV13W，对齐 BBG 90D HV 以抑制短窗抽样噪声)</code>，正值代表隐波溢价；<code>期限结构 = 90D IV − 30D IV</code>，负值代表近端事件倒挂；<code>90/110 Skew = 90% OTM Put IV − 110% OTM Call IV</code>，<code>25D Skew = 1M 25D Put IV − 1M 25D Call IV</code>。
     </div>
   </div>
 </div>

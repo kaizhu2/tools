@@ -150,6 +150,8 @@ def main():
             put("lev", pfloat(r[idx["TOT_DEBT_TO_TOT_ASSET"]], 0, 150))
             put("ni", pfloat(r[idx["NET_INCOME"]]))
             put("ocf", pfloat(r[idx["CF_CASH_FROM_OPER"]]))
+            if "CF_FREE_CASH_FLOW" in idx:
+                put("fcf", pfloat(r[idx["CF_FREE_CASH_FLOW"]]))
             put("gp", pfloat(r[idx["GROSS_PROFIT"]]))
             put("ast", pfloat(r[idx["BS_TOT_ASSET"]], lo=0.01))
             put("rcv", pfloat(r[idx["BS_ACCT_NOTE_RCV"]], lo=0.0))
@@ -220,6 +222,7 @@ def main():
                 "lev": get("lev"),
                 "ni": get("ni"),
                 "ocf": get("ocf"),
+                "fcf": get("fcf"),
                 "gp": gp,
                 "rev": rev,
                 "ast": get("ast"),
@@ -251,9 +254,16 @@ def main():
             ocf_vals = [x["ocf"] for x in w4 if x["ocf"] is not None]
             ocf_ttm = sum(ocf_vals) if len(ocf_vals) == 4 else None
 
+            fcf_vals = [x["fcf"] for x in w4 if x["fcf"] is not None]
             capex_vals = [abs(x["capex"]) for x in w4 if x["capex"] is not None]
-            capex_ttm = sum(capex_vals) if len(capex_vals) == 4 else (sum(capex_vals) if capex_vals else 0.0)
-            fcf_ttm = (ocf_ttm - capex_ttm) if ocf_ttm is not None else None
+            capex_ttm = sum(capex_vals) if len(capex_vals) == 4 else None
+            # Prefer exact 4Q BBG CF_FREE_CASH_FLOW; fallback to 4Q OCF - 4Q CapEx (never assume CapEx=0 when unreported)
+            if len(fcf_vals) == 4:
+                fcf_ttm = sum(fcf_vals)
+            elif ocf_ttm is not None and capex_ttm is not None:
+                fcf_ttm = ocf_ttm - capex_ttm
+            else:
+                fcf_ttm = None
 
             rev_vals = [x["rev"] for x in w4 if x["rev"] is not None and x["rev"] > 0]
             rev_ttm = sum(rev_vals) if len(rev_vals) == 4 else None
@@ -294,7 +304,7 @@ def main():
             if accrual is not None and (accrual < -100 or accrual > 100):
                 accrual = None
 
-            capex_ocf = (capex_ttm / ocf_ttm * 100.0) if (ocf_ttm is not None and ocf_ttm > 0) else None
+            capex_ocf = (capex_ttm / ocf_ttm * 100.0) if (capex_ttm is not None and ocf_ttm is not None and ocf_ttm > 0) else None
             if capex_ocf is not None and capex_ocf > 300.0:
                 capex_ocf = 300.0
 

@@ -108,17 +108,44 @@ def main():
     items = []
     chunks = []
 
-    # Add 3 core benchmarks first
-    if os.path.exists(bm_path):
-        with open(bm_path, "r", encoding="utf-8") as f:
-            bm = json.load(f)
+    # Add 3 core benchmarks first (daily benchmarks_3y.json + 5Y macro_factors_5y backfill for early dates)
+    mf_bm = {}
+    mf_path = os.path.join(args.wb_dir, "shared", "bbg_5y", "macro_factors_5y.csv.gz")
+    if os.path.exists(mf_path):
+        try:
+            with gzip.open(mf_path, "rt", encoding="utf-8") as f:
+                rd = csv.reader(f)
+                hdr = next(rd)
+                it_i, id_i, ip_i = hdr.index("bbg_ticker"), hdr.index("date"), hdr.index("PX_LAST")
+                for r in rd:
+                    t = r[it_i]
+                    if t in ("SHSZ300 Index", "SPX Index") and r[ip_i]:
+                        try:
+                            v = float(r[ip_i])
+                            if math.isfinite(v) and v > 0:
+                                mf_bm.setdefault(t, []).append([r[id_i], v])
+                        except ValueError:
+                            pass
+        except Exception:
+            pass
+
+    if os.path.exists(bm_path) or mf_bm:
+        bm = json.load(open(bm_path, "r", encoding="utf-8")) if os.path.exists(bm_path) else {}
         bm_defs = [
-            ("000300.SH", "沪深300", "IDX", "中国宽基", "A"),
-            ("^HSI", "恒生指数", "IDX", "港股宽基", "HK"),
-            ("^GSPC", "标普500", "IDX", "美股宽基", "US"),
+            ("000300.SH", "沪深300", "IDX", "中国宽基", "A", "SHSZ300 Index"),
+            ("^HSI", "恒生指数", "IDX", "港股宽基", "HK", None),
+            ("^GSPC", "标普500", "IDX", "美股宽基", "US", None),
         ]
-        for code, name, mkt, sec, bkey in bm_defs:
-            arr = align_bm(bm.get(bkey, []), dates)
+        for code, name, mkt, sec, bkey, mf_key in bm_defs:
+            primary = bm.get(bkey, [])
+            # Backfill dates strictly before primary starts using exact BBG macro_factors_5y (e.g. CSI300 2021-12..2023-03)
+            merged_series = list(primary)
+            if mf_key and mf_key in mf_bm:
+                first_p = min((str(x[0]) for x in primary if x and x[1] is not None), default="9999-99-99")
+                for dt, val in mf_bm[mf_key]:
+                    if dt < first_p:
+                        merged_series.append([dt, val])
+            arr = align_bm(merged_series, dates)
             valid = sum(1 for x in arr if math.isfinite(x))
             if valid >= 20:
                 items.append({"i": len(items), "c": code, "n": name, "m": mkt, "s": sec})

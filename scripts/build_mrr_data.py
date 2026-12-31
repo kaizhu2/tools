@@ -22,8 +22,31 @@ from datetime import datetime, timezone, timedelta
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
-USDCNY = 6.7017
-USDHKD = 7.8263
+DEFAULT_FX = {"USDCNY": 6.657, "USDHKD": 7.842}
+
+
+def load_live_fx():
+    fx = dict(DEFAULT_FX)
+    for rel in ("shared/l1-governance.json", "fxc/data/fxc_data.json"):
+        p = os.path.join(REPO_ROOT, rel)
+        if not os.path.exists(p):
+            continue
+        try:
+            d = json.load(open(p, "r", encoding="utf-8"))
+            if isinstance(d.get("fx"), dict):
+                fx["USDCNY"] = float(d["fx"].get("USDCNY", fx["USDCNY"]))
+                fx["USDHKD"] = float(d["fx"].get("USDHKD", fx["USDHKD"]))
+                return fx
+            codes = [x["c"] for x in (d.get("ccys") or []) if isinstance(x, dict) and "c" in x]
+            spot = d.get("spot") or []
+            if "USD" in codes and "CNY" in codes and "HKD" in codes:
+                iu, ic, ih = codes.index("USD"), codes.index("CNY"), codes.index("HKD")
+                fx["USDCNY"] = round(float(spot[iu][ic]), 4)
+                fx["USDHKD"] = round(float(spot[iu][ih]), 4)
+                return fx
+        except Exception:
+            pass
+    return fx
 
 
 def to_bbg_candidates(item):
@@ -62,6 +85,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wb-dir", default=os.path.join(os.path.dirname(REPO_ROOT), "wb_ref"))
     args = ap.parse_args()
+
+    fx = load_live_fx()
+    usdcny, usdhkd = fx["USDCNY"], fx["USDHKD"]
 
     uni_path = os.path.join(args.wb_dir, "shared", "universe.json")
     px_path = os.path.join(args.wb_dir, "shared", "bbg_5y", "prices_vol_mc_5y.csv.gz")
@@ -151,9 +177,9 @@ def main():
         mc_usd_b = None
         if mc_raw is not None:
             if mk == "A":
-                mc_usd_b = round((mc_raw / USDCNY) / 1000.0, 2)
+                mc_usd_b = round((mc_raw / usdcny) / 1000.0, 2)
             elif mk == "HK":
-                mc_usd_b = round((mc_raw / USDHKD) / 1000.0, 2)
+                mc_usd_b = round((mc_raw / usdhkd) / 1000.0, 2)
             else:
                 mc_usd_b = round(mc_raw / 1000.0, 2)
 

@@ -249,16 +249,44 @@ def extract_payload_ts(abs_path):
     return None
 
 
+def load_live_fx():
+    """Read live spot FX from fxc/data/fxc_data.json as single source of truth; fallback to DEFAULT_FX."""
+    fx = dict(DEFAULT_FX)
+    fxc_path = os.path.join(REPO_ROOT, "fxc", "data", "fxc_data.json")
+    if os.path.exists(fxc_path):
+        try:
+            with open(fxc_path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            codes = [x["c"] for x in (d.get("ccys") or []) if isinstance(x, dict) and "c" in x]
+            spot = d.get("spot") or []
+            if "USD" in codes and "CNY" in codes and "HKD" in codes:
+                iu, ic, ih = codes.index("USD"), codes.index("CNY"), codes.index("HKD")
+                usdcny = float(spot[iu][ic])
+                usdhkd = float(spot[iu][ih])
+                if 4.0 <= usdcny <= 12.0 and 7.0 <= usdhkd <= 8.5:
+                    fx["USDCNY"] = round(usdcny, 4)
+                    fx["USDHKD"] = round(usdhkd, 4)
+                    fx["HKDCNY"] = round(usdcny / usdhkd, 4)
+                    fx["asof"] = str(d.get("asof") or fx["asof"])
+        except Exception:
+            pass
+    return fx
+
+
 def extract_git_ts(rel_path):
     try:
-        out = subprocess.check_output(
+        raw = subprocess.check_output(
             ["git", "log", "-1", "--format=%cI", "--", rel_path],
             cwd=REPO_ROOT,
             stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
+        )
+        out = raw.decode("utf-8", "replace").strip()
         if out:
-            dt = datetime.fromisoformat(out.replace("Z", "+00:00")).astimezone(BJT)
+            # Py3.6-compatible ISO-8601 parser (handles YYYY-MM-DDTHH:MM:SS+HH:MM or Z)
+            s = out.replace("Z", "+0000")
+            if len(s) >= 6 and s[-3] == ":" and s[-6] in ("+", "-"):
+                s = s[:-3] + s[-2:]
+            dt = datetime.strptime(s, "%Y-%m-%dT%H:%M:%S%z").astimezone(BJT)
             return dt.strftime("%Y-%m-%d %H:%M")
     except Exception:
         pass
@@ -319,10 +347,11 @@ def main():
         }
         updates_items[mod_id] = best_ts or now_str
 
+    live_fx = load_live_fx()
     gov = {
         "updated_at": now_str,
         "schema_version": "1.1.0",
-        "fx": DEFAULT_FX,
+        "fx": live_fx,
         "color_convention": {"default_mode": "hk"},
         "data_quality_gates": {
             "stale_warn_days": 3,

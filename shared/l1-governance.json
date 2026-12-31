@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 10:31",
+  "updated_at": "2026-12-31 10:39",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -52,7 +52,7 @@
     "ftw": {
       "title": "因子监控 (FTW)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:28",
+      "updated_at": "2026-12-31 10:39",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

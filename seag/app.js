@@ -15,6 +15,7 @@
     metric: 'pct',     // 'pct' | 'net' | 'log'
     showExtra: true,
     showHighLow: false,
+    inclCurInAvg: false,
     lastModel: null
   };
 
@@ -140,7 +141,9 @@
 
     var startY = meta.start_year;
     var endY = Math.min(state.endYear, meta.end_year);
-    var firstY = Math.max(startY, endY - state.years + 1);
+    // Align with Bloomberg SEAG: show current endY + N prior completed years (or N years total when inclCurInAvg=true)
+    var exclCur = (!state.inclCurInAvg && endY === meta.end_year && state.years < (endY - startY + 1));
+    var firstY = Math.max(startY, exclCur ? (endY - state.years) : (endY - state.years + 1));
     var yrs = [];
     for (var y = endY; y >= firstY; y--) yrs.push(y);
 
@@ -176,7 +179,7 @@
         if (!isFinite(p1) && state.period !== 'semi' && s1 - 1 > s0) p1 = ser[s1 - 1];
         var v = calcMetric(p0, p1, state.metric);
         if (isFinite(v)) {
-          colVals[p].push({ y: y, v: v });
+          if (!exclCur || y < endY) colVals[p].push({ y: y, v: v });
           hasAny = true;
         }
         if (isFinite(p1)) yrLastPx = p1;
@@ -184,7 +187,7 @@
         cells.push({ v: v, p0: p0, p1: p1 });
       }
       var ann = calcMetric(yrFirstPx, yrLastPx, state.metric);
-      if (isFinite(ann)) annVals.push({ y: y, v: ann });
+      if (isFinite(ann) && (!exclCur || y < endY)) annVals.push({ y: y, v: ann });
       if (hasAny) rows.push({ year: y, cells: cells, ann: ann });
     });
 
@@ -272,7 +275,8 @@
       recent5: recent5,
       prior5: prior5,
       endY: endY,
-      firstY: rows.length ? rows[rows.length - 1].year : firstY
+      firstY: rows.length ? rows[rows.length - 1].year : firstY,
+      avgYears: exclCur ? Math.max(1, rows.length - 1) : rows.length
     };
   }
 
@@ -404,7 +408,7 @@
 
     // Summary row 1: N-Yr Avg (matching BBG SEAG top row!)
     var avgRowCls = (!state.showExtra && !state.showHighLow) ? 'sum-row sum-sep' : 'sum-row';
-    html += '<tr class="' + avgRowCls + '"><td class="sticky-l">' + M.rows.length + '年均值</td>';
+    html += '<tr class="' + avgRowCls + '"><td class="sticky-l">' + (M.avgYears || M.rows.length) + '年均值</td>';
     M.colStats.forEach(function (cs) {
       html += isFinite(cs.avg)
         ? '<td class="hm-cell" style="' + hmCellStyle(cs.avg, scaleMax * 0.65) + '">' + fmtCell(cs.avg, state.metric) + '</td>'
@@ -832,6 +836,7 @@
     document.getElementById('spreadSel').addEventListener('change', function (e) { state.spreadCode = e.target.value; renderAll(); });
     document.getElementById('chkExtraStats').addEventListener('change', function (e) { state.showExtra = e.target.checked; renderAll(); });
     document.getElementById('chkHighLow').addEventListener('change', function (e) { state.showHighLow = e.target.checked; renderAll(); });
+    document.getElementById('chkInclCur').addEventListener('change', function (e) { state.inclCurInAvg = e.target.checked; renderAll(); });
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
 
     // Re-render heatmap & charts if global up/down color mode changes

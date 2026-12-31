@@ -223,7 +223,14 @@ def compute_slice_metrics(q_rets, ew_rets, dates, ytd_idx):
 
     ew_m = build_horizons(ew_rets)
     q_total = [build_horizons(q_rets[q]) for q in range(5)]
-    q_active = [build_horizons(q_rets[q] - ew_rets) for q in range(5)]
+    q_active = []
+    for q in range(5):
+        qa = build_horizons(q_rets[q] - ew_rets)
+        # Align with Bloomberg FTW: Active Return for each horizon = Total(Q) - Total(EW)
+        for hk, _ in HORIZONS:
+            if q_total[q].get(hk) is not None and ew_m.get(hk) is not None:
+                qa[hk] = round(q_total[q][hk] - ew_m[hk], 2)
+        q_active.append(qa)
     ls_rets = q_rets[0] - q_rets[4]
     ls_m = build_horizons(ls_rets)
 

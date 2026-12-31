@@ -198,7 +198,7 @@
   /* ---- Compute rolling correlation series for sparklines (H/L/Z) ---- */
   function computeRollingSeries(data, len, idxA, idxB, win, span, method) {
     var end = len;
-    var actualSpan = Math.min(span, Math.max(10, len - win));
+    var actualSpan = Math.min(span, Math.max(1, len - win + 1));
     var firstEnd = Math.max(win, end - actualSpan + 1);
     var vals = [];
     var hi = -Infinity, lo = Infinity, sum = 0, cnt = 0;
@@ -337,7 +337,7 @@
     var bot20 = results.slice(Math.max(0, results.length - 20)).reverse();
 
     // Compute rolling sparklines ONLY for the 40 displayed tiles (super fast: <10ms!)
-    var sparkWin = Math.min(win, Math.max(8, Math.floor(len * 0.5)));
+    var sparkWin = win;
     var sparkSpan = state.freq === 'M' ? Math.max(6, Math.round(state.chartSpan / 4.33)) : state.chartSpan;
     var enrich = function (item) {
       var roll = computeRollingSeries(data, len, state.targetIdx, item.idx, sparkWin, sparkSpan, state.method);

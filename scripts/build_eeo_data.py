@@ -231,7 +231,7 @@ def main():
     for mk, data in shards.items():
         sp = os.path.join(out_dir, f"eeo_{mk}.json")
         with open(sp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         print(f"Wrote eeo_{mk}.json: {len(data)} stocks, {os.path.getsize(sp):,} B")
 
     meta = {
@@ -244,7 +244,7 @@ def main():
     }
     ip = os.path.join(out_dir, "eeo_index.json")
     with open(ip, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     print(f"Built EEO index: {len(index_items)} stocks ({meta['counts']}), eeo_index.json={os.path.getsize(ip):,} B")
 
 

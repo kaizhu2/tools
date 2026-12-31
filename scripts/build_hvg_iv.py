@@ -144,7 +144,7 @@ def main():
         "by_code": by_code,
     }
     with open(mp, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     with open(bp, "wb") as f:
         for ch in chunks:
             f.write(ch)

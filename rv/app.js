@@ -489,7 +489,7 @@
         state.targetCode = findItem(qs).c;
         autoFillPeers();
       } else {
-        setPreset(['NVDA', 'AVGO', 'AMD', 'TSM', 'QCOM', 'INTC', '00981', '688981.SH']);
+        setPreset(['NVDA', 'AVGO', 'AMD', 'ASML', 'QCOM', 'INTC', '00981', '688981.SH']);
       }
     }).catch(function (err) {
       document.getElementById('tblWrap').innerHTML =

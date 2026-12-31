@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 15:33",
+  "updated_at": "2026-12-31 15:40",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -44,7 +44,7 @@
     "seag": {
       "title": "季节性热力图 (SEAG)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 10:16",
+      "updated_at": "2026-12-31 15:40",
       "status": "ok",
       "label": "正常",
       "workflow": "update-seag.yml"
@@ -172,7 +172,7 @@
     "wacc": {
       "title": "资本成本与价值创造 (WACC)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 13:18",
+      "updated_at": "2026-12-31 15:40",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -228,7 +228,7 @@
     "des": {
       "title": "个股全景一页研报 (DES)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 13:18",
+      "updated_at": "2026-12-31 15:40",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -236,7 +236,7 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 15:33",
+      "updated_at": "2026-12-31 15:40",
       "status": "ok",
       "label": "实时",
       "workflow": ""

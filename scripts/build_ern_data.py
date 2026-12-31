@@ -271,7 +271,7 @@ def main():
     for mk, data in shards.items():
         sp = os.path.join(out_dir, f"ern_{mk}.json")
         with open(sp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         print(f"Wrote ern_{mk}.json: {len(data)} stocks, {os.path.getsize(sp):,} B")
 
     now_bjt = datetime.now(BJT).strftime("%Y-%m-%d %H:%M")
@@ -285,7 +285,7 @@ def main():
     }
     ip = os.path.join(out_dir, "ern_index.json")
     with open(ip, "w", encoding="utf-8") as f:
-        json.dump(idx_meta, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(idx_meta, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     print(f"Built ERN index: {len(index_items)} stocks ({idx_meta['counts']}), ern_index.json={os.path.getsize(ip):,} B")
 
 

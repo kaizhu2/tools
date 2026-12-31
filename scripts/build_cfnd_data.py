@@ -255,7 +255,7 @@ def main():
     bin_path = os.path.join(out_dir, "cfnd_returns.bin")
 
     with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     with open(bin_path, "wb") as f:
         for ch in packed_chunks:
             f.write(ch)

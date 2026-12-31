@@ -220,7 +220,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     op = os.path.join(out_dir, "mrr_snapshot.json")
     with open(op, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     print(f"Built MRR snapshot: {len(items)} stocks -> {op} ({os.path.getsize(op):,} B)")
 
 

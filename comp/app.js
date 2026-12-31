@@ -534,7 +534,7 @@
         var qs = new URLSearchParams(location.search);
         var rawCodes = qs.get('codes') || qs.get('code');
         if (rawCodes) setBasketCodes(rawCodes.split(','));
-        else setBasketCodes(['NVDA', 'AVGO', 'AMD', 'TSM', '^GSPC']);
+        else setBasketCodes(['NVDA', 'AVGO', 'AMD', 'ASML', '^GSPC']);
       })
       .catch(function (err) {
         document.getElementById('metricsTableWrap').innerHTML =

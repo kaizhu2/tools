@@ -89,11 +89,19 @@ def daily_to_slots(pairs):
         idx = date_to_slot(dt)
         if 0 <= idx < N_SLOTS:
             slots[idx] = float(px)
-    # Filter Yahoo Finance pre-IPO 0.005 placeholder bad ticks (p0 < 0.05 followed by >50x jump)
-    for t in range(N_SLOTS - 1):
-        p0, p1 = slots[t], slots[t + 1]
-        if math.isfinite(p0) and math.isfinite(p1) and p0 < 0.05 and p1 / max(p0, 1e-9) > 50.0:
-            slots[t] = float("nan")
+    # Filter Yahoo Finance pre-IPO 0.005 placeholder blocks: if any valid p0 < 0.05 jumps >50x
+    # to the next valid bar p1 (even across NaN gaps), mask the entire prefix 0..prev_idx to NaN.
+    prev_idx = None
+    for t in range(N_SLOTS):
+        v = slots[t]
+        if not (math.isfinite(v) and v > 0):
+            continue
+        if prev_idx is not None:
+            p0 = slots[prev_idx]
+            if math.isfinite(p0) and p0 < 0.05 and v / max(p0, 1e-9) > 50.0:
+                for k in range(prev_idx + 1):
+                    slots[k] = float("nan")
+        prev_idx = t
     return slots
 
 
@@ -333,7 +341,7 @@ def main():
     bin_path = os.path.join(out_dir, "seag_closes.bin")
 
     with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     with open(bin_path, "wb") as f:
         for ch in packed_chunks:
             f.write(ch)

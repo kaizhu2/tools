@@ -588,7 +588,7 @@ def main():
 
         sp = os.path.join(out_dir, f"ftw_{mkt}.json")
         with open(sp, "w", encoding="utf-8") as f:
-            json.dump(shard, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(shard, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         print(f"Wrote ftw_{mkt}.json: {os.path.getsize(sp):,} bytes ({len(valid_secs)} sectors)")
 
     now_bjt = datetime.now(BJT).strftime("%Y-%m-%d %H:%M")
@@ -605,7 +605,7 @@ def main():
     }
     ip = os.path.join(out_dir, "ftw_index.json")
     with open(ip, "w", encoding="utf-8") as f:
-        json.dump(idx_meta, f, ensure_ascii=False, indent=2)
+        json.dump(idx_meta, f, ensure_ascii=False, indent=2, allow_nan=False)
     print(f"Built FTW dataset in {time.time() - t0:.1f}s -> ftw_index.json ({os.path.getsize(ip):,} B)")
 
 

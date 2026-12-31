@@ -278,11 +278,11 @@ def main():
         "items": index_items,
     }
     with open(os.path.join(out_dir, "gf_index.json"), "w", encoding="utf-8") as f:
-        json.dump(index_payload, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(index_payload, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
     for mk, data in shards.items():
         with open(os.path.join(out_dir, f"gf_{mk}.json"), "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
     print(f"GF built: {len(index_items)} stocks (A={len(shards['A'])}, HK={len(shards['HK'])}, US={len(shards['US'])}), asof={max_date}")
     for fn in ("gf_index.json", "gf_A.json", "gf_HK.json", "gf_US.json"):

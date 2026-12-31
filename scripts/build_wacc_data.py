@@ -24,10 +24,21 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
 
 DEFAULT_PARAMS = {
-    "US": {"rf": 4.25, "erp": 5.00, "tax": 21.0, "bm": "^GSPC"},
+    "US": {"rf": 4.25, "erp": 5.00, "tax": 21.0, "bm": "^GSPC"},  # dynamically synced to ycrv_data.json 10Y below
     "HK": {"rf": 3.80, "erp": 6.50, "tax": 16.5, "bm": "^HSI"},
     "A":  {"rf": 1.80, "erp": 6.00, "tax": 25.0, "bm": "000300.SH"},
 }
+
+try:
+    _yp = os.path.join(REPO_ROOT, "ycrv", "data", "ycrv_data.json")
+    if os.path.exists(_yp):
+        _yd = json.load(open(_yp, encoding="utf-8"))
+        _i10 = _yd.get("tenors", []).index("10Y")
+        _v10 = _yd["snapshots"]["now"]["vals"][_i10]
+        if isinstance(_v10, (int, float)) and 0.5 <= _v10 <= 12.0:
+            MARKET_PARAMS["US"]["rf"] = round(float(_v10), 2)
+except Exception:
+    pass
 
 
 def to_bbg_candidates(item):

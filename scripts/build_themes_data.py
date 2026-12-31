@@ -760,7 +760,8 @@ def main():
 
                 members_out = []
                 pes, roes, revgs, dys = [], [], [], []
-                for mem in th.get("members", [])[:40]:
+                mc_sum_us, to_sum_us, up_1m_us, cnt_1m_us = 0.0, 0.0, 0, 0
+                for mem in th.get("members", []):
                     mc_c = str(mem.get("code") or "").strip()
                     if not mc_c or mc_c.upper().startswith("INDX_") or mc_c.upper() in ("FIELD", "NAME"):
                         continue
@@ -769,6 +770,10 @@ def main():
                     roe = safe_float(rv.get("roe"))
                     rg = safe_float(rv.get("rev_g"))
                     dy = safe_float(rv.get("dy"))
+                    mc = safe_float(rv.get("mc")) or 0.0
+                    mc_sum_us += mc
+                    to_v = safe_float((most_map.get(mc_c) or {}).get("to")) or 0.0
+                    to_sum_us += to_v
                     if pe and 0 < pe < 150:
                         pes.append(pe)
                     if roe is not None and -100 < roe < 150:
@@ -777,11 +782,26 @@ def main():
                         revgs.append(rg)
                     if dy is not None and 0 <= dy < 25:
                         dys.append(dy)
-                    members_out.append({
-                        "c": mc_c, "n": name_map.get(mc_c, mc_c),
-                        "w": r2(mem.get("weight")), "r1w": None, "r1m": None, "rytd": None,
-                        "pe": r1(pe), "roe": r1(roe), "mc": r1(safe_float(rv.get("mc"))),
-                    })
+                    sr1w = sr1m = srytd = None
+                    row_i = code_to_row.get(mc_c)
+                    if row_i is not None:
+                        s_px = prices[row_i].astype(np.float64)
+                        s_px[s_px <= 0] = np.nan
+                        sr1w = calc_period_ret(s_px, dates, 1)
+                        sr1m = calc_period_ret(s_px, dates, 4)
+                        srytd = calc_period_ret(s_px, dates, ytd=True)
+                        if sr1m is not None:
+                            cnt_1m_us += 1
+                            if sr1m > 0:
+                                up_1m_us += 1
+                    if len(members_out) < 50:
+                        members_out.append({
+                            "c": mc_c, "n": name_map.get(mc_c, mc_c),
+                            "w": r2(mem.get("weight")), "r1w": r2(sr1w), "r1m": r2(sr1m), "rytd": r2(srytd),
+                            "pe": r1(pe), "roe": r1(roe), "mc": r1(mc) if mc > 0 else None,
+                        })
+                breadth_us = (up_1m_us / cnt_1m_us * 100.0) if cnt_1m_us >= 3 else None
+                to_share_us = (to_sum_us / mkt_to_sum["US"] * 100.0) if (mkt_to_sum["US"] > 0 and to_sum_us > 0) else None
 
                 sid = th["id"]
                 en_name = th.get("en_name", sid)
@@ -803,7 +823,7 @@ def main():
                     "dy": r2(float(np.median(dys))) if dys else None,
                     "vol": r1(vol_1y), "sharpe": r2(sharpe),
                 "mdd_1y": r1(mdd_1y), "mdd_1y": r1(mdd_1y),
-                    "breadth": None, "to_share": None, "mc_b": None,
+                    "breadth": r1(breadth_us), "to_share": r2(to_share_us), "mc_b": r1(mc_sum_us) if mc_sum_us > 0 else None,
                     "rs_r": rs_r, "rs_m": rs_m, "quad": quad, "trail": trail,
                     "m12": m_rets, "members": members_out,
                 })

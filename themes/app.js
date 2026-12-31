@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const DATA_VER = "v3";
+  const DATA_VER = "v4";
   const PALETTE = ["#2563eb", "#0d9488", "#d97706", "#dc2626", "#7c3aed", "#0891b2", "#db2777"];
   const CAT_COLORS = {
     "AI与硬科技": "#2563eb",
@@ -91,7 +91,8 @@
     const ids = new Set(list.map((t) => t.id));
     if (!state.selectedId || !ids.has(state.selectedId)) {
       const sorted = [...list].sort((a, b) => (b.rytd ?? -999) - (a.rytd ?? -999));
-      state.selectedId = sorted[0].id;
+      const withMem = sorted.find((t) => Array.isArray(t.members) && t.members.length > 0);
+      state.selectedId = (withMem || sorted[0]).id;
     }
     state.overlayIds = state.overlayIds.filter((id) => ids.has(id));
     if (!state.overlayIds.length) {
@@ -494,20 +495,34 @@
     const dark = isDark();
     const validPE = list.filter((t) => t.pe !== null && t.pe > 0 && t.pe < 90 && t.r3m !== null);
 
-    // Mode A: Valuation vs Momentum (HK / A-Share with NTM PE)
+    // Mode A: Valuation vs Momentum (US / HK / A-Share with NTM PE)
     if (validPE.length >= 5) {
+      const dense = validPE.length > 24;
       document.getElementById("valMomTitle").textContent = "估值性价比 vs 动量象限（中位 NTM PE vs 3M 收益）";
-      document.getElementById("valMomSub").textContent = "气泡大小 = 成交额占比拥挤度 · 虚线为中位数";
+      document.getElementById("valMomSub").textContent = dense
+        ? `共 ${validPE.length} 条主题（展示极值与选中标签，悬停看全部）· 虚线为中位数`
+        : "气泡大小 = 成交额占比拥挤度 · 虚线为中位数";
       const pes = validPE.map((t) => t.pe).sort((a, b) => a - b);
       const ms = validPE.map((t) => t.r3m).sort((a, b) => a - b);
       const medPE = pes[Math.floor(pes.length / 2)];
       const medM = ms[Math.floor(ms.length / 2)];
 
+      const byR3m = [...validPE].sort((a, b) => b.r3m - a.r3m);
+      const labelIds = new Set([
+        state.selectedId,
+        ...byR3m.slice(0, 10).map((t) => t.id),
+        ...byR3m.slice(-6).map((t) => t.id)
+      ]);
+
       const byCat = {};
       validPE.forEach((t) => {
+        const sz = dense
+          ? (t.id === state.selectedId ? 18 : Math.max(8, Math.min(20, 8 + (t.to_share || 0.6) * 1.4)))
+          : Math.max(12, Math.min(34, 12 + (t.to_share || 2) * 1.4));
         (byCat[t.cat] = byCat[t.cat] || []).push({
-          value: [t.pe, t.r3m, Math.max(12, Math.min(34, 12 + (t.to_share || 2) * 1.4))],
-          theme: t
+          value: [t.pe, t.r3m, sz],
+          theme: t,
+          label: { show: !dense || labelIds.has(t.id) }
         });
       });
 
@@ -517,10 +532,10 @@
         data: byCat[cat],
         symbolSize: (v) => v[2],
         itemStyle: { color: CAT_COLORS[cat] || "#2563eb", opacity: 0.82 },
+        labelLayout: { hideOverlap: true },
         label: {
-          show: true,
           position: "top",
-          fontSize: 10,
+          fontSize: dense ? 9.5 : 10,
           color: dark ? "#cbd5e1" : "#334155",
           formatter: (p) => (p.data && p.data.theme ? p.data.theme.name : "")
         }

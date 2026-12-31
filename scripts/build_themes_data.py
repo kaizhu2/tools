@@ -532,6 +532,11 @@ def calc_monthly_returns(nav: np.ndarray, dates: list[str], last_n: int = 12):
 
 
 
+
+def clean_nav_list(arr):
+    return [None if (x is None or not np.isfinite(x)) else round(float(x), 2) for x in arr]
+
+
 def calc_mdd_1y(nav: np.ndarray):
     w = nav[-53:]
     v = w[np.isfinite(w) & (w > 0)]
@@ -652,11 +657,17 @@ def main():
         b_row = code_to_row[b_code]
         b_px = prices[b_row].astype(np.float64)
         b_px[b_px <= 0] = np.nan
-        # Forward-fill any single missing benchmark point
-        for i in range(1, len(b_px)):
-            if not np.isfinite(b_px[i]):
-                b_px[i] = b_px[i - 1]
-        b_nav = b_px / b_px[0] * 100.0
+        # Backfill leading NaNs & forward-fill any interior missing benchmark point
+        b_first = next((i for i, v in enumerate(b_px) if np.isfinite(v) and v > 0), None)
+        if b_first is not None:
+            if b_first > 0:
+                b_px[:b_first] = b_px[b_first]
+            for i in range(1, len(b_px)):
+                if not np.isfinite(b_px[i]):
+                    b_px[i] = b_px[i - 1]
+            b_nav = b_px / b_px[0] * 100.0
+        else:
+            b_nav = np.full(len(b_px), 100.0, dtype=np.float64)
 
         b_r1w = calc_period_ret(b_nav, dates, 1)
         b_r1m = calc_period_ret(b_nav, dates, 4)
@@ -669,7 +680,7 @@ def main():
             "market": mkt,
             "bench_code": b_code,
             "dates": dates,
-            "bench_nav": [round(float(x), 2) for x in b_nav],
+            "bench_nav": clean_nav_list(b_nav),
             "series": {},
         }
 
@@ -697,7 +708,7 @@ def main():
             b_r3y = calc_period_ret(b_nav_use, dates_use, 156)
 
             mkt_hist["dates"] = dates_use
-            mkt_hist["bench_nav"] = [round(float(x), 2) for x in b_nav_use]
+            mkt_hist["bench_nav"] = clean_nav_list(b_nav_use)
             # Extra reference benchmarks (NDX, SOX)
             extra_b = {}
             for b_lbl, b_key in [("NDX", "NDX Index"), ("SOX", "SOX Index")]:
@@ -710,7 +721,7 @@ def main():
                         for i in range(1, len(bn)):
                             if not np.isfinite(bn[i]):
                                 bn[i] = bn[i - 1]
-                        extra_b[b_lbl] = [round(float(x), 2) for x in bn]
+                        extra_b[b_lbl] = clean_nav_list(bn)
             mkt_hist["benchmarks"] = extra_b
 
             cat_overrides = {
@@ -796,7 +807,7 @@ def main():
                     "rs_r": rs_r, "rs_m": rs_m, "quad": quad, "trail": trail,
                     "m12": m_rets, "members": members_out,
                 })
-                mkt_hist["series"][sid] = {"cw": [round(float(x), 2) for x in nav], "ew": [round(float(x), 2) for x in nav]}
+                mkt_hist["series"][sid] = {"cw": clean_nav_list(nav), "ew": clean_nav_list(nav)}
             hist_by_mkt[mkt] = mkt_hist
             continue
 
@@ -920,8 +931,8 @@ def main():
             })
 
             mkt_hist["series"][spec["id"]] = {
-                "cw": [round(float(x), 2) for x in cw_nav],
-                "ew": [round(float(x), 2) for x in ew_nav],
+                "cw": clean_nav_list(cw_nav),
+                "ew": clean_nav_list(ew_nav),
             }
 
         hist_by_mkt[mkt] = mkt_hist
@@ -938,9 +949,9 @@ def main():
         "themes": all_themes_out,
     }
 
-    (OUT_DIR / "themes_snapshot.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    (OUT_DIR / "themes_snapshot.json").write_text(json.dumps(snapshot, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     for mkt, hd in hist_by_mkt.items():
-        (OUT_DIR / f"themes_hist_{mkt}.json").write_text(json.dumps(hd, ensure_ascii=False), encoding="utf-8")
+        (OUT_DIR / f"themes_hist_{mkt}.json").write_text(json.dumps(hd, ensure_ascii=False, allow_nan=False), encoding="utf-8")
 
     print(f"Built {len(all_themes_out)} themes: US={by_mkt_cnt['US']}, HK={by_mkt_cnt['HK']}, A={by_mkt_cnt['A']} (asof {dates[-1]})")
     for mkt in ("US", "HK", "A"):

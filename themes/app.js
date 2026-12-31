@@ -2,13 +2,14 @@
 (function () {
   "use strict";
 
-  const PALETTE = ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899"];
+  const DATA_VER = "v3";
+  const PALETTE = ["#2563eb", "#0d9488", "#d97706", "#dc2626", "#7c3aed", "#0891b2", "#db2777"];
   const CAT_COLORS = {
     "AI与硬科技": "#2563eb",
-    "电力与资源": "#f59e0b",
-    "制造与出行": "#06b6d4",
-    "医药与消费": "#10b981",
-    "金融与因子": "#8b5cf6"
+    "电力与资源": "#d97706",
+    "制造与出行": "#0891b2",
+    "医药与消费": "#0d9488",
+    "金融与因子": "#7c3aed"
   };
 
   let SNAP = null;
@@ -30,23 +31,23 @@
   function isDark() {
     return document.documentElement.getAttribute("data-theme") === "dark";
   }
+  // Emit canonical CN red-up/green-down hexes; unified-echarts.js automatically swaps them when desk_updown === 'hk'
   function upDownColors() {
-    const scheme = localStorage.getItem("desk_updown") || "green_up";
-    if (scheme === "red_up") return { up: "#ef4444", dn: "#16a34a" };
-    return { up: "#16a34a", dn: "#ef4444" };
+    return { up: "#dc2626", dn: "#0d9488" };
   }
   function fmtPct(v, showSign = true) {
-    if (v === null || v === undefined || Number.isNaN(v)) return "—";
-    const s = showSign && v > 0 ? "+" : "";
-    return s + v.toFixed(1) + "%";
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+    const num = Number(v);
+    const s = showSign && num > 0 ? "+" : "";
+    return s + num.toFixed(1) + "%";
   }
   function fmtNum(v, dec = 1) {
-    if (v === null || v === undefined || Number.isNaN(v)) return "—";
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
     return Number(v).toFixed(dec);
   }
   function clsPct(v) {
-    if (v === null || v === undefined) return "";
-    return v >= 0 ? "pos" : "neg";
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "";
+    return Number(v) >= 0 ? "pos" : "neg";
   }
   function getVal(t, period, mode) {
     if (mode === "alpha" && period !== "3y") {
@@ -56,24 +57,24 @@
   }
   function getChart(id) {
     const el = document.getElementById(id);
-    if (!el) return null;
+    if (!el || typeof window.echarts === "undefined") return null;
     return echarts.getInstanceByDom(el) || echarts.init(el);
   }
 
   function filteredThemes() {
-    if (!SNAP) return [];
+    if (!SNAP || !Array.isArray(SNAP.themes)) return [];
     const q = state.search.trim().toLowerCase();
     return SNAP.themes.filter((t) => {
       if (state.mkt !== "ALL" && t.mkt !== state.mkt) return false;
       if (state.cat && t.cat !== state.cat) return false;
       if (q) {
         const hitTheme =
-          t.name.toLowerCase().includes(q) ||
-          t.en.toLowerCase().includes(q) ||
-          t.gsx.toLowerCase().includes(q) ||
-          t.id.toLowerCase().includes(q);
+          (t.name || "").toLowerCase().includes(q) ||
+          (t.en || "").toLowerCase().includes(q) ||
+          (t.gsx || "").toLowerCase().includes(q) ||
+          (t.id || "").toLowerCase().includes(q);
         const hitMem = (t.members || []).some(
-          (m) => m.c.toLowerCase().includes(q) || (m.n || "").toLowerCase().includes(q)
+          (m) => (m.c || "").toLowerCase().includes(q) || (m.n || "").toLowerCase().includes(q)
         );
         if (!hitTheme && !hitMem) return false;
       }
@@ -103,8 +104,8 @@
     const key = mkt === "ALL" ? "US" : mkt;
     if (HIST_CACHE[key]) return HIST_CACHE[key];
     const d = await WBFetch.fetchJSON([
-      `./data/themes_hist_${key}.json`,
-      `data/themes_hist_${key}.json`
+      `./data/themes_hist_${key}.json?${DATA_VER}`,
+      `data/themes_hist_${key}.json?${DATA_VER}`
     ]);
     HIST_CACHE[key] = d;
     return d;
@@ -112,6 +113,7 @@
 
   function renderKPIs(list) {
     const el = document.getElementById("kpiGrid");
+    if (!el) return;
     if (!list.length) {
       el.innerHTML = `<div class="kpi-card"><div class="kpi-lbl">无匹配主题</div><div class="kpi-val">0</div></div>`;
       return;
@@ -222,6 +224,7 @@
         formatter: (params) => {
           const idx = params[0].dataIndex;
           const t = display[idx];
+          if (!t) return "";
           const v = getVal(t, p, m);
           const extra = t.pe ? `中位PE: ${fmtNum(t.pe)}x · 成分: ${t.n}只` : `1Y波动: ${fmtNum(t.vol)}% · 1Y夏普: ${fmtNum(t.sharpe, 2)} · 成分: ${t.n || "—"}只`;
           return `<b>${t.name}</b> (${t.mkt} · ${t.gsx})<br/>
@@ -230,11 +233,11 @@
             ${extra}`;
         }
       },
-      grid: { left: 144, right: 52, top: 8, bottom: 24 },
+      grid: { left: 10, right: 54, top: 8, bottom: 24, containLabel: true },
       xAxis: {
         type: "value",
         axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11, formatter: "{value}%" },
-        splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+        splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
       },
       yAxis: {
         type: "category",
@@ -277,26 +280,72 @@
     if (!ch) return;
     const dark = isDark();
 
-    let showList = list;
-    if (list.length > 24) {
-      const byYtd = [...list].sort((a, b) => (b.rytd ?? -999) - (a.rytd ?? -999));
+    let showList = list.filter((t) => t.rs_r !== null && t.rs_m !== null);
+    if (showList.length > 24) {
+      const byYtd = [...showList].sort((a, b) => (b.rytd ?? -999) - (a.rytd ?? -999));
       const picked = new Map();
-      const sel = list.find((t) => t.id === state.selectedId);
+      const sel = showList.find((t) => t.id === state.selectedId);
       if (sel) picked.set(sel.id, sel);
       byYtd.slice(0, 12).forEach((t) => picked.set(t.id, t));
       byYtd.slice(-10).forEach((t) => picked.set(t.id, t));
       showList = Array.from(picked.values());
       document.getElementById("rrgSub").textContent = `展示 Top 12 领涨 + Bottom 10 领跌（可按分类/搜索精筛）`;
     } else {
-      document.getElementById("rrgSub").textContent = `RS-Ratio (趋势) vs RS-Momentum (动能) · 共 ${list.length} 条`;
+      document.getElementById("rrgSub").textContent = `RS-Ratio (趋势) vs RS-Momentum (动能) · 共 ${showList.length} 条`;
     }
 
-    const series = [];
+    if (!showList.length) {
+      ch.clear();
+      return;
+    }
+
+    // Dynamic symmetric bounds around 100 so quadrants fit data tightly without squashing
+    let maxDevX = 3;
+    let maxDevY = 3;
+    showList.forEach((t) => {
+      maxDevX = Math.max(maxDevX, Math.abs(t.rs_r - 100));
+      maxDevY = Math.max(maxDevY, Math.abs(t.rs_m - 100));
+      (t.trail || []).forEach((pt) => {
+        if (Array.isArray(pt) && pt.length >= 2) {
+          maxDevX = Math.max(maxDevX, Math.abs(pt[0] - 100));
+          maxDevY = Math.max(maxDevY, Math.abs(pt[1] - 100));
+        }
+      });
+    });
+    const spanX = Math.ceil(maxDevX + 1.5);
+    const spanY = Math.ceil(maxDevY + 1.5);
+    const xMin = 100 - spanX, xMax = 100 + spanX;
+    const yMin = 100 - spanY, yMax = 100 + spanY;
+
+    const series = [
+      {
+        type: "scatter",
+        silent: true,
+        data: [],
+        markLine: {
+          silent: true,
+          symbol: "none",
+          lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed", width: 1.2 },
+          data: [{ xAxis: 100 }, { yAxis: 100 }]
+        },
+        markArea: {
+          silent: true,
+          itemStyle: { opacity: 0.06 },
+          label: { show: true, position: "inside", fontSize: 11, fontWeight: 700, color: dark ? "#94a3b8" : "#64748b" },
+          data: [
+            [{ xAxis: 100, yAxis: 100, itemStyle: { color: "#10b981" }, name: "领涨 Leading" }, { xAxis: xMax, yAxis: yMax }],
+            [{ xAxis: 100, yAxis: yMin, itemStyle: { color: "#f59e0b" }, name: "转弱 Weakening" }, { xAxis: xMax, yAxis: 100 }],
+            [{ xAxis: xMin, yAxis: yMin, itemStyle: { color: "#ef4444" }, name: "落后 Lagging" }, { xAxis: 100, yAxis: 100 }],
+            [{ xAxis: xMin, yAxis: 100, itemStyle: { color: "#3b82f6" }, name: "改善 Improving" }, { xAxis: 100, yAxis: yMax }]
+          ]
+        }
+      }
+    ];
+
     showList.forEach((t, idx) => {
       const col = CAT_COLORS[t.cat] || PALETTE[idx % PALETTE.length];
       if (t.trail && t.trail.length > 1) {
         series.push({
-          name: t.name,
           type: "line",
           data: t.trail,
           showSymbol: false,
@@ -305,9 +354,8 @@
         });
       }
       series.push({
-        name: t.name,
         type: "scatter",
-        symbolSize: t.id === state.selectedId ? 15 : 9,
+        symbolSize: t.id === state.selectedId ? 14 : 9,
         data: [{ value: [t.rs_r, t.rs_m], theme: t }],
         itemStyle: {
           color: col,
@@ -319,7 +367,7 @@
           position: "top",
           fontSize: 9.5,
           color: dark ? "#e2e8f0" : "#1e293b",
-          formatter: t.name
+          formatter: () => t.name
         }
       });
     });
@@ -336,46 +384,26 @@
             1M Alpha: ${fmtPct(t.a1m)} · YTD Alpha: ${fmtPct(t.aytd)}`;
         }
       },
-      grid: { left: 48, right: 24, top: 24, bottom: 38 },
+      grid: { left: 48, right: 20, top: 24, bottom: 38 },
       xAxis: {
+        type: "value",
         name: "RS-Ratio (相对趋势)",
         nameLocation: "middle",
         nameGap: 22,
-        scale: true,
+        min: xMin,
+        max: xMax,
         axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11 },
-        splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+        splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
       },
       yAxis: {
+        type: "value",
         name: "RS-Momentum (相对动能)",
-        scale: true,
+        min: yMin,
+        max: yMax,
         axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11 },
-        splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+        splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
       },
-      series: [
-        {
-          type: "scatter",
-          silent: true,
-          data: [],
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed", width: 1.2 },
-            data: [{ xAxis: 100 }, { yAxis: 100 }]
-          },
-          markArea: {
-            silent: true,
-            itemStyle: { opacity: 0.06 },
-            label: { show: true, position: "inside", fontSize: 11, fontWeight: 700 },
-            data: [
-              [{ xAxis: 100, yAxis: 100, itemStyle: { color: "#10b981" }, name: "领涨 Leading" }, { xAxis: 115, yAxis: 115 }],
-              [{ xAxis: 100, yAxis: 85, itemStyle: { color: "#f59e0b" }, name: "转弱 Weakening" }, { xAxis: 115, yAxis: 100 }],
-              [{ xAxis: 85, yAxis: 85, itemStyle: { color: "#ef4444" }, name: "落后 Lagging" }, { xAxis: 100, yAxis: 100 }],
-              [{ xAxis: 85, yAxis: 100, itemStyle: { color: "#3b82f6" }, name: "改善 Improving" }, { xAxis: 100, yAxis: 115 }]
-            ]
-          }
-        },
-        ...series
-      ]
+      series: series
     }, true);
 
     ch.off("click");
@@ -392,6 +420,10 @@
     const dark = isDark();
     const ud = upDownColors();
     const showList = [...list].sort((a, b) => (b.rytd ?? -999) - (a.rytd ?? -999)).slice(0, 20);
+    if (!showList.length || !months.length) {
+      ch.clear();
+      return;
+    }
     const yLabels = showList.map((t) => (state.mkt === "ALL" ? `[${t.mkt}] ` : "") + t.name);
     const data = [];
     showList.forEach((t, yi) => {
@@ -412,7 +444,7 @@
           return `<b>${t.name}</b> · ${months[xi]}<br/>月度收益: <b>${v === "-" ? "—" : fmtPct(v)}</b>`;
         }
       },
-      grid: { left: 136, right: 16, top: 10, bottom: 48 },
+      grid: { left: 10, right: 16, top: 10, bottom: 48, containLabel: true },
       xAxis: {
         type: "category",
         data: months.map((m) => m.slice(2)),
@@ -445,7 +477,7 @@
           color: dark ? "#f8fafc" : "#0f172a",
           formatter: (p) => (p.value[2] === "-" ? "" : Number(p.value[2]).toFixed(0))
         },
-        itemStyle: { borderColor: dark ? "#0b1220" : "#ffffff", borderWidth: 1 }
+        itemStyle: { borderColor: dark ? "#0f1419" : "#ffffff", borderWidth: 1 }
       }]
     }, true);
 
@@ -490,18 +522,20 @@
           position: "top",
           fontSize: 10,
           color: dark ? "#cbd5e1" : "#334155",
-          formatter: (p) => p.data.theme.name
+          formatter: (p) => (p.data && p.data.theme ? p.data.theme.name : "")
         }
       }));
-      series[0].markLine = {
-        silent: true,
-        symbol: "none",
-        lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed" },
-        data: [
-          { xAxis: medPE, label: { formatter: `中位PE ${medPE.toFixed(1)}x`, fontSize: 10 } },
-          { yAxis: medM, label: { formatter: `中位3M ${fmtPct(medM)}`, fontSize: 10 } }
-        ]
-      };
+      if (series.length) {
+        series[0].markLine = {
+          silent: true,
+          symbol: "none",
+          lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed" },
+          data: [
+            { xAxis: medPE, label: { formatter: `中位PE ${medPE.toFixed(1)}x`, fontSize: 10 } },
+            { yAxis: medM, label: { formatter: `中位3M ${fmtPct(medM)}`, fontSize: 10 } }
+          ]
+        };
+      }
 
       ch.setOption({
         backgroundColor: "transparent",
@@ -509,32 +543,35 @@
         tooltip: {
           trigger: "item",
           formatter: (p) => {
-            const t = p.data.theme;
+            const t = p.data && p.data.theme;
+            if (!t) return "";
             return `<b>${t.name}</b> (${t.mkt} · ${t.cat})<br/>
               中位 NTM PE: <b>${fmtNum(t.pe)}x</b> · 中位 ROE: ${fmtNum(t.roe)}%<br/>
               3M 收益: <b>${fmtPct(t.r3m)}</b> · YTD: ${fmtPct(t.rytd)}<br/>
               1Y 夏普: ${fmtNum(t.sharpe, 2)} · 1Y 回撤: ${fmtPct(t.mdd_1y)}`;
           }
         },
-        grid: { left: 52, right: 24, top: 34, bottom: 38 },
+        grid: { left: 52, right: 24, top: 44, bottom: 38 },
         xAxis: {
+          type: "value",
           name: "中位 NTM PE (倍)",
           nameLocation: "middle",
           nameGap: 22,
           scale: true,
           axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11 },
-          splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+          splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
         },
         yAxis: {
+          type: "value",
           name: "3M 动量 (%)",
           scale: true,
           axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11, formatter: "{value}%" },
-          splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+          splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
         },
         series
       }, true);
     } else {
-      // Mode B: Risk-Return & Sharpe Quadrant (199 Official UBS US Index-Only Themes)
+      // Mode B: Risk-Return & Sharpe Quadrant (199 Official UBS US Themes)
       document.getElementById("valMomTitle").textContent = "风险收益与夏普象限（1Y 年化波动率 vs 1Y 收益）";
       document.getElementById("valMomSub").textContent = `全部 ${list.length} 条主题全览 · 左上高夏普 · 虚线为中位数`;
 
@@ -548,7 +585,6 @@
       const medVol = vols[Math.floor(vols.length / 2)];
       const medR1y = r1ys[Math.floor(r1ys.length / 2)];
 
-      // Only show text labels for Top 10 + Bottom 6 + Selected so 199 dots stay super clean
       const byR1y = [...validRisk].sort((a, b) => b.r1y - a.r1y);
       const labelIds = new Set([
         state.selectedId,
@@ -575,18 +611,20 @@
           position: "top",
           fontSize: 9.5,
           color: dark ? "#e2e8f0" : "#1e293b",
-          formatter: (p) => p.data.theme.name
+          formatter: (p) => (p.data && p.data.theme ? p.data.theme.name : "")
         }
       }));
-      series[0].markLine = {
-        silent: true,
-        symbol: "none",
-        lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed" },
-        data: [
-          { xAxis: medVol, label: { formatter: `中位波动 ${medVol.toFixed(1)}%`, fontSize: 10 } },
-          { yAxis: medR1y, label: { formatter: `中位1Y ${fmtPct(medR1y)}`, fontSize: 10 } }
-        ]
-      };
+      if (series.length) {
+        series[0].markLine = {
+          silent: true,
+          symbol: "none",
+          lineStyle: { color: dark ? "#475569" : "#94a3b8", type: "dashed" },
+          data: [
+            { xAxis: medVol, label: { formatter: `中位波动 ${medVol.toFixed(1)}%`, fontSize: 10 } },
+            { yAxis: medR1y, label: { formatter: `中位1Y ${fmtPct(medR1y)}`, fontSize: 10 } }
+          ]
+        };
+      }
 
       ch.setOption({
         backgroundColor: "transparent",
@@ -594,27 +632,30 @@
         tooltip: {
           trigger: "item",
           formatter: (p) => {
-            const t = p.data.theme;
+            const t = p.data && p.data.theme;
+            if (!t) return "";
             return `<b>${t.name}</b> (${t.gsx} · ${t.cat})<br/>
               1Y 收益: <b>${fmtPct(t.r1y)}</b> · YTD: ${fmtPct(t.rytd)}<br/>
               1Y 波动率: <b>${fmtNum(t.vol)}%</b> · 1Y 夏普: <b>${fmtNum(t.sharpe, 2)}</b><br/>
               1Y 最大回撤: ${fmtPct(t.mdd_1y)} · RRG: ${t.quad}`;
           }
         },
-        grid: { left: 52, right: 24, top: 34, bottom: 38 },
+        grid: { left: 52, right: 24, top: 44, bottom: 38 },
         xAxis: {
+          type: "value",
           name: "1Y 年化波动率 (%)",
           nameLocation: "middle",
           nameGap: 22,
           scale: true,
           axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11, formatter: "{value}%" },
-          splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+          splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
         },
         yAxis: {
+          type: "value",
           name: "1Y 收益 (%)",
           scale: true,
           axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 11, formatter: "{value}%" },
-          splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+          splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
         },
         series
       }, true);
@@ -633,23 +674,22 @@
     const mktList = list.filter((t) => t.mkt === mktForNav);
     const activeSet = new Set(state.overlayIds);
 
-    // Compact quick-pick pills when > 26 themes (active + Top 16 YTD + Bottom 6 YTD)
     let pillList = mktList;
-    if (mktList.length > 26) {
+    if (mktList.length > 24) {
       const sorted = [...mktList].sort((a, b) => (b.rytd ?? -999) - (a.rytd ?? -999));
       const picked = new Map();
       mktList.filter((t) => activeSet.has(t.id) || t.id === state.selectedId).forEach((t) => picked.set(t.id, t));
-      sorted.slice(0, 16).forEach((t) => picked.set(t.id, t));
+      sorted.slice(0, 14).forEach((t) => picked.set(t.id, t));
       sorted.slice(-6).forEach((t) => picked.set(t.id, t));
       pillList = Array.from(picked.values());
     }
 
     pillBar.innerHTML = pillList.map((t) => {
       const on = activeSet.has(t.id) ? " on" : "";
-      return `<button type="button" class="th-pill${on}" data-id="${t.id}">${t.name}</button>`;
-    }).join("") + (mktList.length > 26 ? `<span class="sec-sub" style="align-self:center;margin-left:6px">共 ${mktList.length} 条，点击下表或搜索可叠加任意主题</span>` : "");
+      return `<button type="button" class="pill sm${on}" data-id="${t.id}">${t.name}</button>`;
+    }).join("") + (mktList.length > 24 ? `<span class="sec-sub" style="margin-left:6px">共 ${mktList.length} 条，点击下表或搜索可叠加任意主题</span>` : "");
 
-    pillBar.querySelectorAll(".th-pill").forEach((btn) => {
+    pillBar.querySelectorAll(".pill").forEach((btn) => {
       btn.onclick = () => {
         const id = btn.dataset.id;
         if (activeSet.has(id)) {
@@ -659,21 +699,21 @@
         } else {
           state.overlayIds = [...state.overlayIds.slice(-4), id];
         }
-        renderNavOverlay(list);
+        renderNavOverlay(list).catch(() => {});
       };
     });
 
     const hist = await ensureHist(mktForNav);
     const ch = getChart("chartNav");
-    if (!ch || !hist) return;
+    if (!ch || !hist || !Array.isArray(hist.dates)) return;
 
     const datesAll = hist.dates;
     const n = datesAll.length;
     const startIdx = state.navWeeks >= n ? 0 : Math.max(0, n - 1 - state.navWeeks);
     const dates = datesAll.slice(startIdx);
-    const bSlice = hist.bench_nav.slice(startIdx);
-    const bBase = bSlice[0] || 100;
-    const bNorm = bSlice.map((v) => Number((v / bBase * 100).toFixed(2)));
+    const bSlice = (hist.bench_nav || []).slice(startIdx);
+    const bBase = bSlice.find((v) => v !== null && v !== undefined && v > 0) || 100;
+    const bNorm = bSlice.map((v) => (v === null || v === undefined ? null : Number((v / bBase * 100).toFixed(2))));
     const dark = isDark();
 
     const series = [];
@@ -683,20 +723,22 @@
         type: "line",
         data: bNorm,
         showSymbol: false,
+        connectNulls: true,
         lineStyle: { color: dark ? "#64748b" : "#94a3b8", width: 1.8, type: "dashed" }
       });
       if (hist.benchmarks) {
-        const extraCols = { NDX: "#94a3b8", SOX: "#cbd5e1" };
+        const extraCols = { NDX: "#94a3b8", SOX: "#a855f7" };
         Object.keys(hist.benchmarks).forEach((bk) => {
-          const exSlice = hist.benchmarks[bk].slice(startIdx);
-          const exBase = exSlice[0] || 100;
-          const exNorm = exSlice.map((v) => Number((v / exBase * 100).toFixed(2)));
+          const exSlice = (hist.benchmarks[bk] || []).slice(startIdx);
+          const exBase = exSlice.find((v) => v !== null && v !== undefined && v > 0) || 100;
+          const exNorm = exSlice.map((v) => (v === null || v === undefined ? null : Number((v / exBase * 100).toFixed(2))));
           series.push({
             name: `参考 ${bk}`,
             type: "line",
             data: exNorm,
             showSymbol: false,
-            lineStyle: { color: extraCols[bk] || "#94a3b8", width: 1.2, type: "dotted", opacity: 0.75 }
+            connectNulls: true,
+            lineStyle: { color: extraCols[bk] || "#94a3b8", width: 1.3, type: "dotted", opacity: 0.78 }
           });
         });
       }
@@ -704,14 +746,16 @@
 
     const themeMap = Object.fromEntries(SNAP.themes.map((t) => [t.id, t]));
     state.overlayIds.forEach((id, idx) => {
-      const sObj = hist.series[id];
+      const sObj = hist.series && hist.series[id];
       if (!sObj) return;
       const arr = (state.navType === "ew" ? sObj.ew : sObj.cw).slice(startIdx);
-      const base = arr[0] || 100;
+      const base = arr.find((v) => v !== null && v !== undefined && v > 0);
+      if (!base) return;
       const norm = arr.map((v, i) => {
+        if (v === null || v === undefined) return null;
         const nVal = v / base * 100;
         if (state.navType === "alpha") {
-          return Number((nVal - bNorm[i]).toFixed(2));
+          return bNorm[i] === null ? null : Number((nVal - bNorm[i]).toFixed(2));
         }
         return Number(nVal.toFixed(2));
       });
@@ -720,6 +764,7 @@
         type: "line",
         data: norm,
         showSymbol: false,
+        connectNulls: true,
         lineStyle: { width: 2.3, color: PALETTE[idx % PALETTE.length] }
       });
     });
@@ -728,14 +773,14 @@
       backgroundColor: "transparent",
       tooltip: {
         trigger: "axis",
-        valueFormatter: (v) => (state.navType === "alpha" ? fmtPct(v) : v.toFixed(1))
+        valueFormatter: (v) => (v === null || v === undefined ? "—" : (state.navType === "alpha" ? fmtPct(v) : Number(v).toFixed(1)))
       },
       legend: {
         top: 0,
         textStyle: { color: dark ? "#cbd5e1" : "#334155", fontSize: 11 },
         selected: { "参考 NDX": false, "参考 SOX": false }
       },
-      grid: { left: 52, right: 20, top: 34, bottom: 28 },
+      grid: { left: 52, right: 20, top: 40, bottom: 28 },
       xAxis: {
         type: "category",
         data: dates,
@@ -749,7 +794,7 @@
           fontSize: 11,
           formatter: state.navType === "alpha" ? "{value}%" : "{value}"
         },
-        splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+        splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
       },
       series: series
     }, true);
@@ -759,8 +804,8 @@
     const t = SNAP && SNAP.themes.find((x) => x.id === state.selectedId);
     const tbody = document.querySelector("#memberTbl tbody");
     const ch = getChart("chartContrib");
-    if (!t) {
-      tbody.innerHTML = "";
+    if (!t || !tbody) {
+      if (tbody) tbody.innerHTML = "";
       return;
     }
 
@@ -785,14 +830,15 @@
             axisPointer: { type: "shadow" },
             formatter: (ps) => {
               const m = showMems[ps[0].dataIndex];
+              if (!m) return "";
               return `<b>${m.n}</b> (${m.c})<br/>权重: ${fmtNum(m.w, 2)}% · YTD: <b>${fmtPct(m.rytd)}</b><br/>1M: ${fmtPct(m.r1m)} · NTM PE: ${fmtNum(m.pe)}x`;
             }
           },
-          grid: { left: 108, right: 44, top: 8, bottom: 24 },
+          grid: { left: 10, right: 48, top: 8, bottom: 24, containLabel: true },
           xAxis: {
             type: "value",
             axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 10.5, formatter: "{value}%" },
-            splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+            splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
           },
           yAxis: {
             type: "category",
@@ -831,7 +877,6 @@
         </tr>
       `).join("");
     } else {
-      // Official UBS US index-level drilldown (multi-period return vs SPX Alpha bar + risk profile table)
       document.getElementById("drillChartTitle").textContent = `${t.name} (${t.gsx}) · 多周期绝对收益 vs 相对 SPX Alpha`;
       document.getElementById("drillDesc").textContent = `${t.desc} · 官方成分数 ${t.n || "N/A"} 只`;
       document.getElementById("drillTblTitle").textContent = `${t.name} 官方指数风险收益画像`;
@@ -854,7 +899,7 @@
             axisPointer: { type: "shadow" },
             valueFormatter: (v) => (v === null || v === undefined ? "—" : fmtPct(v))
           },
-          grid: { left: 48, right: 16, top: 32, bottom: 26 },
+          grid: { left: 48, right: 16, top: 38, bottom: 26 },
           xAxis: {
             type: "category",
             data: periods.map((x) => x.k),
@@ -863,7 +908,7 @@
           yAxis: {
             type: "value",
             axisLabel: { color: dark ? "#94a3b8" : "#64748b", fontSize: 10.5, formatter: "{value}%" },
-            splitLine: { lineStyle: { color: dark ? "#1e2d45" : "#eef2f7" } }
+            splitLine: { lineStyle: { color: dark ? "rgba(139,152,166,0.16)" : "#eef2f7" } }
           },
           series: [
             {
@@ -876,7 +921,7 @@
               name: "相对 SPX Alpha",
               type: "bar",
               barMaxWidth: 20,
-              data: periods.map((x) => ({ value: x.a, itemStyle: { color: "#2563eb", opacity: 0.78, borderRadius: 3 } }))
+              data: periods.map((x) => ({ value: x.a, itemStyle: { color: "#2563eb", opacity: 0.8, borderRadius: 3 } }))
             }
           ]
         }, true);
@@ -890,8 +935,8 @@
             <td>波动 ${fmtNum(t.vol)}%</td>
             <td>夏普 ${fmtNum(t.sharpe, 2)}</td>
             <td class="neg">回撤 ${fmtPct(t.mdd_1y)}</td></tr>
-        <tr><td colspan="9" style="text-align:left;color:var(--th-muted);padding:12px 8px;line-height:1.6">
-          当前为 <b>Bloomberg UBS 官方指数级净值</b>（已验证官方成分股数量：<b>${t.n || "N/A"}</b> 只；RRG 象限：<b>${t.quad}</b>，RS-Ratio=${t.rs_r}，RS-Mom=${t.rs_m}）。<br/>
+        <tr><td colspan="9" style="text-align:left;white-space:normal;color:var(--th-muted);padding:12px 10px;line-height:1.6">
+          当前为 <b>Bloomberg UBS 官方指数级净值</b>（官方成分股数：<b>${t.n || "N/A"}</b> 只；RRG 象限：<b>${t.quad}</b>，RS-Ratio=${t.rs_r}，RS-Mom=${t.rs_m}）。<br/>
           如需下钻具体成分股代码与 <code>INDX_MWEIGHT</code> 权重明细，请使用最新修复版 <code>scripts/fetch_gs_themes_bbg.py</code> 重跑一次即可自动填充此表。
         </td></tr>
       `;
@@ -900,6 +945,7 @@
 
   function renderSummaryTable(list) {
     const tbody = document.querySelector("#summaryTbl tbody");
+    if (!tbody) return;
     const k = state.sortKey;
     const dir = state.sortDir;
     const sorted = [...list].sort((a, b) => {
@@ -952,73 +998,74 @@
     a.click();
   }
 
+  function safeRun(name, fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`[THEMES] ${name} failed:`, err);
+    }
+  }
+
   function renderAll() {
     if (!SNAP) return;
     const list = filteredThemes();
     ensureSelection(list);
-    document.getElementById("srcBadge").textContent =
-      state.mkt === "US" ? SNAP.us_source : (state.mkt === "HK" ? "港股 5Y PIT 自编 (18条)" : (state.mkt === "A" ? "A股 5Y PIT 自编 (18条)" : `三地共 ${SNAP.counts.total} 主题`));
-    renderKPIs(list);
-    renderRankChart(list);
-    renderRRGChart(list);
-    renderHeatmap(list);
-    renderValMomChart(list);
-    renderNavOverlay(list).catch(() => {});
-    renderDrilldown();
-    renderSummaryTable(list);
+    const badge = document.getElementById("srcBadge");
+    if (badge) {
+      badge.textContent =
+        state.mkt === "US" ? SNAP.us_source : (state.mkt === "HK" ? "港股 5Y PIT 自编 (18条)" : (state.mkt === "A" ? "A股 5Y PIT 自编 (18条)" : `三地共 ${SNAP.counts.total} 主题`));
+    }
+    safeRun("KPIs", () => renderKPIs(list));
+    safeRun("RankChart", () => renderRankChart(list));
+    safeRun("RRGChart", () => renderRRGChart(list));
+    safeRun("Heatmap", () => renderHeatmap(list));
+    safeRun("ValMomChart", () => renderValMomChart(list));
+    renderNavOverlay(list).catch((err) => console.error("[THEMES] NavOverlay failed:", err));
+    safeRun("Drilldown", () => renderDrilldown());
+    safeRun("SummaryTable", () => renderSummaryTable(list));
+  }
+
+  function bindPillGroup(containerId, onPick) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.querySelectorAll(".pill").forEach((btn) => {
+      btn.onclick = () => {
+        box.querySelectorAll(".pill").forEach((b) => b.classList.remove("on"));
+        btn.classList.add("on");
+        onPick(btn);
+      };
+    });
   }
 
   function bindEvents() {
-    document.querySelectorAll("#mktTabs .mkt-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#mktTabs .mkt-btn").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        state.mkt = btn.dataset.mkt;
-        state.overlayIds = [];
-        state.selectedId = null;
-        renderAll();
-      };
-    });
-    document.getElementById("catSel").onchange = (e) => {
-      state.cat = e.target.value;
+    bindPillGroup("mktTabs", (btn) => {
+      state.mkt = btn.dataset.mkt;
+      state.overlayIds = [];
+      state.selectedId = null;
       renderAll();
-    };
-    document.querySelectorAll("#periodTabs .seg-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#periodTabs .seg-btn").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        state.period = btn.dataset.p;
-        renderAll();
-      };
     });
-    document.querySelectorAll("#modeTabs .seg-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#modeTabs .seg-btn").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        state.mode = btn.dataset.mode;
-        renderAll();
-      };
-    });
-    document.getElementById("searchBox").oninput = (e) => {
-      state.search = e.target.value;
+    bindPillGroup("periodTabs", (btn) => {
+      state.period = btn.dataset.p;
       renderAll();
-    };
-    document.querySelectorAll("#navRangeTabs .seg-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#navRangeTabs .seg-btn").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        state.navWeeks = Number(btn.dataset.w);
-        renderNavOverlay(filteredThemes()).catch(() => {});
-      };
     });
-    document.querySelectorAll("#navTypeTabs .seg-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#navTypeTabs .seg-btn").forEach((b) => b.classList.remove("on"));
-        btn.classList.add("on");
-        state.navType = btn.dataset.t;
-        renderNavOverlay(filteredThemes()).catch(() => {});
-      };
+    bindPillGroup("modeTabs", (btn) => {
+      state.mode = btn.dataset.mode;
+      renderAll();
     });
+    bindPillGroup("navRangeTabs", (btn) => {
+      state.navWeeks = Number(btn.dataset.w);
+      renderNavOverlay(filteredThemes()).catch(() => {});
+    });
+    bindPillGroup("navTypeTabs", (btn) => {
+      state.navType = btn.dataset.t;
+      renderNavOverlay(filteredThemes()).catch(() => {});
+    });
+
+    const catSel = document.getElementById("catSel");
+    if (catSel) catSel.onchange = (e) => { state.cat = e.target.value; renderAll(); };
+    const searchBox = document.getElementById("searchBox");
+    if (searchBox) searchBox.oninput = (e) => { state.search = e.target.value; renderAll(); };
+
     document.querySelectorAll("#summaryTbl th[data-k]").forEach((th) => {
       th.onclick = () => {
         const k = th.dataset.k;
@@ -1027,6 +1074,7 @@
         renderSummaryTable(filteredThemes());
       };
     });
+
     document.getElementById("btnExportThemes").onclick = () => {
       const list = filteredThemes();
       exportCSV(
@@ -1053,12 +1101,13 @@
       }
     };
 
-    window.addEventListener("themechange", () => renderAll());
-    window.addEventListener("updownchange", () => renderAll());
+    window.addEventListener("desk-theme-change", () => renderAll());
+    window.addEventListener("desk-updown-change", () => renderAll());
+    window.addEventListener("hkdesk:colormode", () => renderAll());
     window.addEventListener("resize", () => {
       ["chartRank", "chartRRG", "chartHeat", "chartValMom", "chartNav", "chartContrib"].forEach((id) => {
         const el = document.getElementById(id);
-        const ins = el && echarts.getInstanceByDom(el);
+        const ins = el && window.echarts && echarts.getInstanceByDom(el);
         if (ins) ins.resize();
       });
     });
@@ -1067,8 +1116,8 @@
   function init() {
     bindEvents();
     WBFetch.fetchJSON([
-      "./data/themes_snapshot.json",
-      "data/themes_snapshot.json"
+      `./data/themes_snapshot.json?${DATA_VER}`,
+      `data/themes_snapshot.json?${DATA_VER}`
     ]).then((data) => {
       SNAP = data;
       document.getElementById("asof").textContent = `截至 ${data.asof_date} · ${data.counts.total} 主题`;

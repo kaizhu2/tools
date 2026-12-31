@@ -21,6 +21,12 @@ MODULE_SPECS = {
         "paths": ["cfnd/data/cfnd_meta.json"],
         "workflow": "update-cfnd.yml",
     },
+    "seag": {
+        "title": "季节性热力图 (SEAG)",
+        "cadence": "weekly",
+        "paths": ["seag/data/seag_meta.json"],
+        "workflow": "update-seag.yml",
+    },
 }
 
 DEFAULT_FX = {

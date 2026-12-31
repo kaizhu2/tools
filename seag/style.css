@@ -1,0 +1,384 @@
+/* SEAG · Bloomberg Seasonality Chart Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.seag-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+/* Control Bar */
+.seag-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.seag-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.seag-search-box {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+.seag-search-box input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border: 1.5px solid var(--blue);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 13.5px/1 inherit;
+  outline: none;
+}
+.seag-search-box input:focus { box-shadow: 0 0 0 3px rgba(43, 95, 138, .18); }
+.seag-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 5px;
+}
+.seag-dd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  max-height: 340px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 12px 32px rgba(16, 20, 24, .16);
+  z-index: 100;
+  display: none;
+  padding: 4px;
+}
+.seag-dd.open { display: block; }
+.seag-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.seag-dd-item:hover { background: var(--panel2); }
+.seag-dd-code { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 82px; color: var(--blue); }
+.seag-dd-mkt {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(43, 95, 138, .12);
+  color: var(--blue);
+}
+.seag-dd-mkt.idx { background: rgba(169, 129, 47, .16); color: var(--gold); }
+.seag-dd-sec { margin-left: auto; font-size: 11px; color: var(--ink3); }
+
+.seag-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.seag-ctrl label { font-weight: 600; white-space: nowrap; }
+.seag-ctrl select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 12px/1 inherit;
+  cursor: pointer;
+}
+
+/* Period Segmented Buttons (半月 / 月度 / 季度) */
+.seag-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel2);
+}
+.seag-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  padding: 6px 12px;
+  font: 600 12px/1.2 inherit;
+  cursor: pointer;
+  transition: .14s;
+  white-space: nowrap;
+}
+.seag-seg button + button { border-left: 1px solid var(--line); }
+.seag-seg button.on { background: var(--ink); color: #fff; }
+
+.seag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.seag-chip {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: 600 11.5px/1.4 inherit;
+  cursor: pointer;
+  transition: .14s;
+}
+.seag-chip:hover { border-color: var(--blue); color: var(--blue); }
+.seag-chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.seag-chip.idx-chip { border-color: rgba(169, 129, 47, .35); }
+
+.seag-opt-checks {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink2);
+}
+.seag-opt-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* KPI Strip (6 anti-truncation cards) */
+.seag-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.seag-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.seag-kpi-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+  margin-bottom: 4px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.seag-kpi-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.seag-kpi-sub {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.val-up { color: var(--up); }
+.val-down { color: var(--down); }
+
+/* Section headers */
+.seag-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.seag-sec-hd h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seag-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.seag-act-btns { display: inline-flex; gap: 6px; align-items: center; }
+.seag-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.seag-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Bloomberg SEAG Heatmap Matrix */
+.seag-hm-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.seag-hm-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.seag-hm-tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.seag-hm-tbl.compact { font-size: 11px; }
+.seag-hm-tbl thead th {
+  padding: 7px 6px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink2);
+  background: var(--panel2);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.seag-hm-tbl thead th.sticky-l,
+.seag-hm-tbl tbody td.sticky-l {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  text-align: left;
+  padding: 7px 10px;
+  min-width: 82px;
+  font-weight: 700;
+  background: var(--panel);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+}
+.seag-hm-tbl thead th.sticky-r,
+.seag-hm-tbl tbody td.sticky-r {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 66px;
+  font-weight: 700;
+  border-left: 1px solid var(--line);
+}
+.seag-hm-tbl tbody td {
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform .1s, box-shadow .1s;
+}
+.seag-hm-tbl.compact tbody td { padding: 7px 4px; }
+.seag-hm-tbl tbody td.hm-cell:hover {
+  outline: 2px solid #f59e0b;
+  position: relative;
+  z-index: 4;
+}
+.seag-hm-tbl tbody tr.sum-row td {
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+}
+.seag-hm-tbl tbody tr.sum-sep td {
+  border-bottom: 2.5px solid var(--line);
+}
+.seag-hm-tbl tbody tr.cur-yr td.sticky-l {
+  color: var(--blue);
+}
+.seag-hm-tbl td.hm-empty {
+  background: var(--panel2);
+  color: var(--ink3);
+  font-weight: 400;
+}
+.seag-hm-tbl td.win-cell {
+  background: var(--panel2);
+  color: var(--ink);
+}
+.seag-hm-tbl th.cur-col {
+  box-shadow: inset 0 -2.5px 0 var(--gold);
+  color: var(--ink);
+}
+
+/* Charts Grid */
+.seag-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .seag-grid-2 { grid-template-columns: 1fr; }
+}
+.seag-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.seag-grid-2 .seag-panel { margin-bottom: 0; }
+.seag-panel-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.seag-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.seag-panel-note { font-size: 11px; color: var(--ink3); }
+.seag-chart { width: 100%; height: 330px; flex: 1; min-height: 260px; }
+.seag-chart-lg { width: 100%; height: 370px; }
+@media (max-width: 768px) {
+  .seag-chart { height: 260px; }
+  .seag-chart-lg { height: 280px; }
+}
+.seag-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

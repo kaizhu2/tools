@@ -141,11 +141,12 @@ def main():
     for p in html_files:
         if os.path.getsize(p) < 1000:
             failures.append(f"Gate9({os.path.relpath(p, REPO_ROOT)}): HTML < 1000 bytes")
-    cfnd_meta = os.path.join(REPO_ROOT, "cfnd", "data", "cfnd_meta.json")
-    if os.path.exists(cfnd_meta):
-        first_keys = list(json.loads(read_text(cfnd_meta)).keys())
-        if not first_keys or first_keys[0] != "updated_at":
-            failures.append("Gate9(cfnd_meta.json): updated_at is not the first top-level key")
+    for mrel in ("cfnd/data/cfnd_meta.json", "seag/data/seag_meta.json"):
+        mp = os.path.join(REPO_ROOT, mrel)
+        if os.path.exists(mp):
+            first_keys = list(json.loads(read_text(mp)).keys())
+            if not first_keys or first_keys[0] != "updated_at":
+                failures.append(f"Gate9({mrel}): updated_at is not the first top-level key")
 
     if failures:
         print(f"AUDIT FAILED ({len(failures)} issues):")

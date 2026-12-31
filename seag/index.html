@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>季节性热力图 (SEAG) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>SEAG · 季节性热力图</span></a>
+    <nav>
+      <a class="on" href="./index.html">季节性分析 (SEAG)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="seag-wrap" id="seagRoot">
+  <!-- Bloomberg SEAG Control Bar -->
+  <div class="seag-bar">
+    <div class="seag-bar-row">
+      <div class="seag-search-box">
+        <input id="tickerInput" type="text" autocomplete="off" placeholder="输入个股或指数（如 META / ^GSPC / 00700 / 沪深300 / 黄金）">
+        <button id="tickerClear" class="seag-search-clear" type="button" title="清空">×</button>
+        <div id="tickerDd" class="seag-dd"></div>
+      </div>
+
+      <div class="seag-seg" id="periodSeg" role="group" aria-label="周期粒度">
+        <button type="button" data-period="semi">半月 (24期)</button>
+        <button type="button" data-period="month" class="on">月度 (12期)</button>
+        <button type="button" data-period="quarter">季度 (4期)</button>
+      </div>
+
+      <div class="seag-ctrl">
+        <label for="yearsSel">回看年数</label>
+        <select id="yearsSel">
+          <option value="3">近 3 年</option>
+          <option value="5">近 5 年</option>
+          <option value="10" selected>近 10 年</option>
+          <option value="15">近 15 年</option>
+          <option value="16">全部 (16年)</option>
+        </select>
+      </div>
+
+      <div class="seag-ctrl">
+        <label for="endYrSel">截止年份</label>
+        <select id="endYrSel"></select>
+      </div>
+
+      <div class="seag-ctrl">
+        <label for="metricSel">口径</label>
+        <select id="metricSel">
+          <option value="pct" selected>涨跌幅 (%)</option>
+          <option value="net">涨跌额 (Net)</option>
+          <option value="log">对数收益 (%)</option>
+        </select>
+      </div>
+
+      <div class="seag-ctrl">
+        <label for="spreadSel">相对基准 (Spread)</label>
+        <select id="spreadSel">
+          <option value="">绝对表现 (无对冲)</option>
+          <option value="000300.SH">相对 沪深300</option>
+          <option value="^HSI">相对 恒生指数</option>
+          <option value="^GSPC">相对 标普500</option>
+          <option value="^NDX">相对 纳斯达克100</option>
+          <option value="GC=F">相对 黄金</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="seag-bar-row">
+      <div class="seag-chips" id="quickChips">
+        <span>快捷标的:</span>
+        <button type="button" class="seag-chip idx-chip" data-code="^GSPC">标普500</button>
+        <button type="button" class="seag-chip idx-chip" data-code="^NDX">纳指100</button>
+        <button type="button" class="seag-chip idx-chip" data-code="000300.SH">沪深300</button>
+        <button type="button" class="seag-chip idx-chip" data-code="^HSI">恒生指数</button>
+        <button type="button" class="seag-chip idx-chip" data-code="GC=F">黄金</button>
+        <button type="button" class="seag-chip" data-code="META">META</button>
+        <button type="button" class="seag-chip" data-code="NVDA">NVDA</button>
+        <button type="button" class="seag-chip" data-code="00700">00700 腾讯</button>
+        <button type="button" class="seag-chip" data-code="600519.SH">600519 茅台</button>
+      </div>
+      <div class="seag-opt-checks">
+        <label><input type="checkbox" id="chkExtraStats" checked> 显示中位数 / 胜率</label>
+        <label><input type="checkbox" id="chkHighLow"> 显示最高 / 最低 / 波动</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Seasonality Summary KPI Strip -->
+  <div class="seag-kpis" id="kpiStrip"></div>
+
+  <!-- Hero Section: Bloomberg SEAG Heatmap -->
+  <div class="seag-sec-hd">
+    <h2>
+      <span>SEAG 季节性涨跌热力图</span>
+      <span class="seag-sec-sub" id="hmSub"></span>
+    </h2>
+    <div class="seag-act-btns">
+      <button type="button" class="seag-vbtn" id="btnExportCsv">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="seag-hm-card">
+    <div class="seag-hm-wrap" id="hmContainer"></div>
+  </div>
+
+  <!-- Chart 1: Multi-Year Seasonality Cumulative Path (BBG SEAG Line View) -->
+  <div class="seag-sec-hd">
+    <h2>
+      <span>历年季节性累计走势叠加 (Multi-Year Seasonality Line)</span>
+      <span class="seag-sec-sub">对比当年走势、去年走势、N年均值路径与 P25–P75 四分位区间</span>
+    </h2>
+  </div>
+  <div class="seag-panel">
+    <div id="chartLine" class="seag-chart-lg"></div>
+  </div>
+
+  <!-- Row 2: Avg/Median vs Win Rate + Period Return Dispersion -->
+  <div class="seag-grid-2">
+    <div class="seag-panel">
+      <div class="seag-panel-hd">
+        <h3>各周期均值 / 中位数 vs 历史胜率</h3>
+        <span class="seag-panel-note">识别“高收益 + 高胜率”共振窗口</span>
+      </div>
+      <div id="chartBarWin" class="seag-chart"></div>
+    </div>
+    <div class="seag-panel">
+      <div class="seag-panel-hd">
+        <h3>各周期历年收益离散分布 (Range &amp; Outliers)</h3>
+        <span class="seag-panel-note">甄别稳定季节性 vs 单年极端值拉动</span>
+      </div>
+      <div id="chartDisp" class="seag-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Recent 5Y vs Prior 5Y Regime Shift + Forward Seasonal Window -->
+  <div class="seag-grid-2">
+    <div class="seag-panel">
+      <div class="seag-panel-hd">
+        <h3>近 5 年 vs 前 5 年季节性结构变迁 (Regime Shift)</h3>
+        <span class="seag-panel-note">检视近年季节性规律是否延续或发生反转</span>
+      </div>
+      <div id="chartRegime" class="seag-chart"></div>
+    </div>
+    <div class="seag-panel">
+      <div class="seag-panel-hd">
+        <h3>未来 N 期滚动季节性预期收益 (Forward Window)</h3>
+        <span class="seag-panel-note" id="fwdNote">从当前日历窗口出发的累计历史均值与胜率</span>
+      </div>
+      <div id="chartForward" class="seag-chart"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

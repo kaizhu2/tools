@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>美联储净流动性与信用利差温度计 (LIQ) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>净流动性与信用利差 (LIQ)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG FED / CRVD · 流动性温度计</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-top">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>美联储净流动性（WALCL − TGA − ON RRP）vs 风险资产</h2>
+        <div class="pill-bar" id="liqModeBar">
+          <button class="pill on" data-lmode="spx" type="button">叠加 标普500</button>
+          <button class="pill" data-lmode="ndx" type="button">叠加 纳指100</button>
+          <button class="pill" data-lmode="decomp" type="button">资产负债表三项拆解</button>
+        </div>
+      </div>
+      <div id="chartNetLiq" class="chart-main"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>宏观流动性与风险偏好温度计</h2>
+        <span class="sec-sub" id="gaugeSub">0 = 紧缩危机 ｜ 100 = 充裕顺风</span>
+      </div>
+      <div id="chartGauge" class="chart-gauge"></div>
+      <div class="sub-bars" id="subBars"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>美国信用利差周期（HY / IG / CCC OAS）</h2>
+        <div class="pill-bar" id="crModeBar">
+          <button class="pill on" data-cmode="hyig" type="button">HY vs IG OAS</button>
+          <button class="pill" data-cmode="ccc" type="button">CCC 尾部违约利差</button>
+        </div>
+      </div>
+      <div id="chartCredit" class="chart-sub"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>金融压力指数（STLFSI4 / NFCI）、VIX 与 Repo 融资利差</h2>
+        <div class="pill-bar" id="stModeBar">
+          <button class="pill on" data-smode="fsi" type="button">STLFSI4 / NFCI &amp; VIX</button>
+          <button class="pill" data-smode="repo" type="button">Repo 融资利差 (SOFR−IORB)</button>
+        </div>
+      </div>
+      <div id="chartStress" class="chart-sub"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>美联储流动性与信用核心指标全景矩阵</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="matrixTable">
+        <thead>
+          <tr>
+            <th>指标名称</th><th>FRED 代码</th><th>最新值</th><th>1周变动</th><th>1月变动</th>
+            <th>3月变动</th><th>1年变动</th><th>10Y 最低</th><th>10Y 最高</th><th>10Y 分位</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：<code>净流动性 ($T) = 美联储总资产 (WALCL) − 财政部 TGA 账户 (WTREGEN) − 隔夜逆回购 (RRPONTSYD)</code>（严格对齐 WALCL/WTREGEN 百万美元与 RRPONTSYD 十亿美元单位）。温度计综合 5 维历史分位：净流动性 13W 脉冲 (25%)、HY OAS 宽松度 (25%)、芝加哥 NFCI (20%)、VIX 平静度 (15%) 与 SOFR−IORB 融资充裕度 (15%)。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

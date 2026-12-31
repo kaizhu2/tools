@@ -1,4 +1,4 @@
-name: Update Macro Tools (YCRV)
+name: Update Macro Tools (YCRV / LIQ)
 
 on:
   workflow_dispatch: {}
@@ -33,6 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/build_ycrv_data.py
+          python3 scripts/build_liq_data.py
 
       - name: Refresh L1 governance & run 10-gate parity audit
         run: |
@@ -45,7 +46,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ycrv/data shared/l1-governance.json updates.json
+          git add ycrv/data liq/data shared/l1-governance.json updates.json
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0

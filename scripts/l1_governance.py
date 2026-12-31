@@ -135,6 +135,12 @@ MODULE_SPECS = {
         "paths": ["ycrv/data/ycrv_data.json"],
         "workflow": "update-macro.yml",
     },
+    "liq": {
+        "title": "净流动性与信用利差 (LIQ)",
+        "cadence": "daily",
+        "paths": ["liq/data/liq_data.json"],
+        "workflow": "update-macro.yml",
+    },
 }
 
 DEFAULT_FX = {

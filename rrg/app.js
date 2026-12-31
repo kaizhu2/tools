@@ -5,8 +5,8 @@
 
   var PRESETS = {
     mag7:   { bm: '^GSPC', codes: ['AAPL', 'MSFT', 'NVDA', 'META', 'GOOGL', 'AMZN', 'TSLA'], lbl: '美股科技七巨头 vs 标普500' },
-    hktech: { bm: '^HSI',  codes: ['00700', '09988', '03690', '01810', '09618', '09999', '09888', '01024'], lbl: '港股互联网龙头 vs 恒生指数' },
-    semi:   { bm: '^GSPC', codes: ['NVDA', 'AVGO', 'AMD', 'TSM', 'QCOM', 'INTC', 'ASML', '00981'], lbl: '全球半导体龙头 vs 标普500' }
+    hktech: { bm: '^HSI',  codes: ['00700', '09988', '03690', '01810', '09618', '09999', '01211', '01024'], lbl: '港股互联网龙头 vs 恒生指数' },
+    semi:   { bm: '^GSPC', codes: ['NVDA', 'AVGO', 'AMD', 'MU', 'QCOM', 'INTC', 'ASML', '00981'], lbl: '全球半导体龙头 vs 标普500' }
   };
 
   var state = {

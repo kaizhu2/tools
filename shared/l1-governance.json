@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 10:54",
+  "updated_at": "2026-12-31 11:01",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -80,6 +80,14 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
+    },
+    "ern": {
+      "title": "财报与业绩反应 (ERN)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 10:57",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
     }
   }
 }

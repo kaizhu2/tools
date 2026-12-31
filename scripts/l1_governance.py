@@ -51,6 +51,12 @@ MODULE_SPECS = {
         "paths": ["hs/data/hs_meta.json"],
         "workflow": "update-cfnd.yml",
     },
+    "ern": {
+        "title": "财报与业绩反应 (ERN)",
+        "cadence": "weekly",
+        "paths": ["ern/data/ern_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>财报超预期与业绩反应 (ERN) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>ERN · 财报与业绩反应</span></a>
+    <nav>
+      <a class="on" href="./index.html">财报分析 (ERN)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="ern-wrap" id="ernRoot">
+  <!-- Bloomberg ERN Control Bar -->
+  <div class="ern-bar">
+    <div class="ern-bar-row">
+      <div class="ern-search">
+        <input id="tickerInput" type="text" autocomplete="off" placeholder="输入个股代码或名称（如 NVDA / META / 00700 / 茅台）">
+        <button id="tickerClear" class="ern-clear" type="button" title="清空">×</button>
+        <div id="tickerDd" class="ern-dd"></div>
+      </div>
+
+      <div class="ern-chips" id="quickChips">
+        <span>热门标的:</span>
+        <button type="button" class="ern-chip" data-code="NVDA">NVDA</button>
+        <button type="button" class="ern-chip" data-code="META">META</button>
+        <button type="button" class="ern-chip" data-code="AAPL">AAPL</button>
+        <button type="button" class="ern-chip" data-code="MSFT">MSFT</button>
+        <button type="button" class="ern-chip" data-code="00700">00700 腾讯</button>
+        <button type="button" class="ern-chip" data-code="09988">09988 阿里</button>
+        <button type="button" class="ern-chip" data-code="600519.SH">600519 茅台</button>
+        <button type="button" class="ern-chip" data-code="300750.SZ">300750 宁德</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Earnings Summary KPI Strip -->
+  <div class="ern-kpis" id="kpiStrip"></div>
+
+  <!-- Row 1: EPS Growth Trajectory + Post-Earnings 1W/1M Reaction -->
+  <div class="ern-grid-2">
+    <div class="ern-panel">
+      <div class="ern-panel-hd">
+        <h3>近 20 季度可比 EPS 与同比增速 (EPS &amp; YoY %)</h3>
+        <span class="ern-panel-note">彭博官方 Comparable EPS 口径</span>
+      </div>
+      <div id="chartEps" class="ern-chart"></div>
+    </div>
+    <div class="ern-panel">
+      <div class="ern-panel-hd">
+        <h3>历次财报后 1W vs 1M 股价真实反应 (PEAD)</h3>
+        <span class="ern-panel-note">严格以公告日前最近收盘价为基准</span>
+      </div>
+      <div id="chartReact" class="ern-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Expectation Gap Quadrant + Event-Study T-2W..T+4W Path -->
+  <div class="ern-grid-2">
+    <div class="ern-panel">
+      <div class="ern-panel-hd">
+        <h3>业绩惊喜度 (SUE) vs 财报后 1W 涨跌四象限</h3>
+        <span class="ern-panel-note">甄别“超预期大涨”与“利好兑现见光死”</span>
+      </div>
+      <div id="chartQuad" class="ern-chart"></div>
+    </div>
+    <div class="ern-panel">
+      <div class="ern-panel-hd">
+        <h3>财报前后事件研究平均路径 (T−2W ~ T+4W)</h3>
+        <span class="ern-panel-note">对比 EPS 同比正增长期 vs 负增长期均值路径</span>
+      </div>
+      <div id="chartEvent" class="ern-chart"></div>
+    </div>
+  </div>
+
+  <!-- Historical Earnings Detail Table -->
+  <div class="ern-sec-hd">
+    <h2>
+      <span>ERN 历次财报明细与业绩后涨跌统计</span>
+      <span class="ern-sec-sub" id="tblSub"></span>
+    </h2>
+    <button type="button" class="ern-vbtn" id="btnExportCsv">导出 CSV</button>
+  </div>
+  <div class="ern-panel">
+    <div class="ern-tbl-wrap" id="tblWrap"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

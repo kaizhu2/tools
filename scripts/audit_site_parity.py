@@ -141,7 +141,7 @@ def main():
     for p in html_files:
         if os.path.getsize(p) < 1000:
             failures.append(f"Gate9({os.path.relpath(p, REPO_ROOT)}): HTML < 1000 bytes")
-    for mrel in ("cfnd/data/cfnd_meta.json", "seag/data/seag_meta.json", "ftw/data/ftw_index.json", "hs/data/hs_meta.json", "ern/data/ern_index.json", "rv/data/rv_snapshot.json"):
+    for mrel in ("cfnd/data/cfnd_meta.json", "seag/data/seag_meta.json", "ftw/data/ftw_index.json", "hs/data/hs_meta.json", "ern/data/ern_index.json", "rv/data/rv_snapshot.json", "mrr/data/mrr_snapshot.json"):
         mp = os.path.join(REPO_ROOT, mrel)
         if os.path.exists(mp):
             first_keys = list(json.loads(read_text(mp)).keys())

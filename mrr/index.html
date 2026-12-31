@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>成分股排行与市场热力图 (MRR) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>MRR · 成分股排行与市场宽度</span></a>
+    <nav>
+      <a class="on" href="./index.html">成分股排行 (MRR)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="mrr-wrap" id="mrrRoot">
+  <!-- Bloomberg MRR / IMAP Control Bar -->
+  <div class="mrr-bar">
+    <div class="mrr-bar-row">
+      <div class="mrr-seg idx-seg" id="idxSeg" role="group" aria-label="指数选择">
+        <button type="button" data-idx="SPX500" class="on">标普500</button>
+        <button type="button" data-idx="NDX100">纳指100</button>
+        <button type="button" data-idx="CSI300">沪深300</button>
+        <button type="button" data-idx="ChiNext">创业板指</button>
+        <button type="button" data-idx="STAR50">科创50</button>
+        <button type="button" data-idx="HKConnect">港股通</button>
+        <button type="button" data-idx="ALL">全股票池</button>
+      </div>
+
+      <div class="mrr-seg" id="horSeg" role="group" aria-label="统计周期">
+        <button type="button" data-hor="1w">1W</button>
+        <button type="button" data-hor="1m">1M</button>
+        <button type="button" data-hor="3m">3M</button>
+        <button type="button" data-hor="ytd">YTD</button>
+        <button type="button" data-hor="1y" class="on">1Y</button>
+        <button type="button" data-hor="3y">3Y</button>
+        <button type="button" data-hor="5y">5Y</button>
+      </div>
+    </div>
+
+    <div class="mrr-bar-row">
+      <div class="mrr-ctrl">
+        <label for="secSel">行业筛选</label>
+        <select id="secSel"></select>
+      </div>
+      <div class="mrr-ctrl">
+        <label for="filterInp">成分股检索</label>
+        <input id="filterInp" type="text" placeholder="输入代码或名称过滤...">
+      </div>
+      <div style="margin-left:auto;display:inline-flex;gap:6px">
+        <button type="button" class="mrr-vbtn on" id="btnViewDual">双列 Top/Bottom 20</button>
+        <button type="button" class="mrr-vbtn" id="btnViewAll">全部成分股榜单</button>
+        <button type="button" class="mrr-vbtn" id="btnExportCsv">导出 CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card Market Breadth & Concentration KPI Strip -->
+  <div class="mrr-kpis" id="kpiStrip"></div>
+
+  <!-- Hero: Bloomberg IMAP Market Cap Treemap -->
+  <div class="mrr-sec-hd">
+    <h2>
+      <span>IMAP 行业 × 市值面积热力图 (Market Map Treemap)</span>
+      <span class="mrr-sec-sub" id="mapSub">面积 = 美元总市值 · 颜色 = 所选周期涨跌幅（联动主页涨跌色）</span>
+    </h2>
+  </div>
+  <div class="mrr-panel">
+    <div id="chartTreemap" class="mrr-chart-map"></div>
+  </div>
+
+  <!-- Core MRR Ranked Returns: Dual Top 20 / Bottom 20 OR Full Sortable Table -->
+  <div class="mrr-sec-hd">
+    <h2>
+      <span>MRR 成分股涨跌幅排行与权重贡献</span>
+      <span class="mrr-sec-sub" id="tblSub"></span>
+    </h2>
+  </div>
+  <div id="rankContainer"></div>
+
+  <!-- Row 2: Index Return Contributors (MOV) + Sector Breadth & Contribution -->
+  <div class="mrr-grid-2">
+    <div class="mrr-panel">
+      <div class="mrr-panel-hd">
+        <h3>MOV 指数涨跌贡献度排行 (Top 10 拉涨 vs Top 10 拖累)</h3>
+        <span class="mrr-panel-note">单位: 百分点 (pp) = 市值权重 × 区间涨跌幅</span>
+      </div>
+      <div id="chartMov" class="mrr-chart"></div>
+    </div>
+    <div class="mrr-panel">
+      <div class="mrr-panel-hd">
+        <h3>分行业市值加权涨跌幅 &amp; 行业内上涨占比</h3>
+        <span class="mrr-panel-note">识别主升浪行业与内部广度</span>
+      </div>
+      <div id="chartSec" class="mrr-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Cross-Sectional Return Dispersion Histogram -->
+  <div class="mrr-sec-hd">
+    <h2>
+      <span>成分股截面收益分布与分化度 (Cross-Sectional Dispersion)</span>
+      <span class="mrr-sec-sub" id="dispSub">衡量个股 Alpha 分化宽度与跑赢指数比例</span>
+    </h2>
+  </div>
+  <div class="mrr-panel">
+    <div id="chartDisp" class="mrr-chart"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

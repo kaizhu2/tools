@@ -1,0 +1,196 @@
+/* MRR · Bloomberg Member Ranked Returns, Market Map & Breadth Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.mrr-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+.mrr-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.mrr-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mrr-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel2);
+}
+.mrr-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  padding: 6px 11px;
+  font: 600 12px/1.2 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mrr-seg button + button { border-left: 1px solid var(--line); }
+.mrr-seg button.on { background: var(--ink); color: #fff; }
+.mrr-seg.idx-seg button.on { background: var(--blue); color: #fff; }
+
+.mrr-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.mrr-ctrl label { font-weight: 600; white-space: nowrap; }
+.mrr-ctrl select,
+.mrr-ctrl input {
+  height: 31px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 12px/1 inherit;
+}
+
+/* 6-Card Breadth & Concentration KPI Strip */
+.mrr-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mrr-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.mrr-kpi-lbl { font-size: 11px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; white-space: normal; overflow-wrap: break-word; }
+.mrr-kpi-val { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: break-word; }
+.mrr-kpi-sub { font-size: 11px; color: var(--ink3); margin-top: 3px; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: break-word; }
+.val-up { color: var(--up); font-weight: 700; }
+.val-down { color: var(--down); font-weight: 700; }
+
+.mrr-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.mrr-sec-hd h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mrr-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.mrr-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.mrr-vbtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mrr-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+.mrr-vbtn.on:hover { color: #fff; }
+
+.mrr-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.mrr-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+.mrr-grid-2 .mrr-panel { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .mrr-grid-2 { grid-template-columns: 1fr; }
+}
+.mrr-panel-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.mrr-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.mrr-panel-note { font-size: 11px; color: var(--ink3); }
+
+.mrr-chart-map { width: 100%; height: 420px; }
+.mrr-chart { width: 100%; height: 330px; flex: 1; min-height: 260px; }
+@media (max-width: 768px) {
+  .mrr-chart-map { height: 320px; }
+  .mrr-chart { height: 260px; }
+}
+
+.mrr-tbl-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.mrr-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mrr-tbl thead th {
+  padding: 7px 6px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mrr-tbl thead th.tl { text-align: left; }
+.mrr-tbl tbody td {
+  padding: 6px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mrr-tbl tbody td.tl { text-align: left; }
+.mrr-tbl tbody tr:hover { background: var(--panel2); }
+.mrr-jump {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  text-decoration: none;
+  margin-left: 2px;
+}
+.mrr-jump:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+.mrr-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

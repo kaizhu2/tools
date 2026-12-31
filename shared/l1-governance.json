@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:15",
+  "updated_at": "2026-12-31 11:20",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -101,6 +101,14 @@
       "title": "波动率锥与回撤 (HVG)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 10:40",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    },
+    "mrr": {
+      "title": "成分股排行与热力图 (MRR)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:17",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"

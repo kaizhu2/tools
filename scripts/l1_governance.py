@@ -69,6 +69,12 @@ MODULE_SPECS = {
         "paths": ["hs/data/hs_meta.json"],
         "workflow": "update-cfnd.yml",
     },
+    "mrr": {
+        "title": "成分股排行与热力图 (MRR)",
+        "cadence": "weekly",
+        "paths": ["mrr/data/mrr_snapshot.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

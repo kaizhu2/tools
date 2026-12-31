@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>个股全景一页研报 (DES) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>个股全景一页研报 (DES)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG DES · 全站 8 维一页体检</a>
+    </nav>
+    <div class="asof" id="asof">聚合全站数据中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="输入任意三地股票代码或简称（如 NVDA / AAPL / 00700 / 600519.SH）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <button id="btnPrint" class="btn-print" type="button">打印 / 导出 PDF 研报</button>
+    </div>
+  </div>
+
+  <div class="hero-card" id="heroCard">
+    <div class="hero-top">
+      <div class="hero-title" id="heroTitle">正在聚合全站 8 个投研数据库…</div>
+      <div class="hero-px" id="heroPx"></div>
+    </div>
+    <div class="hero-meta" id="heroMeta"></div>
+    <div class="hero-badges" id="heroBadges"></div>
+    <div class="hero-summary" id="heroSummary"></div>
+  </div>
+
+  <div class="dim-grid" id="dimGrid"></div>
+
+  <div class="chart-grid">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>5 年股价 vs ROE &amp; P/E 轨迹</h2>
+        <span class="sec-sub">数据源：GF 5Y PIT</span>
+      </div>
+      <div id="chartPriceFund" class="chart-box"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>5 维财报质量画像</h2>
+        <span class="sec-sub">数据源：FA 杜邦体检</span>
+      </div>
+      <div id="chartRadar" class="chart-box"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>6 因子宏观冲击敏感度</h2>
+        <span class="sec-sub">单位宏观冲击预期涨跌 (%)</span>
+      </div>
+      <div id="chartMacroBar" class="chart-box"></div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    WorkBuddy Tools · Bloomberg DES 单股全景研报页 — 实时聚合全站 RV / FA / WACC / MRR / MOST / SI / OVDV / MACRO / GF 九大数据库，零额外冗余存储；点击右上角「打印 / 导出 PDF 研报」可一键输出简洁 A4 研报。
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

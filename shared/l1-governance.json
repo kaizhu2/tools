@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 14:02",
+  "updated_at": "2026-12-31 14:09",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -224,6 +224,14 @@
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
+    },
+    "des": {
+      "title": "个股全景一页研报 (DES)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 13:18",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
     }
   }
 }

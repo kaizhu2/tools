@@ -159,6 +159,12 @@ MODULE_SPECS = {
         "paths": ["clk/data/clk_data.json"],
         "workflow": "update-macro.yml",
     },
+    "des": {
+        "title": "个股全景一页研报 (DES)",
+        "cadence": "weekly",
+        "paths": ["rv/data/rv_snapshot.json", "fa/data/fa_index.json", "wacc/data/wacc_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

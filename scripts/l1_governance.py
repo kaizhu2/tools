@@ -33,6 +33,12 @@ MODULE_SPECS = {
         "paths": ["ftw/data/ftw_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "hs": {
+        "title": "历史价差与配对 (HS)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
 }
 
 DEFAULT_FX = {

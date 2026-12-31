@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>历史价差与配对 (HS) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>HS · 历史价差与配对</span></a>
+    <nav>
+      <a class="on" href="./index.html">历史价差 (HS)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="hs-wrap" id="hsRoot">
+  <!-- Bloomberg HS Control Bar -->
+  <div class="hs-bar">
+    <div class="hs-bar-row">
+      <div class="hs-leg">
+        <label for="inpA">标的 A (分子 / 多头腿)</label>
+        <input id="inpA" type="text" autocomplete="off" placeholder="输入标的 A 代码或名称">
+        <div id="ddA" class="hs-dd"></div>
+      </div>
+
+      <button id="btnSwap" class="hs-swap" type="button" title="互换标的 A / B">⇄</button>
+
+      <div class="hs-leg leg-b">
+        <label for="inpB">标的 B (分母 / 空头腿)</label>
+        <input id="inpB" type="text" autocomplete="off" placeholder="输入标的 B 代码或名称">
+        <div id="ddB" class="hs-dd"></div>
+      </div>
+
+      <div class="hs-seg" id="spreadModeSeg" role="group" aria-label="价差模式">
+        <button type="button" data-smode="ratio" class="on">比值 A/B</button>
+        <button type="button" data-smode="logratio">对数比值 ln(A/B)</button>
+        <button type="button" data-smode="diff">绝对价差 A−B</button>
+        <button type="button" data-smode="beta">Beta中性价差</button>
+      </div>
+    </div>
+
+    <div class="hs-bar-row">
+      <div class="hs-ctrl">
+        <label for="winSel">分析区间</label>
+        <select id="winSel">
+          <option value="26">近 6 月 (26W)</option>
+          <option value="52">近 1 年 (52W)</option>
+          <option value="104">近 2 年 (104W)</option>
+          <option value="156" selected>近 3 年 (156W)</option>
+          <option value="264">近 5 年 (全部)</option>
+        </select>
+      </div>
+
+      <div class="hs-ctrl">
+        <label for="rollZSel">滚动 Z 窗口</label>
+        <select id="rollZSel">
+          <option value="26">26W (6M)</option>
+          <option value="52" selected>52W (1Y)</option>
+          <option value="104">104W (2Y)</option>
+        </select>
+      </div>
+
+      <div class="hs-ctrl">
+        <label for="entryZSel">回测开仓阈值</label>
+        <select id="entryZSel">
+          <option value="1.0">±1.0σ</option>
+          <option value="1.5" selected>±1.5σ</option>
+          <option value="2.0">±2.0σ</option>
+        </select>
+      </div>
+
+      <div class="hs-chips" id="presetChips">
+        <span>经典配对:</span>
+        <button type="button" class="hs-chip" data-a="00700" data-b="09988">腾讯 / 阿里</button>
+        <button type="button" class="hs-chip" data-a="NVDA" data-b="AMD">NVDA / AMD</button>
+        <button type="button" class="hs-chip" data-a="600519.SH" data-b="000858.SZ">茅台 / 五粮液</button>
+        <button type="button" class="hs-chip" data-a="AAPL" data-b="MSFT">AAPL / MSFT</button>
+        <button type="button" class="hs-chip" data-a="01211" data-b="TSLA">比亚迪 / 特斯拉</button>
+        <button type="button" class="hs-chip" data-a="00700" data-b="^HSI">腾讯 / 恒指</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Card KPI Strip -->
+  <div class="hs-kpis" id="kpiStrip"></div>
+
+  <!-- Hero: Main Spread Chart + BBG Statistics Sidebar -->
+  <div class="hs-sec-hd">
+    <h2>
+      <span>HS 历史价差 / 比值通道走势</span>
+      <span class="hs-sec-sub" id="heroSub"></span>
+    </h2>
+    <button type="button" class="hs-vbtn" id="btnExportCsv">导出 CSV</button>
+  </div>
+
+  <div class="hs-hero">
+    <div class="hs-panel">
+      <div id="chartSpreadMain" class="hs-chart-hero"></div>
+    </div>
+    <div class="hs-stats-box" id="statsBox"></div>
+  </div>
+
+  <!-- Row 2: Rolling Z-Score + Normalized Leg A vs Leg B -->
+  <div class="hs-grid-2">
+    <div class="hs-panel">
+      <div class="hs-panel-hd">
+        <h3>滚动 Z-Score 均值回归监控</h3>
+        <span class="hs-panel-note">虚线标记 ±1.5σ / ±2.0σ 极端偏离带</span>
+      </div>
+      <div id="chartRollZ" class="hs-chart"></div>
+    </div>
+    <div class="hs-panel">
+      <div class="hs-panel-hd">
+        <h3>双标的归一化相对走势 (起点 = 100)</h3>
+        <span class="hs-panel-note">直观对比区间累计表现差异</span>
+      </div>
+      <div id="chartLegs" class="hs-chart"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Spread Distribution Histogram + Z-Score Pairs Backtest -->
+  <div class="hs-grid-2">
+    <div class="hs-panel">
+      <div class="hs-panel-hd">
+        <h3>历史价差分布直方图与当前分位</h3>
+        <span class="hs-panel-note" id="distNote">—</span>
+      </div>
+      <div id="chartDist" class="hs-chart"></div>
+    </div>
+    <div class="hs-panel">
+      <div class="hs-panel-hd">
+        <h3>均值回归配对交易回测 (严格 PIT 次周执行)</h3>
+        <span class="hs-panel-note">Z ≥ +Entry 做空价差 · Z ≤ -Entry 做多价差 · 回归 0 轴平仓</span>
+      </div>
+      <div class="hs-bt-strip" id="btStrip"></div>
+      <div id="chartBacktest" class="hs-chart"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

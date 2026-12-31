@@ -204,6 +204,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
     <select id="l1TargetSelect" style="height:30px;padding:0 8px;border:1px solid var(--line);border-radius:7px;font:inherit;background:var(--panel2);color:var(--ink)">
       <option value="./cfnd/?code=">相关性探测器 (CFND)</option>
       <option value="./seag/?code=">季节性热力图 (SEAG)</option>
+      <option value="./hs/?a=">历史价差与配对 (HS)</option>
     </select>
     <button id="l1JumpBtn" type="button" class="btn" style="height:30px;padding:0 12px;font-size:12px">直达 →</button>
     <span id="l1GovSummary" style="margin-left:auto;color:var(--ink3);font-size:11.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></span>
@@ -249,6 +250,20 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
           <span class="tag gd">BBG FTW 对标</span>
           <span class="tag bl">LO / LS · 分行业</span>
           <span class="tag pu">13 因子 · Q1–Q5</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+
+      <a class="card" href="./hs/" data-id="hs" data-group="flow">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">04</span><span class="sep">/</span><span class="lbl">BBG HS · HISTORICAL SPREAD</span></div>
+        <div class="ct" spellcheck="false" data-default="历史价差与配对 (HS)" title="双击可修改名称">历史价差与配对 (HS)</div>
+        <div class="ce">Pair Spread &amp; Mean-Reversion Lab</div>
+        <div class="cd">对标彭博 <b>HS</b>：支持任意两只标的/指数的<b>比值、对数比值、绝对价差与 Beta 中性价差</b>，展示 ±1σ/±2σ 通道、滚动 Z-Score、<b>OU 均值回归半衰期、ADF 协整检验</b>与严格 PIT 次周执行配对交易回测。</div>
+        <div class="tags">
+          <span class="tag gd">BBG HS 对标</span>
+          <span class="tag bl">Z-Score / 半衰期</span>
+          <span class="tag sh">PIT 配对回测</span>
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>

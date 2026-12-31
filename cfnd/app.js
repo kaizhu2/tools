@@ -575,7 +575,8 @@
         '<span>重叠样本: <b>' + curStats.n + (state.freq === 'W' ? '周' : '月') + '</b></span>' +
       '</div>' +
       '<div class="cfnd-pair-pills">' + pillsHtml +
-        '<button type="button" class="cfnd-pill" id="btnPivotPair" title="将对比标的设为目标">设为目标 ⇄</button>' +
+        '<button type="button" class="cfnd-pill" id="btnPivotPair" title="将对比标的设为目标">设为目标 ⇄</button>
+        <a class="cfnd-pill" style="text-decoration:none" href="../hs/?a=' + encodeURIComponent(t.c) + '&b=' + encodeURIComponent(p.c) + '">HS 价差分析 →</a>' +
       '</div>';
 
     var pvBtn = document.getElementById('btnPivotPair');

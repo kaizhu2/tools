@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>华尔街交互计算器百宝箱 (CALC) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>华尔街交互计算器 (CALC)</span></a>
+    <nav>
+      <a class="on" href="index.html">OVME · Reverse DCF · Kelly · YAS</a>
+    </nav>
+    <div class="asof">实时纯前端定量引擎</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn on" data-tab="opt" type="button">① Black-Scholes 期权与 Greeks (OVME)</button>
+    <button class="tab-btn" data-tab="dcf" type="button">② Reverse DCF 反向估值推演</button>
+    <button class="tab-btn" data-tab="kelly" type="button">③ 凯利公式与蒙特卡洛仓位实验室</button>
+    <button class="tab-btn" data-tab="bond" type="button">④ 债券久期、凸性与利率冲击 (YAS)</button>
+  </div>
+
+  <!-- TAB 1: BLACK-SCHOLES -->
+  <div class="pane on" id="pane-opt">
+    <div class="sec-card">
+      <div class="sec-hd">
+        <h2>Black-Scholes-Merton 实时定价与期权策略损益</h2>
+        <div class="pill-bar" id="optStratBar">
+          <button class="pill on" data-st="call" type="button">买入 Call</button>
+          <button class="pill" data-st="put" type="button">买入 Put</button>
+          <button class="pill" data-st="straddle" type="button">买入跨式 (Straddle)</button>
+          <button class="pill" data-st="bullcall" type="button">牛市价差 (K / 1.15K)</button>
+          <button class="pill" data-st="covcall" type="button">备兑开仓 (Covered Call)</button>
+        </div>
+      </div>
+      <div class="sl-grid">
+        <div class="sl-box"><div class="sl-top"><span>标的现价 S</span><b id="vOptS">100</b></div><input id="optS" type="range" min="40" max="200" step="1" value="100"></div>
+        <div class="sl-box"><div class="sl-top"><span>执行价 K</span><b id="vOptK">100</b></div><input id="optK" type="range" min="40" max="200" step="1" value="100"></div>
+        <div class="sl-box"><div class="sl-top"><span>隐含波动率 IV</span><b id="vOptIv">35%</b></div><input id="optIv" type="range" min="5" max="120" step="1" value="35"></div>
+        <div class="sl-box"><div class="sl-top"><span>剩余天数 T</span><b id="vOptT">60 天</b></div><input id="optT" type="range" min="1" max="365" step="1" value="60"></div>
+        <div class="sl-box"><div class="sl-top"><span>无风险利率 r</span><b id="vOptR">4.25%</b></div><input id="optR" type="range" min="0" max="8" step="0.25" value="4.25"></div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="optKpis"></div>
+    <div class="grid-2">
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd"><h2>策略到期 PnL vs 当前理论价值曲线</h2><span class="sec-sub">虚线 = 盈亏平衡线 (PnL = 0)</span></div>
+        <div id="chartOptPnl" class="chart-box"></div>
+      </div>
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd">
+          <h2>Greeks 敏感度曲线</h2>
+          <div class="pill-bar" id="greekModeBar">
+            <button class="pill on" data-gm="dg" type="button">Delta &amp; Gamma</button>
+            <button class="pill" data-gm="tv" type="button">Theta &amp; Vega</button>
+          </div>
+        </div>
+        <div id="chartOptGreeks" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: REVERSE DCF -->
+  <div class="pane" id="pane-dcf">
+    <div class="sec-card">
+      <div class="sec-hd"><h2>Reverse DCF 反向估值推演器（反推市场隐含增速）</h2><span class="sec-sub">拖动当前市值/FCF/WACC，精确反求市场此刻隐含的未来 N 年 FCF 年化增速</span></div>
+      <div class="sl-grid">
+        <div class="sl-box"><div class="sl-top"><span>当前企业价值 EV</span><b id="vDcfEv">$100B</b></div><input id="dcfEv" type="range" min="10" max="500" step="5" value="100"></div>
+        <div class="sl-box"><div class="sl-top"><span>基准年 FCF₀</span><b id="vDcfFcf">$3.5B</b></div><input id="dcfFcf" type="range" min="0.5" max="30" step="0.5" value="3.5"></div>
+        <div class="sl-box"><div class="sl-top"><span>折现率 WACC</span><b id="vDcfWacc">9.5%</b></div><input id="dcfWacc" type="range" min="6" max="15" step="0.25" value="9.5"></div>
+        <div class="sl-box"><div class="sl-top"><span>永续增速 g∞</span><b id="vDcfG">3.0%</b></div><input id="dcfG" type="range" min="1" max="5" step="0.25" value="3.0"></div>
+        <div class="sl-box"><div class="sl-top"><span>高增年限 N</span><b id="vDcfN">10 年</b></div><input id="dcfN" type="range" min="5" max="15" step="1" value="10"></div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="dcfKpis"></div>
+    <div class="grid-2">
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd"><h2>市场隐含未来 N 年自由现金流路径与折现现值</h2></div>
+        <div id="chartDcfFlow" class="chart-box"></div>
+      </div>
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd"><h2>公允企业价值随 FCF 增速变化曲线</h2><span class="sec-sub">水平红线 = 当前市场 EV，交点即隐含增速</span></div>
+        <div id="chartDcfSens" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: KELLY MONTE CARLO -->
+  <div class="pane" id="pane-kelly">
+    <div class="sec-card">
+      <div class="sec-hd">
+        <h2>凯利公式（Kelly Criterion）与 200 路径蒙特卡洛仓位实验室</h2>
+        <button id="btnRerunMc" class="btn-run" type="button">重新模拟 200 条路径</button>
+      </div>
+      <div class="sl-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="sl-box"><div class="sl-top"><span>单次胜率 p</span><b id="vKelP">55%</b></div><input id="kelP" type="range" min="30" max="80" step="1" value="55"></div>
+        <div class="sl-box"><div class="sl-top"><span>盈亏比 b (赚/亏)</span><b id="vKelB">1.50x</b></div><input id="kelB" type="range" min="0.5" max="4.0" step="0.1" value="1.5"></div>
+        <div class="sl-box"><div class="sl-top"><span>模拟交易次数 N</span><b id="vKelN">150 次</b></div><input id="kelN" type="range" min="50" max="400" step="10" value="150"></div>
+        <div class="sl-box"><div class="sl-top"><span>凯利倍数</span><b id="vKelM">0.5× 半凯利</b></div><select id="kelMult"><option value="0.5" selected>0.5× 半凯利 (推荐)</option><option value="1.0">1.0× 全凯利 (极限复利)</option><option value="1.5">1.5× 激进超配 (高回撤)</option><option value="0.25">0.25× 四分之一凯利 (稳健)</option></select></div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kelKpis"></div>
+    <div class="grid-2">
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd"><h2>蒙特卡洛净值分布（10% / 50% / 90% 分位 + 样本路径）</h2></div>
+        <div id="chartKellyPaths" class="chart-box"></div>
+      </div>
+      <div class="sec-card" style="margin-bottom:0">
+        <div class="sec-hd"><h2>长期对数复利增速 G(f) vs 仓位比例 f</h2><span class="sec-sub">超过 2×f* 将进入负复利爆仓区</span></div>
+        <div id="chartKellyCurve" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BOND YAS -->
+  <div class="pane" id="pane-bond">
+    <div class="sec-card">
+      <div class="sec-hd"><h2>债券久期、凸性与利率冲击计算器（Bloomberg YAS Mini）</h2></div>
+      <div class="sl-grid">
+        <div class="sl-box"><div class="sl-top"><span>票面利率 Coupon</span><b id="vBndC">4.50%</b></div><input id="bndC" type="range" min="0" max="10" step="0.25" value="4.5"></div>
+        <div class="sl-box"><div class="sl-top"><span>剩余期限 Maturity</span><b id="vBndT">10 年</b></div><input id="bndT" type="range" min="1" max="30" step="1" value="10"></div>
+        <div class="sl-box"><div class="sl-top"><span>到期收益率 YTM</span><b id="vBndY">5.00%</b></div><input id="bndY" type="range" min="0.5" max="12" step="0.1" value="5.0"></div>
+        <div class="sl-box"><div class="sl-top"><span>付息频率</span><b id="vBndF">半年付息</b></div><select id="bndF"><option value="2" selected>半年付息 (美债标准)</option><option value="1">每年付息</option></select></div>
+        <div class="sl-box"><div class="sl-top"><span>模拟利率冲击 Δy</span><b id="vBndDy">+50bp</b></div><input id="bndDy" type="range" min="-200" max="200" step="10" value="50"></div>
+      </div>
+    </div>
+    <div class="kpi-grid" id="bndKpis"></div>
+    <div class="sec-card">
+      <div class="sec-hd"><h2>债券价格–收益率凸性曲线（精确重定价 vs 线性久期切线）</h2><span class="sec-sub">两线之间的开口即「正凸性红利（利率大跌涨得多、大涨跌得少）」</span></div>
+      <div id="chartBond" class="chart-box" style="height:360px"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

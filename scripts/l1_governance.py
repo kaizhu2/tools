@@ -165,6 +165,12 @@ MODULE_SPECS = {
         "paths": ["rv/data/rv_snapshot.json", "fa/data/fa_index.json", "wacc/data/wacc_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "calc": {
+        "title": "华尔街交互计算器 (CALC)",
+        "cadence": "live",
+        "paths": ["calc/app.js"],
+        "workflow": "",
+    },
 }
 
 DEFAULT_FX = {

@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
 Bloomberg Terminal (Windows Python 3.13 + xbbg 1.9.x / 0.7.x) Script:
-Fetch Goldman Sachs US Thematic Baskets (GSX* Index) 5Y weekly prices & constituent weights.
+Fetch US Thematic Baskets (auto-detecting broker prefix such as USXI/UBSX/GSXU/GSXI/GSCB/MSXX)
+5Y weekly prices & constituent weights (INDX_MWEIGHT / INDX_MEMBERS).
 
 Usage (on Windows PC with Bloomberg Terminal logged in):
+    # Mode 1: Auto-detect prefix (or specify --prefix XXXX matching the first 4 chars in your BBG screen)
     python fetch_gs_themes_bbg.py --years 5 --out themes/data/gs_us_themes_bbg.json
+    python fetch_gs_themes_bbg.py --prefix USXI --years 5 --out themes/data/gs_us_themes_bbg.json
 
-Optional flags:
-    --from-csv gsx_screen.csv     # Use ONLY tickers exported from your BBG screen (columns: Security, Description)
-    --extra-csv my_gsx_list.csv   # Append custom BBG tickers (columns: ticker,name,category)
-    --no-members                  # Skip INDX_MWEIGHT/INDX_MEMBERS (faster price-only refresh)
-    --batch-size 10               # BDH batch size (default: 10; auto-falls back to 1-by-1 on BAD_SEC)
+    # Mode 2 (100% exact match): Export your Bloomberg Excel/screen to CSV (columns: Security, Description)
+    python fetch_gs_themes_bbg.py --from-csv themes_list.csv --years 5 --out themes/data/gs_us_themes_bbg.json
 
-Compatible with BOTH xbbg 1.9.0+ (Rust pyo3-xbbg, no separate blpapi needed) and legacy xbbg 0.7.x.
-After running, copy `themes/data/gs_us_themes_bbg.json` into `kaizhu2/tools/themes/data/`
-and run `python scripts/build_themes_data.py` to upgrade the US panel to Official GSX data.
+Compatible with BOTH xbbg 1.9.x (Rust pyo3-xbbg, no separate blpapi needed) and legacy xbbg 0.7.x.
 """
 from __future__ import annotations
 
@@ -26,83 +24,95 @@ import sys
 import time
 from pathlib import Path
 
-# Flagship Goldman Sachs US Thematic Baskets (GSX* Index)
-# Format: (bbg_ticker, short_id, zh_name, en_name, category)
-GSX_BASKETS: list[tuple[str, str, str, str, str]] = [
+# Candidate 4-letter / 3-letter Bloomberg thematic basket prefixes to auto-probe
+CANDIDATE_PREFIXES = [
+    "USXI", "UBSX", "GSXU", "GSXI", "GSCB", "MSXX",
+    "GSX", "USXU", "GSXB", "JPUS", "CITI", "BAML",
+]
+
+# Core thematic basket suffixes matching the Bloomberg thematic monitor screenshot
+# Format: (suffix, zh_name, en_name, category)
+THEME_SUFFIXES: list[tuple[str, str, str, str]] = [
     # 1. AI / 科技硬核
-    ("GSXQTUM Index", "GSXQTUM", "量子计算", "Quantum Computing", "AI与硬科技"),
-    ("GSXCYBR Index", "GSXCYBR", "网络安全", "Cyber Security", "AI与硬科技"),
-    ("GSXSOFT Index", "GSXSOFT", "AI抗冲击软件", "Software AI Resilient", "AI与硬科技"),
-    ("GSXAISF Index", "GSXAISF", "AI软件先锋", "AI Software Pioneers", "AI与硬科技"),
-    ("GSXOPAI Index", "GSXOPAI", "OpenAI生态链", "OpenAI Ecosystem", "AI与硬科技"),
-    ("GSXANTH Index", "GSXANTH", "Anthropic生态链", "Anthropic Ecosystem", "AI与硬科技"),
-    ("GSXMEMO Index", "GSXMEMO", "存储芯片", "Memory", "AI与硬科技"),
-    ("GSXOPTN Index", "GSXOPTN", "光通信与网络", "Optical & Networking", "AI与硬科技"),
-    ("GSXSEMI Index", "GSXSEMI", "半导体及设备", "Semis & Semi Equip", "AI与硬科技"),
-    ("GSXSCHP Index", "GSXSCHP", "AI暴露半导体", "AI-Exposed Semis", "AI与硬科技"),
-    ("GSXMEGA Index", "GSXMEGA", "超大盘科技", "Mega Cap Tech", "AI与硬科技"),
-    ("GSXDATC Index", "GSXDATC", "数据中心", "Data Centers", "AI与硬科技"),
-    ("GSXAIAD Index", "GSXAIAD", "AI应用采纳者", "AI Adopters", "AI与硬科技"),
-    ("GSXAIRK Index", "GSXAIRK", "AI颠覆风险", "AI Risk", "AI与硬科技"),
-    ("GSXSAAS Index", "GSXSAAS", "高增长SaaS", "High Growth SaaS", "AI与硬科技"),
-    ("GSXTECH Index", "GSXTECH", "科技硬件", "Tech Hardware", "AI与硬科技"),
-    ("GSXCRYP Index", "GSXCRYP", "加密货币生态", "Crypto & Crypto Linked", "AI与硬科技"),
-    ("GSXMETA Index", "GSXMETA", "元宇宙与AR", "Metaverse", "AI与硬科技"),
+    ("QTUM", "量子计算", "Quantum Computing", "AI与硬科技"),
+    ("CYBR", "网络安全", "Cyber Security", "AI与硬科技"),
+    ("SOFT", "AI抗冲击软件", "Software AI Resilient", "AI与硬科技"),
+    ("AISF", "AI软件先锋", "AI Software Pioneers", "AI与硬科技"),
+    ("OPAI", "OpenAI生态链", "OpenAI Ecosystem", "AI与硬科技"),
+    ("ANTH", "Anthropic生态链", "Anthropic Ecosystem", "AI与硬科技"),
+    ("MEMO", "存储芯片", "Memory", "AI与硬科技"),
+    ("OPTN", "光通信与网络", "Optical & Networking", "AI与硬科技"),
+    ("SEMI", "半导体及设备", "Semis & Semi Equip", "AI与硬科技"),
+    ("SCHP", "AI暴露半导体", "AI-Exposed Semis", "AI与硬科技"),
+    ("MEGA", "超大盘科技", "Mega Cap Tech", "AI与硬科技"),
+    ("DATC", "数据中心", "Data Centers", "AI与硬科技"),
+    ("AIAD", "AI应用采纳者", "AI Adopters", "AI与硬科技"),
+    ("AIRK", "AI颠覆风险", "AI Risk", "AI与硬科技"),
+    ("SAAS", "高增长SaaS", "High Growth SaaS", "AI与硬科技"),
+    ("TECH", "科技硬件", "Tech Hardware", "AI与硬科技"),
+    ("CRYP", "加密货币生态", "Crypto & Crypto Linked", "AI与硬科技"),
+    ("META", "元宇宙与AR", "Metaverse", "AI与硬科技"),
+    ("COMM", "通信服务", "Communication Services", "AI与硬科技"),
+    ("MEDA", "媒体与娱乐", "Media & Entertainment", "AI与硬科技"),
     # 2. 电力 / 核电 / 资源能源
-    ("GSXAIPW Index", "GSXAIPW", "AI电力基建", "AI Power", "电力与资源"),
-    ("GSXNUCL Index", "GSXNUCL", "核能发电", "Nuclear Energy", "电力与资源"),
-    ("GSXURNM Index", "GSXURNM", "铀矿开采", "Uranium Miners", "电力与资源"),
-    ("GSXGOLD Index", "GSXGOLD", "黄金矿业", "Gold Miners", "电力与资源"),
-    ("GSXCOPR Index", "GSXCOPR", "铜矿开采", "Copper Miners", "电力与资源"),
-    ("GSXRARE Index", "GSXRARE", "稀土战略金属", "Rare Earths", "电力与资源"),
-    ("GSXRNW Index", "GSXRNW", "可再生能源", "Renewable Energy", "电力与资源"),
-    ("GSXENER Index", "GSXENER", "传统油气能源", "Energy", "电力与资源"),
-    ("GSXEXPD Index", "GSXEXPD", "油气勘探开采", "Exploration & Production", "电力与资源"),
-    ("GSXMETL Index", "GSXMETL", "金属与采矿", "Metals & Mining", "电力与资源"),
-    ("GSXCHEM Index", "GSXCHEM", "基础化工", "Basic Chemicals", "电力与资源"),
-    ("GSXUTIL Index", "GSXUTIL", "公用事业", "Utilities", "电力与资源"),
+    ("AIPW", "AI电力基建", "AI Power", "电力与资源"),
+    ("NUCL", "核能发电", "Nuclear Energy", "电力与资源"),
+    ("URNM", "铀矿开采", "Uranium Miners", "电力与资源"),
+    ("GOLD", "黄金矿业", "Gold Miners", "电力与资源"),
+    ("COPR", "铜矿开采", "Copper Miners", "电力与资源"),
+    ("RARE", "稀土战略金属", "Rare Earths", "电力与资源"),
+    ("RNW", "可再生能源", "Renewable Energy", "电力与资源"),
+    ("ENER", "传统油气能源", "Energy", "电力与资源"),
+    ("EXPD", "油气勘探开采", "Exploration & Production", "电力与资源"),
+    ("METL", "金属与采矿", "Metals & Mining", "电力与资源"),
+    ("CHEM", "基础化工", "Basic Chemicals", "电力与资源"),
+    ("UTIL", "公用事业", "Utilities", "电力与资源"),
+    ("MLPS", "能源管道MLP", "MLPs", "电力与资源"),
+    ("INFR", "美国基建", "U.S. Infrastructure", "电力与资源"),
     # 3. 军工 / 航空航天 / 智驾出行
-    ("GSXDEFN Index", "GSXDEFN", "国防军工", "Defense", "制造与出行"),
-    ("GSXSPND Index", "GSXSPND", "国防开支受益", "Defense Spending", "制造与出行"),
-    ("GSXDRON Index", "GSXDRON", "无人机与eVTOL", "Drones & eVTOLs", "制造与出行"),
-    ("GSXSPC Index", "GSXSPC", "太空探索商业航天", "Space Exploration", "制造与出行"),
-    ("GSXAERO Index", "GSXAERO", "航空航天", "Aerospace", "制造与出行"),
-    ("GSXAUTV Index", "GSXAUTV", "自动驾驶", "Autonomous Vehicles", "制造与出行"),
-    ("GSXEVS Index", "GSXEVS", "电动车产业链", "Electric Vehicles", "制造与出行"),
-    ("GSXAUTO Index", "GSXAUTO", "汽车及零部件", "Autos & Auto Parts", "制造与出行"),
-    ("GSXRESI Index", "GSXRESI", "美国制造业回流", "US Reshoring", "制造与出行"),
-    ("GSXBLDR Index", "GSXBLDR", "住宅建筑商", "Homebuilders", "制造与出行"),
-    ("GSXTRAN Index", "GSXTRAN", "交通运输", "Transportation", "制造与出行"),
+    ("DEFN", "国防军工", "Defense", "制造与出行"),
+    ("SPND", "国防开支受益", "Defense Spending", "制造与出行"),
+    ("DRON", "无人机与eVTOL", "Drones & eVTOLs", "制造与出行"),
+    ("SPC", "太空探索商业航天", "Space Exploration", "制造与出行"),
+    ("AERO", "航空航天", "Aerospace", "制造与出行"),
+    ("AUTV", "自动驾驶", "Autonomous Vehicles", "制造与出行"),
+    ("EVS", "电动车产业链", "Electric Vehicles", "制造与出行"),
+    ("AUTO", "汽车及零部件", "Autos & Auto Parts", "制造与出行"),
+    ("RESI", "美国制造业回流", "US Reshoring", "制造与出行"),
+    ("BLDR", "住宅建筑商", "Homebuilders", "制造与出行"),
+    ("TRAN", "交通运输", "Transportation", "制造与出行"),
     # 4. 医药 / GLP-1 / 消费
-    ("GSXGLPW Index", "GSXGLPW", "GLP-1减肥药赢家", "GLP-1 Winners", "医药与消费"),
-    ("GSXGLPL Index", "GSXGLPL", "GLP-1冲击受损", "GLP-1 Food Losers", "医药与消费"),
-    ("GSXBIOT Index", "GSXBIOT", "生物科技", "Biotechnology", "医药与消费"),
-    ("GSXPHRM Index", "GSXPHRM", "大型制药", "Pharmaceuticals", "医药与消费"),
-    ("GSXHLTH Index", "GSXHLTH", "医疗保健", "Health Care", "医药与消费"),
-    ("GSXLIFE Index", "GSXLIFE", "生命科学工具", "Life Sciences Tools", "医药与消费"),
-    ("GSXSTAP Index", "GSXSTAP", "必需消费品", "Consumer Staples", "医药与消费"),
-    ("GSXDISC Index", "GSXDISC", "可选消费", "Consumer Discretionary", "医药与消费"),
-    ("GSXSHOP Index", "GSXSHOP", "零售百货", "Retail", "医药与消费"),
-    ("GSXLEIS Index", "GSXLEIS", "旅游休闲酒店", "Travel & Leisure", "医药与消费"),
-    ("GSXREST Index", "GSXREST", "餐饮连锁", "Restaurants", "医药与消费"),
-    ("GSXAPRL Index", "GSXAPRL", "服装鞋履", "Apparel & Footwear", "医药与消费"),
-    # 5. 金融 / 宏观 / 因子
-    ("GSXBANK Index", "GSXBANK", "大型银行", "Banks", "金融与因子"),
-    ("GSXREGB Index", "GSXREGB", "区域银行", "Regional Banks", "金融与因子"),
-    ("GSXFINL Index", "GSXFINL", "大金融", "Financials", "金融与因子"),
-    ("GSXALTS Index", "GSXALTS", "另类资管PE", "Alternative AMs", "金融与因子"),
-    ("GSXPAYM Index", "GSXPAYM", "数字支付", "Payments", "金融与因子"),
-    ("GSXREIT Index", "GSXREIT", "房地产REITs", "Real Estate", "金融与因子"),
-    ("GSXSHRT Index", "GSXSHRT", "高空头逼空篮子", "High Short Interest", "金融与因子"),
-    ("GSXMEME Index", "GSXMEME", "散户Meme热股", "Meme Stocks", "金融与因子"),
-    ("GSXIPO Index", "GSXIPO", "次新股IPO篮子", "IPO Basket", "金融与因子"),
-    ("GSXQUAL Index", "GSXQUAL", "高质量资产负债表", "High Quality Bal Sheets", "金融与因子"),
-    ("GSXLOQL Index", "GSXLOQL", "低质量资产负债表", "Low Quality Bal Sheets", "金融与因子"),
-    ("GSXGROW Index", "GSXGROW", "纯粹成长因子", "Pure Growth", "金融与因子"),
-    ("GSXVALU Index", "GSXVALU", "纯粹价值因子", "Pure Value", "金融与因子"),
-    ("GSXRATE Index", "GSXRATE", "降息受益篮子", "Rate Cut Winners", "金融与因子"),
-    ("GSXINFL Index", "GSXINFL", "通胀受益篮子", "Inflation Beneficiaries", "金融与因子"),
-    ("GSXCHIN Index", "GSXCHIN", "中国营收敞口", "China Exposed", "金融与因子"),
+    ("GLPW", "GLP-1减肥药赢家", "GLP-1 Winners", "医药与消费"),
+    ("GLPL", "GLP-1冲击受损", "GLP-1 Food Losers", "医药与消费"),
+    ("BIO", "生物科技", "Biotechnology", "医药与消费"),
+    ("PHRM", "大型制药", "Pharmaceuticals", "医药与消费"),
+    ("HLTH", "医疗保健", "Health Care", "医药与消费"),
+    ("LIFE", "生命科学工具", "Life Sciences Tools", "医药与消费"),
+    ("STAP", "必需消费品", "Consumer Staples", "医药与消费"),
+    ("DISC", "可选消费", "Consumer Discretionary", "医药与消费"),
+    ("SHOP", "零售百货", "Retail", "医药与消费"),
+    ("LEIS", "旅游休闲酒店", "Travel & Leisure", "医药与消费"),
+    ("REST", "餐饮连锁", "Restaurants", "医药与消费"),
+    ("APRL", "服装鞋履", "Apparel & Footwear", "医药与消费"),
+    # 5. 金融 / 宏观 / 政策 / 因子
+    ("BANK", "大型银行", "Banks", "金融与因子"),
+    ("REGB", "区域银行", "Regional Banks", "金融与因子"),
+    ("FINL", "大金融", "Financials", "金融与因子"),
+    ("ALTS", "另类资管PE", "Alternative AMs", "金融与因子"),
+    ("PAYM", "数字支付", "Payments", "金融与因子"),
+    ("REIT", "房地产REITs", "Real Estate", "金融与因子"),
+    ("SHRT", "高空头逼空篮子", "High Short Interest", "金融与因子"),
+    ("MEME", "散户Meme热股", "Meme Stocks", "金融与因子"),
+    ("IPO", "次新股IPO篮子", "IPO Basket", "金融与因子"),
+    ("QUAL", "高质量资产负债表", "High Quality Bal Sheets", "金融与因子"),
+    ("LOQL", "低质量资产负债表", "Low Quality Bal Sheets", "金融与因子"),
+    ("GROW", "纯粹成长因子", "Pure Growth", "金融与因子"),
+    ("VALU", "纯粹价值因子", "Pure Value", "金融与因子"),
+    ("RATE", "降息受益篮子", "Rate Cut Winners", "金融与因子"),
+    ("INFL", "通胀受益篮子", "Inflation Beneficiaries", "金融与因子"),
+    ("CHIN", "中国营收敞口", "China Exposed", "金融与因子"),
+    ("DOGE", "DOGE削减开支风险", "DOGE Risk", "金融与因子"),
+    ("MAHA", "MAHA医疗政策风险", "MAHA Risk", "金融与因子"),
 ]
 
 
@@ -121,7 +131,7 @@ def load_csv_baskets(csv_path: str) -> list[tuple[str, str, str, str, str]]:
             desc = norm.get("description") or norm.get("name") or sid
             zh = norm.get("zh_name") or desc
             en = norm.get("en_name") or desc
-            cat = norm.get("category") or "高盛GSX主题"
+            cat = norm.get("category") or "美股主题篮子"
             out.append((tkr, sid, zh, en, cat))
     return out
 
@@ -131,7 +141,6 @@ def init_xbbg():
     import xbbg
     from xbbg import blp
 
-    # xbbg 1.9.x backend & column configuration
     for obj in (xbbg, blp):
         if hasattr(obj, "set_backend"):
             try:
@@ -147,17 +156,13 @@ def init_xbbg():
 
 
 def extract_bdh_series(df, expected_tickers: list[str]):
-    """
-    Universal parser for blp.bdh() output across xbbg 1.9.x (long/flat DataFrame)
-    and xbbg 0.7.x (MultiIndex columns). Returns dict[ticker -> pd.Series(DatetimeIndex -> float)].
-    """
+    """Universal parser for blp.bdh() output across xbbg 1.9.x (long/flat) and 0.7.x (MultiIndex)."""
     import pandas as pd
 
     out: dict[str, pd.Series] = {}
     if df is None or getattr(df, "empty", True):
         return out
 
-    # Case 1: MultiIndex columns (legacy xbbg: level 0 = ticker, level 1 = field)
     if isinstance(df.columns, pd.MultiIndex):
         lvl0 = set(df.columns.get_level_values(0))
         for tkr in expected_tickers:
@@ -170,24 +175,19 @@ def extract_bdh_series(df, expected_tickers: list[str]):
                     out[tkr] = s.sort_index()
         return out
 
-    # Case 2: Flat / long DataFrame (xbbg 1.9.x pyo3-xbbg)
     cols_lower = {str(c).lower(): c for c in df.columns}
     sec_col = cols_lower.get("security") or cols_lower.get("ticker")
     dt_col = cols_lower.get("date")
     val_col = cols_lower.get("px_last") or cols_lower.get("value")
     if val_col is None:
-        # Pick first numeric-like column that is not security/date
         for c in df.columns:
-            if c not in (sec_col, dt_col):
+            if c not in (sec_col, dt_col, cols_lower.get("field")):
                 val_col = c
                 break
 
     if sec_col is not None and val_col is not None:
         work = df.copy()
-        if dt_col is not None:
-            work["_dt"] = pd.to_datetime(work[dt_col])
-        else:
-            work["_dt"] = pd.to_datetime(work.index)
+        work["_dt"] = pd.to_datetime(work[dt_col]) if dt_col is not None else pd.to_datetime(work.index)
         work["_val"] = pd.to_numeric(work[val_col], errors="coerce")
         for sec, grp in work.groupby(sec_col):
             s = grp.set_index("_dt")["_val"].dropna().sort_index()
@@ -196,7 +196,6 @@ def extract_bdh_series(df, expected_tickers: list[str]):
                 out[str(sec).strip()] = s
         return out
 
-    # Case 3: Single-ticker flat DataFrame (no security column)
     if len(expected_tickers) == 1 and val_col is not None:
         idx = pd.to_datetime(df[dt_col]) if dt_col is not None else pd.to_datetime(df.index)
         s = pd.Series(pd.to_numeric(df[val_col], errors="coerce").values, index=idx).dropna().sort_index()
@@ -206,8 +205,22 @@ def extract_bdh_series(df, expected_tickers: list[str]):
     return out
 
 
+def probe_prefix(blp) -> str | None:
+    """Fast 1-second probe to find which broker prefix (USXI/UBSX/GSXU/GSXI/...) is valid on this terminal."""
+    probe_suffixes = ["CYBR", "QTUM", "GLPW", "GOLD", "STAP"]
+    for pref in CANDIDATE_PREFIXES:
+        cands = [f"{pref}{suf} Index" for suf in probe_suffixes]
+        try:
+            df = blp.bdp(cands, "PX_LAST")
+            if df is not None and not getattr(df, "empty", True) and len(df) > 0:
+                print(f"  [AUTO-DETECT] Matched valid prefix: {pref}* Index ({len(df)} probe hits)")
+                return pref
+        except Exception:
+            continue
+    return None
+
+
 def fetch_bdh_chunk(blp, tickers: list[str], start_str: str, end_str: str) -> dict:
-    """Fetch daily PX_LAST for a chunk; auto-fallback to single-ticker on BAD_SEC/batch error."""
     res = {}
     try:
         df = blp.bdh(tickers, "PX_LAST", start_date=start_str, end_date=end_str)
@@ -234,7 +247,6 @@ def normalize_member_code(bbg_member: str) -> str:
 
 
 def fetch_members(blp, ticker: str) -> list[dict]:
-    """Fetch INDX_MWEIGHT (preferred) with fallback to INDX_MEMBERS (works on xbbg 1.9 & 0.7)."""
     for field in ("INDX_MWEIGHT", "INDX_MEMBERS"):
         try:
             df = blp.bds(ticker, field)
@@ -247,7 +259,6 @@ def fetch_members(blp, ticker: str) -> list[dict]:
                 or cols.get("member")
             )
             if m_col is None:
-                # Skip leading 'security'/'ticker' column if xbbg 1.9 includes it
                 non_sec = [c for c in df.columns if str(c).lower() not in ("security", "ticker")]
                 m_col = non_sec[0] if non_sec else df.columns[0]
             w_col = cols.get("percentage_weight") or cols.get("weight")
@@ -277,7 +288,8 @@ def fetch_members(blp, ticker: str) -> list[dict]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Fetch Goldman Sachs GSX Thematic Baskets from Bloomberg (xbbg 1.9+ / 0.7)")
+    ap = argparse.ArgumentParser(description="Fetch US Thematic Baskets from Bloomberg (xbbg 1.9+ / 0.7)")
+    ap.add_argument("--prefix", default="", help="Exact ticker prefix from your BBG screen (e.g. USXI, UBSX, GSXU)")
     ap.add_argument("--years", type=int, default=5, help="History lookback in years (default: 5)")
     ap.add_argument("--out", default="themes/data/gs_us_themes_bbg.json", help="Output JSON path")
     ap.add_argument("--from-csv", default="", help="Use ONLY tickers from a BBG exported CSV (Security, Description)")
@@ -291,7 +303,6 @@ def main() -> None:
         blp = init_xbbg()
     except ImportError as exc:
         print(f"[ERROR] Missing dependency: {exc}", file=sys.stderr)
-        print("Install on Windows Bloomberg PC: pip install xbbg pandas", file=sys.stderr)
         sys.exit(1)
 
     end_dt = dt.date.today()
@@ -299,31 +310,37 @@ def main() -> None:
     start_str = start_dt.strftime("%Y-%m-%d")
     end_str = end_dt.strftime("%Y-%m-%d")
 
-    # 0. Smoke test SPX Index first so any API / schema issue is visible immediately
     print("[0/3] Testing Bloomberg connection with SPX Index...")
-    smoke_df = None
-    try:
-        smoke_df = blp.bdh("SPX Index", "PX_LAST", start_date=(end_dt - dt.timedelta(days=30)).strftime("%Y-%m-%d"), end_date=end_str)
-    except Exception as e:
-        print(f"[ERROR] Bloomberg smoke test failed: {e}", file=sys.stderr)
-        sys.exit(2)
+    smoke_df = blp.bdh("SPX Index", "PX_LAST", start_date=(end_dt - dt.timedelta(days=30)).strftime("%Y-%m-%d"), end_date=end_str)
     smoke_parsed = extract_bdh_series(smoke_df, ["SPX Index"])
     if "SPX Index" not in smoke_parsed:
-        print(f"[ERROR] SPX Index returned unexpected DataFrame format. Columns={list(smoke_df.columns) if smoke_df is not None else None}", file=sys.stderr)
-        if smoke_df is not None:
-            print(smoke_df.head(3), file=sys.stderr)
+        print(f"[ERROR] SPX Index parse failed. Columns={list(smoke_df.columns)}", file=sys.stderr)
         sys.exit(2)
-    print(f"  OK! SPX Index latest={smoke_parsed['SPX Index'].iloc[-1]:.2f} (cols={list(smoke_df.columns)})")
+    print(f"  OK! SPX Index latest={smoke_parsed['SPX Index'].iloc[-1]:.2f}")
 
     if args.from_csv:
         baskets = load_csv_baskets(args.from_csv)
     else:
-        baskets = list(GSX_BASKETS)
+        prefix = args.prefix.strip().upper()
+        if not prefix:
+            print("  Probing valid thematic basket prefix (USXI/UBSX/GSXU/GSXI/GSCB/MSXX...)...")
+            prefix = probe_prefix(blp) or ""
+        if not prefix:
+            print(
+                "\n[ACTION NEEDED] None of the built-in prefixes matched on your Bloomberg terminal.\n"
+                "Please check the first 4 letters of 'Quantum Computing' in your Excel/BBG table and run:\n"
+                "    python fetch_gs_themes_bbg.py --prefix <4_LETTERS>\n"
+                "OR save your Excel table as CSV (columns: Security, Description) and run:\n"
+                "    python fetch_gs_themes_bbg.py --from-csv your_table.csv\n",
+                file=sys.stderr,
+            )
+            sys.exit(3)
+        baskets = [(f"{prefix}{suf} Index", f"{prefix}{suf}", zh, en, cat) for suf, zh, en, cat in THEME_SUFFIXES]
         if args.extra_csv:
             baskets.extend(load_csv_baskets(args.extra_csv))
 
     tickers = [b[0] for b in baskets] + ["SPX Index"]
-    print(f"[1/3] Fetching {len(tickers)} GSX/SPX daily price series ({start_str} .. {end_str}), resampling to weekly...")
+    print(f"[1/3] Fetching {len(tickers)} daily price series ({start_str} .. {end_str}), resampling to weekly...")
 
     series_map: dict[str, pd.Series] = {}
     bad_tickers: list[str] = []
@@ -332,7 +349,6 @@ def main() -> None:
         got = fetch_bdh_chunk(blp, chunk, start_str, end_str)
         for tkr in chunk:
             if tkr in got:
-                # Resample daily -> weekly Monday close (matches tools_repo hs_dates)
                 w = got[tkr].resample("W-MON").last().dropna()
                 if len(w) >= 5:
                     series_map[tkr] = w
@@ -341,8 +357,8 @@ def main() -> None:
         print(f"  Progress: {min(i + args.batch_size, len(tickers))}/{len(tickers)} fetched ({len(series_map)} ok, {len(bad_tickers)} skipped)")
         time.sleep(0.15)
 
-    if not series_map:
-        print("[ERROR] No price data retrieved.", file=sys.stderr)
+    if len(series_map) <= 1:
+        print("[ERROR] Only SPX succeeded; check ticker prefix or Bloomberg entitlement for these custom baskets.", file=sys.stderr)
         sys.exit(2)
 
     all_dates = sorted({d.strftime("%Y-%m-%d") for s in series_map.values() for d in s.index})
@@ -376,7 +392,7 @@ def main() -> None:
     now_bjt = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     payload = {
         "updated_at": now_bjt,
-        "source": "Bloomberg GSX Official",
+        "source": "Bloomberg Official Themes",
         "freq": "W",
         "asof_date": all_dates[-1],
         "n_themes": len(themes_out),
@@ -388,7 +404,7 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    print(f"[3/3] Saved {len(themes_out)} official GSX themes -> {out_path} ({out_path.stat().st_size/1024:.1f} KB)")
+    print(f"[3/3] Saved {len(themes_out)} official themes -> {out_path} ({out_path.stat().st_size/1024:.1f} KB)")
     if bad_tickers:
         print(f"  Skipped invalid/unentitled tickers ({len(bad_tickers)}): {', '.join(bad_tickers[:20])}")
 

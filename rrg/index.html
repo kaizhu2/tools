@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>相对旋转图 (RRG) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>RRG · 相对旋转图</span></a>
+    <nav>
+      <a class="on" href="./index.html">相对旋转图 (RRG)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中...</div>
+  </div>
+</header>
+
+<div class="rrg-wrap" id="rrgRoot">
+  <!-- Bloomberg RRG Control Bar -->
+  <div class="rrg-bar">
+    <div class="rrg-bar-row">
+      <div class="rrg-seg" id="scopeSeg" role="group" aria-label="轮动主题">
+        <button type="button" data-scope="sec_US" class="on">美股行业 (vs 标普500)</button>
+        <button type="button" data-scope="sec_HK">港股行业 (vs 恒生指数)</button>
+        <button type="button" data-scope="sec_A">A股行业 (vs 沪深300)</button>
+        <button type="button" data-scope="mag7">美股科技七巨头</button>
+        <button type="button" data-scope="hktech">港股互联网龙头</button>
+        <button type="button" data-scope="semi">全球半导体龙头</button>
+      </div>
+
+      <div class="rrg-ctrl">
+        <label for="tailSel">拖尾长度</label>
+        <select id="tailSel">
+          <option value="4">4 周</option>
+          <option value="8" selected>8 周 (默认)</option>
+          <option value="12">12 周</option>
+          <option value="16">16 周</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rrg-bar-row">
+      <div class="rrg-play-bar">
+        <button id="btnPlay" class="rrg-pbtn" type="button">▶ 播放轮动动画</button>
+        <input id="timeSlider" class="rrg-slider" type="range" min="0" max="52" value="52">
+        <span id="curDateLbl" class="rrg-date-lbl">—</span>
+      </div>
+      <button id="btnExportCsv" class="rrg-vbtn" type="button">导出象限表 CSV</button>
+    </div>
+  </div>
+
+  <!-- 4-Quadrant Distribution KPI Strip -->
+  <div class="rrg-kpis" id="kpiStrip"></div>
+
+  <!-- Main RRG Quadrant Chart -->
+  <div class="rrg-sec-hd">
+    <h2>
+      <span>RRG 动态四象限轮动图 (JdK RS-Ratio vs RS-Momentum)</span>
+      <span class="rrg-sec-sub" id="heroSub">圆点为当前位置，拖尾反映过去 N 周顺时针轮动路径</span>
+    </h2>
+  </div>
+  <div class="rrg-panel">
+    <div id="chartRrg" class="rrg-chart"></div>
+  </div>
+
+  <!-- Quadrant Status Table -->
+  <div class="rrg-sec-hd">
+    <h2>
+      <span>各板块 / 标的象限定位与相对超额明细</span>
+      <span class="rrg-sec-sub">按 RS-Ratio 由高到低排序</span>
+    </h2>
+  </div>
+  <div class="rrg-panel">
+    <div class="rrg-tbl-wrap" id="tblWrap"></div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

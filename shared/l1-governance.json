@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 11:42",
+  "updated_at": "2026-12-31 11:58",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.7017,
@@ -117,6 +117,30 @@
       "title": "一致预期与意面图 (EEO)",
       "cadence": "weekly",
       "updated_at": "2026-12-31 11:34",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "rrg": {
+      "title": "相对旋转图 (RRG)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-cfnd.yml"
+    },
+    "eqs": {
+      "title": "自由条件选股器 (EQS)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:24",
+      "status": "ok",
+      "label": "正常",
+      "workflow": "update-ftw.yml"
+    },
+    "gf": {
+      "title": "基本面自由叠图 (GF)",
+      "cadence": "weekly",
+      "updated_at": "2026-12-31 11:57",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

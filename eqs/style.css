@@ -1,0 +1,185 @@
+/* EQS · Bloomberg Equity Screening Funnel Module Styles
+ * Loaded strictly BEFORE ../theme-dark.css per WorkBuddy Gate 2.
+ */
+
+.eqs-wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+
+.eqs-bar {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eqs-templates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.eqs-tpl {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink2);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font: 600 11.5px/1.3 inherit;
+  cursor: pointer;
+}
+.eqs-tpl:hover { border-color: var(--blue); color: var(--blue); }
+.eqs-tpl.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.eqs-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+.eqs-f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.eqs-f label { font-weight: 700; color: var(--ink3); }
+.eqs-f input,
+.eqs-f select {
+  height: 31px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--ink);
+  font: 600 12px/1 inherit;
+}
+
+/* Screening Funnel Strip */
+.eqs-funnel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.eqs-fstep {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.eqs-fstep b { color: var(--blue); }
+.eqs-farrow { color: var(--ink3); font-weight: 700; }
+
+.eqs-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 10px;
+}
+.eqs-sec-hd h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eqs-sec-sub { font-size: 12px; color: var(--ink3); font-weight: 500; }
+.eqs-vbtn {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink2);
+  font: 600 11.5px/1 inherit;
+  cursor: pointer;
+}
+.eqs-vbtn:hover { border-color: var(--blue); color: var(--blue); }
+
+.eqs-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .eqs-grid-2 { grid-template-columns: 1fr; }
+}
+.eqs-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.eqs-grid-2 .eqs-panel { margin-bottom: 0; }
+.eqs-panel-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.eqs-panel-hd h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.eqs-chart { width: 100%; height: 280px; flex: 1; min-height: 230px; }
+
+.eqs-tbl-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.eqs-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.eqs-tbl thead th {
+  padding: 8px 6px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eqs-tbl thead th.tl { text-align: left; }
+.eqs-tbl tbody td {
+  padding: 6px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.eqs-tbl tbody td.tl { text-align: left; }
+.eqs-tbl tbody tr:hover { background: var(--panel2); }
+.val-up { color: var(--up); font-weight: 700; }
+.val-down { color: var(--down); font-weight: 700; }
+.eqs-jump {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--blue);
+  text-decoration: none;
+  margin-left: 2px;
+}
+.eqs-jump:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+.eqs-err {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--down);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}

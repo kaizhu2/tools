@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>基本面自由叠图 (GF) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>基本面自由叠图 (GF)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG GF · 5Y 基本面叠图</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-top">
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索三地股票代码或简称（如 NVDA / 00700 / 600519.SH / 茅台）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <div class="mode-group" id="modeGroup">
+        <button class="mode-btn on" data-mode="raw" type="button">双轴原值</button>
+        <button class="mode-btn" data-mode="norm" type="button">首期=100</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">快捷组合</span>
+      <div class="chips" id="presetBar">
+        <button class="chip on" data-preset="quality" type="button">股价 + ROE + 毛利率</button>
+        <button class="chip" data-preset="growth" type="button">股价 + 营收增速 + 净利增速</button>
+        <button class="chip" data-preset="valuation" type="button">股价 + P/E + P/B</button>
+        <button class="chip" data-preset="profit" type="button">ROE + ROIC + 营业利润率</button>
+        <button class="chip" data-preset="ev" type="button">股价 + EV/EBITDA + 资产负债率</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <span class="ctrl-lbl">自由勾选指标（左轴股价 + 右轴 1–4 项）</span>
+      <div class="metric-pills" id="metricPills"></div>
+    </div>
+  </div>
+
+  <div class="stock-head" id="stockHead">
+    <div class="stock-title" id="stockTitle">加载数据中…</div>
+    <div class="stock-meta" id="stockMeta"></div>
+    <div class="stock-links" id="stockLinks"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>5 年股价与基本面自由叠图（Bloomberg GF）</h2>
+      <span class="sec-sub" id="mainSub">左轴：股价 ｜ 右轴：所选财务与估值指标</span>
+    </div>
+    <div id="chartMain" class="chart-main"></div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>盈利能力与利润率轨迹</h2>
+        <span class="sec-sub">ROE / ROIC / 毛利率 / 营业利润率 (%)</span>
+      </div>
+      <div id="chartProfit" class="chart-sub"></div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>成长性与估值中枢</h2>
+        <span class="sec-sub">营收/净利增速 (%) vs P/E · P/B (x)</span>
+      </div>
+      <div id="chartGrowthVal" class="chart-sub"></div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>5 年季度基本面与估值明细表</h2>
+      <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="dataTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：数据源自 WorkBuddy 5 年 Bloomberg PIT 财务与估值表（季度末截面采样，2021-Q4 至最新季度）。P/E、P/B、P/S、EV/EBITDA 已过滤负值及极端异常值（如 P/E&gt;500x）以防图表坐标失真；勾选多单位指标时可一键切换「首期=100」归一化视图。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

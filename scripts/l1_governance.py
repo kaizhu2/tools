@@ -81,6 +81,24 @@ MODULE_SPECS = {
         "paths": ["eeo/data/eeo_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "rrg": {
+        "title": "相对旋转图 (RRG)",
+        "cadence": "weekly",
+        "paths": ["hs/data/hs_meta.json"],
+        "workflow": "update-cfnd.yml",
+    },
+    "eqs": {
+        "title": "自由条件选股器 (EQS)",
+        "cadence": "weekly",
+        "paths": ["rv/data/rv_snapshot.json", "mrr/data/mrr_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
+    "gf": {
+        "title": "基本面自由叠图 (GF)",
+        "cadence": "weekly",
+        "paths": ["gf/data/gf_index.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

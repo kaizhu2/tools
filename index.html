@@ -211,6 +211,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
       <option value="./rv/?code=">可比估值矩阵 (RV)</option>
       <option value="./hvg/?code=">波动率锥与回撤 (HVG)</option>
       <option value="./eeo/?code=">一致预期与意面图 (EEO)</option>
+      <option value="./gf/?code=">基本面自由叠图 (GF)</option>
     </select>
     <button id="l1JumpBtn" type="button" class="btn" style="height:30px;padding:0 12px;font-size:12px">直达 →</button>
     <span id="l1GovSummary" style="margin-left:auto;color:var(--ink3);font-size:11.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"></span>
@@ -368,6 +369,47 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
           <span class="tag gd">EEO + EEB + ANR</span>
           <span class="tag sh">FY26–28 意面图</span>
           <span class="tag bl">分歧度 / 目标价</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+      <a class="card" href="./rrg/" data-id="rrg" data-group="quant">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">12</span><span class="sep">/</span><span class="lbl">BBG RRG · RELATIVE ROTATION</span></div>
+        <div class="ct" spellcheck="false" data-default="相对旋转图 (RRG)" title="双击可修改名称">相对旋转图 (RRG)</div>
+        <div class="ce">JdK RS-Ratio &amp; RS-Momentum</div>
+        <div class="cd">对标彭博 <b>RRG</b>：采用标准 <b>JdK RS-Ratio / RS-Momentum</b> 四象限模型，支持全球指数、美股板块、中概与 A/港核心行业轮动，配 <b>4–16 周彗星尾迹</b>、时间轴回放动画与四象限动量排序表。</div>
+        <div class="tags">
+          <span class="tag gd">BBG RRG 对标</span>
+          <span class="tag pu">四象限彗星尾迹</span>
+          <span class="tag bl">时间轴动画回放</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+
+      <a class="card" href="./eqs/" data-id="eqs" data-group="fundamental">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">13</span><span class="sep">/</span><span class="lbl">BBG EQS · EQUITY SCREENING</span></div>
+        <div class="ct" spellcheck="false" data-default="自由条件选股器 (EQS)" title="双击可修改名称">自由条件选股器 (EQS)</div>
+        <div class="ce">Multi-Factor Funnel Screener</div>
+        <div class="cd">对标彭博 <b>EQS</b>：打通三地 <b>1,499 只标的</b>的估值、成长、质量、动量与卖方空间，内置 <b>7 套机构策略模板</b>与动态漏斗淘汰柱状图，支持多条件自由组合、行业分布、排序及 CSV 一键导出。</div>
+        <div class="tags">
+          <span class="tag gd">BBG EQS 对标</span>
+          <span class="tag sh">7 套机构模板</span>
+          <span class="tag bl">实时漏斗筛选</span>
+        </div>
+        <div class="cfoot">进入工具 <span>→</span></div>
+      </a>
+
+      <a class="card" href="./gf/" data-id="gf" data-group="fundamental">
+        <button class="grip" type="button" aria-label="拖动排序" title="拖动排序"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11" cy="12" r="1.4"/></svg></button>
+        <div class="cnum"><span class="no">14</span><span class="sep">/</span><span class="lbl">BBG GF · GRAPH FUNDAMENTALS</span></div>
+        <div class="ct" spellcheck="false" data-default="基本面自由叠图 (GF)" title="双击可修改名称">基本面自由叠图 (GF)</div>
+        <div class="ce">5Y Fundamentals &amp; Price Overlay</div>
+        <div class="cd">对标彭博 <b>GF</b>：覆盖三地 <b>1,372 只标的 5 年季度 PIT 财务数据</b>，自由勾选股价与 <b>ROE / ROIC / 毛利率 / 营收净利增速 / P/E / P/B / EV/EBITDA</b> 同图双轴或归一化对比，附完整财务明细导出。</div>
+        <div class="tags">
+          <span class="tag gd">BBG GF 对标</span>
+          <span class="tag sh">13 项指标自由叠图</span>
+          <span class="tag bl">5Y 季度 PIT</span>
         </div>
         <div class="cfoot">进入工具 <span>→</span></div>
       </a>

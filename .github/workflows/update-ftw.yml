@@ -1,4 +1,4 @@
-name: Update FTW Factor Monitor Data
+name: Update Factor & Fundamental Tools (FTW / ERN / RV / EEO)
 
 on:
   workflow_dispatch: {}
@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-ftw:
+  update-fundamental-tools:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout tools repo
         uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
       - name: Install Python dependencies
         run: pip install --quiet numpy
 
-      - name: Sync WorkBuddy 5Y PIT factor files & rebuild FTW
+      - name: Sync WorkBuddy 5Y PIT tables & rebuild FTW / ERN / RV / EEO
         env:
           WB_TOKEN: ${{ secrets.WORKBUDDY_TOKEN }}
         run: |
@@ -42,10 +42,13 @@ jobs:
           fi
           mkdir -p /tmp/wb_sync/shared/bbg_5y
           for p in shared/universe.json \
+                   shared/benchmarks_3y.json \
                    shared/bbg_5y/prices_vol_mc_5y.csv.gz \
                    shared/bbg_5y/fundamentals_5y.csv.gz \
                    shared/bbg_5y/fundamentals_extra_5y.csv.gz \
                    shared/bbg_5y/ntm_consensus_5y.csv.gz \
+                   shared/bbg_5y/cy_consensus_bbg.csv.gz \
+                   shared/bbg_5y/consensus_tp_5y.csv.gz \
                    shared/bbg_5y/short_interest_5y.csv.gz \
                    shared/bbg_5y/sfc_hk_short_5y.csv.gz \
                    shared/bbg_5y/earnings_surprise_5y.csv.gz; do
@@ -54,8 +57,11 @@ jobs:
               -o "/tmp/wb_sync/${p}"
           done
           python3 scripts/build_ftw_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_ern_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_rv_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_eeo_data.py --wb-dir /tmp/wb_sync
 
-      - name: Refresh L1 governance & run 9-gate parity audit
+      - name: Refresh L1 governance & run 10-gate parity audit
         run: |
           set -euo pipefail
           python3 scripts/l1_governance.py
@@ -66,12 +72,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ftw/data shared/l1-governance.json updates.json
+          git add ftw/data ern/data rv/data eeo/data shared/l1-governance.json updates.json
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
           fi
-          git commit -m "data(ftw): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          git commit -m "data(fundamental-tools): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
           pushed=0
           for i in 1 2 3; do
             git fetch origin main --depth=50

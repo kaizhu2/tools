@@ -89,6 +89,11 @@ def daily_to_slots(pairs):
         idx = date_to_slot(dt)
         if 0 <= idx < N_SLOTS:
             slots[idx] = float(px)
+    # Filter Yahoo Finance pre-IPO 0.005 placeholder bad ticks (p0 < 0.05 followed by >50x jump)
+    for t in range(N_SLOTS - 1):
+        p0, p1 = slots[t], slots[t + 1]
+        if math.isfinite(p0) and math.isfinite(p1) and p0 < 0.05 and p1 / max(p0, 1e-9) > 50.0:
+            slots[t] = float("nan")
     return slots
 
 

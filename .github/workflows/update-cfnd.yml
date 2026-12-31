@@ -1,4 +1,4 @@
-name: Update CFND Correlation Data
+name: Update Market & Price Tools (CFND / HS / BETA / COMP / HVG / MRR)
 
 on:
   workflow_dispatch: {}
@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-cfnd:
+  update-price-tools:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout tools repo
         uses: actions/checkout@v4
@@ -28,24 +28,32 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Sync latest WorkBuddy universe & 5Y prices (if WORKBUDDY_TOKEN configured)
+      - name: Sync latest WorkBuddy prices & IV and rebuild CFND / HS / HVG / MRR
         env:
           WB_TOKEN: ${{ secrets.WORKBUDDY_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${WB_TOKEN:-}" ]; then
-            echo "WORKBUDDY_TOKEN not set; skipping cross-repo price sync and refreshing governance only."
+            echo "WORKBUDDY_TOKEN not set; skipping cross-repo sync."
             exit 0
           fi
           mkdir -p /tmp/wb_sync/shared/bbg_5y
-          for p in shared/universe.json shared/benchmarks_3y.json shared/bbg_5y/prices_vol_mc_5y.csv.gz; do
+          for p in shared/universe.json \
+                   shared/benchmarks_3y.json \
+                   shared/bbg_5y/prices_vol_mc_5y.csv.gz \
+                   shared/bbg_5y/ntm_consensus_5y.csv.gz \
+                   shared/bbg_5y/options_iv_skew_5y.csv.gz; do
             curl -fsSL -H "Authorization: token ${WB_TOKEN}" \
               "https://raw.githubusercontent.com/kaizhu2/workbuddy/main/${p}" \
               -o "/tmp/wb_sync/${p}"
           done
           python3 scripts/build_cfnd_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_cfnd_daily.py --workers 12 --days 360
+          python3 scripts/build_hs_data.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_hvg_iv.py --wb-dir /tmp/wb_sync
+          python3 scripts/build_mrr_data.py --wb-dir /tmp/wb_sync
 
-      - name: Refresh L1 governance & run 9-gate parity audit
+      - name: Refresh L1 governance & run 10-gate parity audit
         run: |
           set -euo pipefail
           python3 scripts/l1_governance.py
@@ -56,12 +64,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cfnd/data shared/l1-governance.json updates.json
+          git add cfnd/data hs/data hvg/data mrr/data shared/l1-governance.json updates.json
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
           fi
-          git commit -m "data(cfnd): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+          git commit -m "data(market-tools): update $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
           pushed=0
           for i in 1 2 3; do
             git fetch origin main --depth=50

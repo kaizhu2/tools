@@ -99,7 +99,7 @@
 
     document.getElementById('kpiStrip').innerHTML =
       '<div class="eeo-kpi">' +
-        '<div class="eeo-kpi-lbl">NTM EPS &amp; 预期修正 (' + esc(it.c) + ')</div>' +
+        '<div class="eeo-kpi-lbl">下季 EPS (1FQ) &amp; 修正 (' + esc(it.c) + ')</div>' +
         '<div class="eeo-kpi-val">' + fmtN(epsL.v, 2) + ' <span class="' + clsVal(rev3m) + '" style="font-size:13px">3M ' + fmtPct(rev3m, true) + '</span></div>' +
         '<div class="eeo-kpi-sub">1M ' + fmtPct(revPct(R.eps, 1), true) + ' · 6M ' + fmtPct(revPct(R.eps, 6), true) + ' · 1Y ' + fmtPct(rev1y, true) + '</div>' +
       '</div>' +
@@ -135,8 +135,8 @@
     document.getElementById('tblSub').textContent = toSimp(it.n) + ' (' + it.c + ' · ' + it.s + ') · 最新数据月 ' + R.ym[R.ym.length - 1];
 
     var rows = [
-      { lbl: 'NTM Forward EPS', arr: R.eps, d: 3 },
-      { lbl: 'NTM Forward Sales', arr: R.sal, d: 1 },
+      { lbl: '下季一致预期 EPS (1FQ)', arr: R.eps, d: 3 },
+      { lbl: '下季一致预期 Sales (1FQ)', arr: R.sal, d: 1 },
       { lbl: 'FY2026 一致预期 EPS', arr: R.e26, d: 3 },
       { lbl: 'FY2027 一致预期 EPS', arr: R.e27, d: 3 },
       { lbl: 'FY2028 一致预期 EPS', arr: R.e28, d: 3 },
@@ -196,16 +196,16 @@
     var R = state.curRec;
     ch.setOption({
       tooltip: { trigger: 'axis', confine: true },
-      legend: { top: 0, data: ['股价 (左轴)', 'NTM EPS (右轴)'] },
+      legend: { top: 0, data: ['股价 (左轴)', (R.e26 && R.e26.some(function(v){return v!=null;}) ? 'FY26 全年 EPS (右轴)' : '1FQ EPS (右轴)')] },
       grid: { top: 38, left: 50, right: 48, bottom: 28, containLabel: true },
       xAxis: { type: 'category', data: R.ym, axisLabel: { hideOverlap: true } },
       yAxis: [
         { type: 'value', name: '股价', scale: true },
-        { type: 'value', name: 'NTM EPS', scale: true, splitLine: { show: false } }
+        { type: 'value', name: 'EPS', scale: true, splitLine: { show: false } }
       ],
       series: [
         { name: '股价 (左轴)', type: 'line', data: R.px, connectNulls: true, showSymbol: false, lineStyle: { width: 2.2, color: '#2563eb' }, itemStyle: { color: '#2563eb' } },
-        { name: 'NTM EPS (右轴)', type: 'line', yAxisIndex: 1, data: R.eps, connectNulls: true, showSymbol: false, lineStyle: { width: 2.2, color: '#d97706' }, itemStyle: { color: '#d97706' } }
+        { name: (R.e26 && R.e26.some(function(v){return v!=null;}) ? 'FY26 全年 EPS (右轴)' : '1FQ EPS (右轴)'), type: 'line', yAxisIndex: 1, data: (R.e26 && R.e26.some(function(v){return v!=null;}) ? R.e26 : R.eps), connectNulls: true, showSymbol: false, lineStyle: { width: 2.2, color: '#d97706' }, itemStyle: { color: '#d97706' } }
       ]
     }, true);
   }

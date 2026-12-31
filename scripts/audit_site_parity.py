@@ -148,13 +148,21 @@ def main():
             if not first_keys or first_keys[0] != "updated_at":
                 failures.append(f"Gate9({mrel}): updated_at is not the first top-level key")
 
+
+    # Gate 10: All scripts/build_*.py must be wired into .github/workflows/*.yml
+    wf_all = "\n".join(read_text(w) for w in glob.glob(os.path.join(REPO_ROOT, ".github", "workflows", "*.yml")))
+    for bs in sorted(glob.glob(os.path.join(REPO_ROOT, "scripts", "build_*.py"))):
+        bn = os.path.basename(bs)
+        if bn not in wf_all:
+            failures.append(f"Gate10: build script '{bn}' is not wired into any GitHub Actions workflow")
+
     if failures:
         print(f"AUDIT FAILED ({len(failures)} issues):")
         for f in failures:
             print("  -", f)
         sys.exit(1)
     else:
-        print(f"ALL 9 PARITY GATES PASSED ({len(html_files)} HTML pages, {len(card_ids)} homepage cards, {len(js_files)} JS files).")
+        print(f"ALL 10 PARITY GATES PASSED ({len(html_files)} HTML pages, {len(card_ids)} homepage cards, {len(js_files)} JS files).")
 
 
 if __name__ == "__main__":

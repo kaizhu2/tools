@@ -299,14 +299,19 @@ def fetch_members(blp, ticker: str) -> list[dict]:
                 or cols.get("member")
             )
             if m_col is None:
-                non_sec = [c for c in df.columns if str(c).lower() not in ("security", "ticker")]
-                m_col = non_sec[0] if non_sec else df.columns[0]
-            w_col = cols.get("percentage_weight") or cols.get("weight")
+                non_sec = [
+                    c for c in df.columns
+                    if str(c).lower() not in ("security", "ticker", "field", "name", "date")
+                ]
+                m_col = non_sec[0] if non_sec else df.columns[-1]
+            w_col = cols.get("percentage_weight") or cols.get("weight") or cols.get("value")
+            if w_col == m_col:
+                w_col = None
 
             members = []
             for _, row in df.iterrows():
                 c = normalize_member_code(row[m_col])
-                if not c:
+                if not c or c.upper().startswith("INDX_"):
                     continue
                 w = None
                 if w_col is not None:
@@ -393,7 +398,7 @@ def main() -> None:
         print("[ERROR] No UBXX* price data retrieved.", file=sys.stderr)
         sys.exit(2)
 
-    all_dates = sorted({d.strftime("%Y-%m-%d") for s in series_map.values() for d in s.index})
+    all_dates = sorted({min(d.strftime("%Y-%m-%d"), end_str) for s in series_map.values() for d in s.index})
     idx_dt = pd.to_datetime(all_dates)
 
     print(f"[3/4] Fetching constituent weights (INDX_MWEIGHT) for {len(ok_tickers)} UBXX themes...")

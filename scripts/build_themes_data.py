@@ -531,6 +531,17 @@ def calc_monthly_returns(nav: np.ndarray, dates: list[str], last_n: int = 12):
     return labels, rets
 
 
+
+def calc_mdd_1y(nav: np.ndarray):
+    w = nav[-53:]
+    v = w[np.isfinite(w) & (w > 0)]
+    if len(v) < 5:
+        return None
+    peak = np.maximum.accumulate(v)
+    dd = (v / peak - 1.0) * 100.0
+    return float(np.min(dd))
+
+
 def build_theme_series(codes, prices, code_to_row, rv_map):
     """Chain-linked weekly EW and capped-CW (max 15% per stock) NAV arrays."""
     n_dates = prices.shape[1]
@@ -662,11 +673,13 @@ def main():
             "series": {},
         }
 
-        # Check if official Bloomberg GSX JSON is provided for US
+        # Check if official Bloomberg UBS/GSX JSON is provided for US
         if mkt == "US" and bbg_gsx is not None:
-            src_label = "BBG GSX官方"
-            # Use BBG dates & SPX if available
-            g_dates = bbg_gsx["dates"]
+            src_label = "BBG UBS官方"
+            today_bjt = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
+            raw_dates = bbg_gsx["dates"]
+            # Clamp any future W-MON label (e.g. 2027-01-04 for 2026-12-31 week) so YTD stays anchored in current year
+            g_dates = [today_bjt if d > today_bjt else d for d in raw_dates]
             spx_arr = np.array([x if x is not None else np.nan for x in (bbg_gsx.get("spx_px") or [])], dtype=np.float64)
             if len(spx_arr) == len(g_dates) and np.isfinite(spx_arr[0]):
                 b_nav_use = spx_arr / spx_arr[0] * 100.0
@@ -674,8 +687,38 @@ def main():
             else:
                 b_nav_use = b_nav
                 dates_use = dates
+
+            # Recompute SPX benchmark period returns on exact BBG dates for 100% aligned Alpha
+            b_r1w = calc_period_ret(b_nav_use, dates_use, 1)
+            b_r1m = calc_period_ret(b_nav_use, dates_use, 4)
+            b_r3m = calc_period_ret(b_nav_use, dates_use, 13)
+            b_rytd = calc_period_ret(b_nav_use, dates_use, ytd=True)
+            b_r1y = calc_period_ret(b_nav_use, dates_use, 52)
+            b_r3y = calc_period_ret(b_nav_use, dates_use, 156)
+
             mkt_hist["dates"] = dates_use
             mkt_hist["bench_nav"] = [round(float(x), 2) for x in b_nav_use]
+            # Extra reference benchmarks (NDX, SOX)
+            extra_b = {}
+            for b_lbl, b_key in [("NDX", "NDX Index"), ("SOX", "SOX Index")]:
+                arr_b = (bbg_gsx.get("benchmarks") or {}).get(b_key)
+                if arr_b and len(arr_b) == len(dates_use):
+                    ba = np.array([x if x is not None else np.nan for x in arr_b], dtype=np.float64)
+                    ok_b = next((i for i, v in enumerate(ba) if np.isfinite(v) and v > 0), None)
+                    if ok_b is not None:
+                        bn = ba / ba[ok_b] * 100.0
+                        for i in range(1, len(bn)):
+                            if not np.isfinite(bn[i]):
+                                bn[i] = bn[i - 1]
+                        extra_b[b_lbl] = [round(float(x), 2) for x in bn]
+            mkt_hist["benchmarks"] = extra_b
+
+            cat_overrides = {
+                "UBXXHCBC": "医药与消费", "UBXXHCBO": "医药与消费", "UBXXHCBS": "医药与消费",
+                "UBXXBRCK": "医药与消费", "UBXXHDBD": "医药与消费",
+                "UBXXAIRL": "制造与出行", "UBXXCPXA": "制造与出行",
+                "UBXXRETL": "金融与因子",
+            }
 
             for th in bbg_gsx["themes"]:
                 px = np.array([x if x is not None else np.nan for x in th["px"]], dtype=np.float64)
@@ -692,6 +735,13 @@ def main():
                 rytd = calc_period_ret(nav, dates_use, ytd=True)
                 r1y = calc_period_ret(nav, dates_use, 52)
                 r3y = calc_period_ret(nav, dates_use, 156)
+
+                w_rets = np.diff(nav[-53:]) / nav[-53:-1]
+                w_rets = w_rets[np.isfinite(w_rets)]
+                vol_1y = float(np.std(w_rets) * math.sqrt(52) * 100.0) if len(w_rets) >= 20 else None
+                sharpe = ((r1y - 4.0) / vol_1y) if (r1y is not None and vol_1y and vol_1y > 1.0) else None
+                mdd_1y = calc_mdd_1y(nav)
+
                 rs_r, rs_m, quad, trail = compute_rrg(nav, b_nav_use)
                 m_lbls, m_rets = calc_monthly_returns(nav, dates_use, 12)
                 if not month_labels_global and m_lbls:
@@ -699,8 +749,10 @@ def main():
 
                 members_out = []
                 pes, roes, revgs, dys = [], [], [], []
-                for mem in th.get("members", [])[:35]:
-                    mc_c = mem["code"]
+                for mem in th.get("members", [])[:40]:
+                    mc_c = str(mem.get("code") or "").strip()
+                    if not mc_c or mc_c.upper().startswith("INDX_") or mc_c.upper() in ("FIELD", "NAME"):
+                        continue
                     rv = rv_map.get(mc_c) or {}
                     pe = safe_float(rv.get("pe_ntm"))
                     roe = safe_float(rv.get("roe"))
@@ -720,10 +772,13 @@ def main():
                         "pe": r1(pe), "roe": r1(roe), "mc": r1(safe_float(rv.get("mc"))),
                     })
 
+                sid = th["id"]
+                en_name = th.get("en_name", sid)
                 all_themes_out.append({
-                    "id": th["id"], "mkt": "US", "gsx": th["id"], "src": src_label,
-                    "name": th["name"], "en": th.get("en_name", th["id"]),
-                    "cat": th.get("category", "AI与硬科技"), "desc": f"Bloomberg官方高盛主题指数 {th['bbg_ticker']}",
+                    "id": sid, "mkt": "US", "gsx": sid, "src": src_label,
+                    "name": th["name"], "en": en_name,
+                    "cat": cat_overrides.get(sid, th.get("category", "AI与硬科技")),
+                    "desc": f"Bloomberg UBS官方主题指数 {th['bbg_ticker']} · {en_name}",
                     "n": th.get("n_members") or len(members_out),
                     "r1w": r2(r1w), "r1m": r2(r1m), "r3m": r2(r3m), "rytd": r2(rytd), "r1y": r2(r1y), "r3y": r2(r3y),
                     "a1w": r2(r1w - b_r1w) if (r1w is not None and b_r1w is not None) else None,
@@ -735,11 +790,13 @@ def main():
                     "roe": r1(float(np.median(roes))) if roes else None,
                     "rev_g": r1(float(np.median(revgs))) if revgs else None,
                     "dy": r2(float(np.median(dys))) if dys else None,
-                    "vol": None, "sharpe": None, "breadth": None, "to_share": None, "mc_b": None,
+                    "vol": r1(vol_1y), "sharpe": r2(sharpe),
+                "mdd_1y": r1(mdd_1y), "mdd_1y": r1(mdd_1y),
+                    "breadth": None, "to_share": None, "mc_b": None,
                     "rs_r": rs_r, "rs_m": rs_m, "quad": quad, "trail": trail,
                     "m12": m_rets, "members": members_out,
                 })
-                mkt_hist["series"][th["id"]] = {"cw": [round(float(x), 2) for x in nav], "ew": [round(float(x), 2) for x in nav]}
+                mkt_hist["series"][sid] = {"cw": [round(float(x), 2) for x in nav], "ew": [round(float(x), 2) for x in nav]}
             hist_by_mkt[mkt] = mkt_hist
             continue
 
@@ -763,6 +820,7 @@ def main():
             vol_1y = float(np.std(w_rets) * math.sqrt(52) * 100.0) if len(w_rets) >= 20 else None
             rf = 2.0 if mkt == "A" else 4.0
             sharpe = ((r1y - rf) / vol_1y) if (r1y is not None and vol_1y and vol_1y > 1.0) else None
+            mdd_1y = calc_mdd_1y(cw_nav)
 
             rs_r, rs_m, quad, trail = compute_rrg(cw_nav, b_nav)
             m_lbls, m_rets = calc_monthly_returns(cw_nav, dates, 12)
@@ -873,8 +931,8 @@ def main():
 
     snapshot = {
         "updated_at": now_bjt,
-        "asof_date": dates[-1],
-        "us_source": "BBG GSX官方" if bbg_gsx is not None else "5Y PIT代理(可一键接入BBG GSX)",
+        "asof_date": hist_by_mkt["US"]["dates"][-1] if bbg_gsx is not None else dates[-1],
+        "us_source": f"BBG UBS官方 ({by_mkt_cnt['US']}条)" if bbg_gsx is not None else "5Y PIT代理(可一键接入BBG UBS)",
         "counts": {"total": len(all_themes_out), **by_mkt_cnt},
         "months_12": month_labels_global,
         "themes": all_themes_out,

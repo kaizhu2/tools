@@ -177,6 +177,12 @@ MODULE_SPECS = {
         "paths": ["gf/data/gf_index.json"],
         "workflow": "update-ftw.yml",
     },
+    "dvd": {
+        "title": "股东总回报与红利排雷 (DVD)",
+        "cadence": "weekly",
+        "paths": ["dvd/data/dvd_snapshot.json"],
+        "workflow": "update-ftw.yml",
+    },
 }
 
 DEFAULT_FX = {

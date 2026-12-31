@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>股东总回报与红利排雷器 (DVD) · WorkBuddy Tools</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body data-theme-control="1" data-color-control="1">
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>股东总回报与红利排雷 (DVD)</span></a>
+    <nav>
+      <a class="on" href="index.html">BBG DVD · 分红回购与安全垫</a>
+    </nav>
+    <div class="asof" id="asof">加载中…</div>
+    <div id="deskToggles">
+      <button id="themeToggle" type="button" title="切换夜间/日间模式">☾ 夜间</button>
+      <button id="updownToggle" type="button" title="切换涨跌配色">● 港美色·绿涨</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="ctrl-card">
+    <div class="ctrl-row">
+      <div class="mkt-tabs" id="mktTabs">
+        <button class="mkt-btn on" data-mkt="ALL" type="button">三地全市场</button>
+        <button class="mkt-btn" data-mkt="US" type="button">美股 US</button>
+        <button class="mkt-btn" data-mkt="HK" type="button">港股 HK</button>
+        <button class="mkt-btn" data-mkt="A" type="button">A股 A</button>
+      </div>
+      <select id="sectorSel" class="ctrl-sel">
+        <option value="">全部行业</option>
+      </select>
+      <div class="search-wrap">
+        <input id="stockSearch" type="text" autocomplete="off" placeholder="搜索代码或简称（如 600519.SH / 00941 / XOM / AAPL）">
+        <div id="searchDd" class="dd"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-main">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>红利安全垫象限（股息率 DY% vs TTM 自由现金流收益率）</h2>
+        <span class="sec-sub">虚线上方 = FCF 覆盖分红（真现金奶牛） ｜ 右下 = 红利陷阱预警</span>
+      </div>
+      <div id="chartSafety" class="chart-quad"></div>
+    </div>
+
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2>行业股东总回报分解（股息率 + 净回购率）</h2>
+        <span class="sec-sub">中位 DY% 与中位 1Y 净回购率堆叠对比</span>
+      </div>
+      <div id="chartSecTsy" class="chart-sec"></div>
+    </div>
+  </div>
+
+  <div class="sec-card" id="drillCard">
+    <div class="drill-head">
+      <div class="drill-title" id="drillTitle">单股 5 年分红增长与回购缩股轨迹</div>
+      <div class="drill-badges" id="drillBadges"></div>
+      <div class="drill-links" id="drillLinks"></div>
+    </div>
+    <div class="grid-drill">
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub">5 年滚动 12M 每股分红 (DPS) vs 股息率 (%)</span>
+        </div>
+        <div id="chartDps" class="chart-drill"></div>
+      </div>
+      <div>
+        <div class="sec-hd" style="margin-bottom:6px">
+          <span class="sec-sub">5 年总股本 (EQY_SH_OUT, 百万股) — 向下倾斜代表持续回购注销</span>
+        </div>
+        <div id="chartShares" class="chart-drill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>全市场股东总回报与红利排雷榜 <span class="sec-sub" id="tblCount" style="font-weight:500"></span></h2>
+      <div class="pill-bar" id="viewBar">
+        <button class="pill on" data-view="tsy" type="button">综合总回报 TSY</button>
+        <button class="pill" data-view="cow" type="button">真现金奶牛</button>
+        <button class="pill" data-view="arist" type="button">股息贵族 (≥4Y连增)</button>
+        <button class="pill" data-view="bb" type="button">回购之王</button>
+        <button class="pill" data-view="trap" type="button">红利陷阱预警</button>
+        <button class="pill" data-view="dy" type="button">最高股息率 DY%</button>
+        <button id="exportCsvBtn" class="btn-export" type="button">导出 CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="rankTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      口径说明：<code>股东总回报 (TSY%) = 当前股息率 (DY%) + 近 1 年净回购率</code>（总股本减少为正、增发稀释为负）；<code>TTM FCF 收益率</code> 严格复用经核验的 <code>TRAIL_12M_CASH_FROM_OPER − |CapEx|</code> 口径。当股息率 ≥3.5% 且出现「FCF 覆盖率 &lt;0.85x」「资产负债率 ≥55%」或「5Y DPS 负增长」时，自动标红触发<b>红利陷阱预警</b>。
+    </div>
+  </div>
+</div>
+
+<script src="../colorscheme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

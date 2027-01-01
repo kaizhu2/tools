@@ -10,13 +10,14 @@ import bisect
 import json
 import math
 import os
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BJT = timezone(timedelta(hours=8))
-UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 TENORS = [
     ("1M", "DGS1MO", 1 / 12),
@@ -39,7 +40,7 @@ def fetch_fred(sid, start="2016-01-01"):
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/csv,text/plain,*/*"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 text = resp.read().decode("utf-8", errors="ignore")
             out = {}
@@ -57,9 +58,11 @@ def fetch_fred(sid, start="2016-01-01"):
                 except ValueError:
                     continue
             return sid, out
-        except Exception:
+        except Exception as e:
             if attempt == 2:
+                print(f"  [WARN] FRED {sid} failed after 3 attempts: {e}")
                 return sid, {}
+            time.sleep(1.5 * (attempt + 1))
     return sid, {}
 
 
@@ -90,7 +93,7 @@ def classify_regime(d2, d10):
 def main():
     all_ids = [s[1] for s in TENORS] + EXTRA_SERIES
     raw = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         for sid, dmap in ex.map(fetch_fred, all_ids):
             raw[sid] = dmap
             print(f"  FRED {sid:8s}: {len(dmap)} obs")

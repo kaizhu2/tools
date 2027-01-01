@@ -386,9 +386,43 @@ def main():
         with open(os.path.join(out_dir, f"ovdv_hist_{mk}.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
+    # Daily incremental PIT archive of full options surface (IV30/60/90, TS, Skew25, Butterfly, PCR_OI)
+    arch_path = os.path.join(out_dir, "ovdv_daily_archive.json")
+    arch_fields = ["iv", "iv60", "iv90", "ts", "rv", "vrp", "sk", "sk25", "bfly", "pcr_oi", "oi"]
+    by_date = {}
+    if os.path.exists(arch_path):
+        try:
+            with open(arch_path, "r", encoding="utf-8") as af:
+                prev = json.load(af)
+            if isinstance(prev, dict) and isinstance(prev.get("by_date"), dict):
+                by_date = prev["by_date"]
+        except Exception:
+            by_date = {}
+    if max_date:
+        day_map = {}
+        for x in items:
+            code = x.get("c")
+            if code:
+                day_map[code] = [x.get(k) for k in arch_fields]
+        if day_map:
+            by_date[max_date] = day_map
+    # Keep up to 500 most recent trading dates (~2Y rolling daily surface archive)
+    sorted_dates = sorted(by_date.keys())[-500:]
+    by_date = {d: by_date[d] for d in sorted_dates}
+    arch_obj = {
+        "updated_at": now_str,
+        "schema_version": "1.0.0",
+        "n_dates": len(sorted_dates),
+        "latest_date": sorted_dates[-1] if sorted_dates else max_date,
+        "fields": arch_fields,
+        "by_date": by_date,
+    }
+    with open(arch_path, "w", encoding="utf-8") as af:
+        json.dump(arch_obj, af, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
     print(f"OVDV built: {len(items)} optionable stocks (US={len(hist_shards['US'])}, HK={len(hist_shards['HK'])}), asof={max_date}")
     print("  Top 3 Sell-Vol:", [(x["c"], f"IV={x['iv']}%", f"RV={x['rv']}%", f"VRP={x['vrp']}", f"5Yp={x['iv_p5y']}%", f"Sk={x['sk']}") for x in items[:3]])
-    for fn in ("ovdv_snapshot.json", "ovdv_hist_US.json", "ovdv_hist_HK.json"):
+    for fn in ("ovdv_snapshot.json", "ovdv_hist_US.json", "ovdv_hist_HK.json", "ovdv_daily_archive.json"):
         print(f"  {fn}: {os.path.getsize(os.path.join(out_dir, fn))/1024:.1f} KB")
 
 

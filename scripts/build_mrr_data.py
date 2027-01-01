@@ -113,13 +113,19 @@ def main():
             hdr.index("bbg_ticker"), hdr.index("date"),
             hdr.index("PX_LAST"), hdr.index("CUR_MKT_CAP"), hdr.index("TURNOVER"),
         )
+        iv_i = hdr.index("PX_VOLUME") if "PX_VOLUME" in hdr else -1
+        _last_px = {}
         for r in rd:
             t = r[it_i]
             if t not in needed:
                 continue
             p = pfloat(r[ip_i])
-            if p is None or p <= 0:
+            if p is None or p < 1.0:
                 continue
+            v_val = pfloat(r[iv_i]) if (iv_i >= 0 and len(r) > iv_i) else None
+            if t in _last_px and p == _last_px[t] and (v_val is None or v_val <= 0):
+                continue
+            _last_px[t] = p
             d = r[id_i]
             all_dates.add(d)
             series_map.setdefault(t, []).append((d, p, pfloat(r[im_i]), pfloat(r[ito_i])))

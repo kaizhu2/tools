@@ -113,12 +113,18 @@ def main():
         rd = csv.reader(f)
         hdr = next(rd)
         i_t, i_d, i_p = hdr.index("bbg_ticker"), hdr.index("date"), hdr.index("PX_LAST")
+        i_v = hdr.index("PX_VOLUME") if "PX_VOLUME" in hdr else -1
+        _last_px = {}
         for r in rd:
             t = r[i_t]
             if t not in needed:
                 continue
-            p = pfloat(r[i_p], lo=0.0001)
+            p = pfloat(r[i_p], lo=1.0)
             if p is not None:
+                v_val = pfloat(r[i_v], lo=0.0) if (i_v >= 0 and len(r) > i_v) else None
+                if t in _last_px and p == _last_px[t] and (v_val is None or v_val <= 0):
+                    continue
+                _last_px[t] = p
                 px_raw.setdefault(t, []).append((r[i_d], p))
 
     rv_idx = {}  # ticker -> (dates, px_list, hv13w_list)

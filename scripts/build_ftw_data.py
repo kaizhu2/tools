@@ -285,15 +285,21 @@ def main():
         it_i = hdr.index("bbg_ticker")
         id_i = hdr.index("date")
         ip_i = hdr.index("PX_LAST")
+        iv_i = hdr.index("PX_VOLUME") if "PX_VOLUME" in hdr else -1
         im_i = hdr.index("CUR_MKT_CAP")
         ito_i = hdr.index("TURNOVER")
+        _last_px = {}
         for r in rd:
             t = r[it_i]
             if t not in needed_bbg:
                 continue
             p = pfloat(r[ip_i])
-            if not math.isfinite(p) or p <= 0:
+            if not math.isfinite(p) or p < 1.0:
                 continue
+            v_val = pfloat(r[iv_i]) if (iv_i >= 0 and len(r) > iv_i) else float("nan")
+            if t in _last_px and p == _last_px[t] and (not math.isfinite(v_val) or v_val <= 0):
+                continue
+            _last_px[t] = p
             d = r[id_i]
             all_dates.add(d)
             px_map.setdefault(t, {})[d] = (p, pfloat(r[im_i]), pfloat(r[ito_i]))

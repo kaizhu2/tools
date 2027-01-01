@@ -109,6 +109,8 @@ def main():
         idx_t = hdr.index("bbg_ticker")
         idx_d = hdr.index("date")
         idx_p = hdr.index("PX_LAST")
+        idx_v = hdr.index("PX_VOLUME") if "PX_VOLUME" in hdr else -1
+        _last_px = {}
         for r in rd:
             if len(r) <= idx_p:
                 continue
@@ -122,8 +124,18 @@ def main():
                 p = float(p_str)
             except ValueError:
                 continue
-            if not math.isfinite(p) or p <= 0:
+            if not math.isfinite(p) or p < 1.0:
                 continue
+            v_ok = True
+            if idx_v >= 0 and len(r) > idx_v:
+                try:
+                    v_val = float(r[idx_v]) if r[idx_v] else 0.0
+                    v_ok = math.isfinite(v_val) and v_val > 0
+                except ValueError:
+                    v_ok = False
+            if t in _last_px and p == _last_px[t] and not v_ok:
+                continue
+            _last_px[t] = p
             d = r[idx_d]
             all_dates.add(d)
             dmap = px_by_ticker.get(t)

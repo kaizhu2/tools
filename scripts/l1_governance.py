@@ -369,9 +369,9 @@ def main():
     gov_path = os.path.join(REPO_ROOT, "shared", "l1-governance.json")
     upd_path = os.path.join(REPO_ROOT, "updates.json")
     with open(gov_path, "w", encoding="utf-8") as f:
-        json.dump(gov, f, ensure_ascii=False, indent=2)
+        json.dump(gov, f, ensure_ascii=False, indent=2, allow_nan=False)
     with open(upd_path, "w", encoding="utf-8") as f:
-        json.dump(updates, f, ensure_ascii=False, indent=2)
+        json.dump(updates, f, ensure_ascii=False, indent=2, allow_nan=False)
 
     print(f"L1 governance updated ({len(health)} modules): {list(health.keys())}")
     for k, v in health.items():

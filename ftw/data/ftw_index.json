@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-31 10:39",
+  "updated_at": "2027-01-01 10:38",
   "schema_version": "1.0.0",
   "asof_date": "2026-12-21",
   "start_date": "2021-12-13",
   "n_weeks": 263,
-  "n_stocks": 1487,
+  "n_stocks": 1486,
   "markets": [
     "ALL",
     "A",

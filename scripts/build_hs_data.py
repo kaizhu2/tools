@@ -87,6 +87,8 @@ def main():
         rd = csv.reader(f)
         hdr = next(rd)
         it_i, id_i, ip_i = hdr.index("bbg_ticker"), hdr.index("date"), hdr.index("PX_LAST")
+        iv_i = hdr.index("PX_VOLUME") if "PX_VOLUME" in hdr else -1
+        _last_px = {}
         for r in rd:
             t = r[it_i]
             if t not in needed or not r[ip_i]:
@@ -95,8 +97,18 @@ def main():
                 p = float(r[ip_i])
             except ValueError:
                 continue
-            if not math.isfinite(p) or p <= 0:
+            if not math.isfinite(p) or p < 1.0:
                 continue
+            v_ok = True
+            if iv_i >= 0 and len(r) > iv_i:
+                try:
+                    v_val = float(r[iv_i]) if r[iv_i] else 0.0
+                    v_ok = math.isfinite(v_val) and v_val > 0
+                except ValueError:
+                    v_ok = False
+            if t in _last_px and p == _last_px[t] and not v_ok:
+                continue
+            _last_px[t] = p
             d = r[id_i]
             all_dates.add(d)
             px_map.setdefault(t, {})[d] = p

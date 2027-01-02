@@ -52,7 +52,7 @@
     "ftw": {
       "title": "因子监控 (FTW)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -84,7 +84,7 @@
     "ern": {
       "title": "财报与业绩反应 (ERN)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 11:26",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -92,7 +92,7 @@
     "rv": {
       "title": "可比估值矩阵 (RV)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -116,7 +116,7 @@
     "eeo": {
       "title": "一致预期与意面图 (EEO)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 11:36",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -132,7 +132,7 @@
     "eqs": {
       "title": "自由条件选股器 (EQS)",
       "cadence": "weekly",
-      "updated_at": "2027-01-02 10:18",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -140,7 +140,7 @@
     "gf": {
       "title": "基本面自由叠图 (GF)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 12:00",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -148,7 +148,7 @@
     "si": {
       "title": "空头拥挤与逼空雷达 (SI)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -156,7 +156,7 @@
     "fa": {
       "title": "杜邦拆解与财报质量 (FA)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -164,7 +164,7 @@
     "ovdv": {
       "title": "期权隐波与偏度扫描 (OVDV)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -172,7 +172,7 @@
     "wacc": {
       "title": "资本成本与价值创造 (WACC)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -180,7 +180,7 @@
     "most": {
       "title": "流动性与量价异动 (MOST)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -228,7 +228,7 @@
     "des": {
       "title": "个股全景一页研报 (DES)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -244,7 +244,7 @@
     "pebd": {
       "title": "彩虹估值河道 (PEBD)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 12:00",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -252,7 +252,7 @@
     "dvd": {
       "title": "股东总回报与红利排雷 (DVD)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -260,7 +260,7 @@
     "splc": {
       "title": "供应链上下游传导图谱 (SPLC)",
       "cadence": "weekly",
-      "updated_at": "2027-01-02 08:22",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -268,7 +268,7 @@
     "themes": {
       "title": "三地主题指数与轮动分析 (THEMES)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 15:34",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -276,7 +276,7 @@
     "earnvol": {
       "title": "财报隐含振幅与真相 (EARN-VOL)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -292,7 +292,7 @@
     "doppel": {
       "title": "跨市场灵魂替身 (DOPPEL)",
       "cadence": "weekly",
-      "updated_at": "2027-01-02 09:34",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

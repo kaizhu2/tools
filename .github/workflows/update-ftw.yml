@@ -74,9 +74,27 @@ jobs:
           python3 scripts/build_themes_data.py --wb-dir /tmp/wb_sync
           python3 scripts/build_splc.py
 
-      - name: Refresh L1 governance & run 10-gate parity audit
+      - name: Sync FX to rv_snapshot, refresh L1 governance & run 11-gate parity audit
         run: |
           set -euo pipefail
+          python3 - << 'PYEOF'
+          import json, os
+          fxc_p, rv_p = "fxc/data/fxc_data.json", "rv/data/rv_snapshot.json"
+          if os.path.exists(fxc_p) and os.path.exists(rv_p):
+              fxc = json.load(open(fxc_p, encoding="utf-8"))
+              rv = json.load(open(rv_p, encoding="utf-8"))
+              codes = fxc.get("codes", [])
+              spot = fxc.get("spot", [])
+              if "USD" in codes and "CNY" in codes and "HKD" in codes:
+                  ui = codes.index("USD")
+                  usdcny = round(float(spot[ui][codes.index("CNY")]), 4)
+                  usdhkd = round(float(spot[ui][codes.index("HKD")]), 4)
+                  rv.setdefault("fx", {})["USDCNY"] = usdcny
+                  rv["fx"]["USDHKD"] = usdhkd
+                  with open(rv_p, "w", encoding="utf-8") as fh:
+                      json.dump(rv, fh, ensure_ascii=False, separators=(",", ":"))
+                  print(f"Synced FX to rv_snapshot.json: USDCNY={usdcny}, USDHKD={usdhkd}")
+          PYEOF
           python3 scripts/l1_governance.py
           python3 scripts/audit_site_parity.py
 

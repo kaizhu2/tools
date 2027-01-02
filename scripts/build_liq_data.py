@@ -33,6 +33,19 @@ SERIES = [
 ]
 
 
+
+def fred_reachable(timeout=8):
+    """Fast-fail probe so tarpitted cloud IPs don't burn 10+ min timing out on 40 series."""
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2026-01-01"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/csv,text/plain,*/*"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            head = resp.read(256).decode("utf-8", errors="ignore")
+            return "," in head and ("DATE" in head.upper() or "OBSERVATION_DATE" in head.upper())
+    except Exception as e:
+        print(f"  [FRED probe] unreachable ({e}); preserving existing dataset.")
+        return False
+
 def fetch_fred(sid, start="2016-01-01"):
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"
     for attempt in range(3):
@@ -89,6 +102,10 @@ def pct_rank(arr, cur, invert=False):
 
 
 def main():
+    _existing = os.path.join(REPO_ROOT, "liq/data/liq_data.json")
+    if not fred_reachable() and os.path.exists(_existing):
+        print(f"[SKIP] FRED unreachable; keeping existing {_existing}")
+        return
     raw = {}
     with ThreadPoolExecutor(max_workers=4) as ex:
         for sid, dmap in ex.map(fetch_fred, SERIES):

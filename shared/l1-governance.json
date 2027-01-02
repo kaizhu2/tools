@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 09:34",
+  "updated_at": "2027-01-02 10:18",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.6543,
@@ -36,7 +36,7 @@
     "cfnd": {
       "title": "相关性探测器 (CFND)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -60,7 +60,7 @@
     "hs": {
       "title": "历史价差与配对 (HS)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -68,7 +68,7 @@
     "beta": {
       "title": "历史 Beta 与回归 (BETA)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -76,7 +76,7 @@
     "comp": {
       "title": "多标的收益对比 (COMP)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -100,7 +100,7 @@
     "hvg": {
       "title": "波动率锥与回撤 (HVG)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -108,7 +108,7 @@
     "mrr": {
       "title": "成分股排行与热力图 (MRR)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -124,7 +124,7 @@
     "rrg": {
       "title": "相对旋转图 (RRG)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -132,7 +132,7 @@
     "eqs": {
       "title": "自由条件选股器 (EQS)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -284,7 +284,7 @@
     "twin": {
       "title": "K线历史孪生探测器 (TWIN)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"
@@ -300,7 +300,7 @@
     "whatif": {
       "title": "估值定投与择时后悔药 (WHAT-IF)",
       "cadence": "weekly",
-      "updated_at": "2027-01-01 10:39",
+      "updated_at": "2027-01-02 10:18",
       "status": "ok",
       "label": "正常",
       "workflow": "update-cfnd.yml"

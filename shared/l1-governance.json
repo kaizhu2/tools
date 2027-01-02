@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-02 08:17",
+  "updated_at": "2027-01-02 09:34",
   "schema_version": "1.1.0",
   "fx": {
-    "USDCNY": 6.6527,
+    "USDCNY": 6.6543,
     "HKDCNY": 0.8484,
-    "USDHKD": 7.8418,
-    "asof": "2026-12-31"
+    "USDHKD": 7.8431,
+    "asof": "2027-01-02"
   },
   "color_convention": {
     "default_mode": "hk"
@@ -44,7 +44,7 @@
     "seag": {
       "title": "季节性热力图 (SEAG)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 15:41",
       "status": "ok",
       "label": "正常",
       "workflow": "update-seag.yml"
@@ -84,7 +84,7 @@
     "ern": {
       "title": "财报与业绩反应 (ERN)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 11:26",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -116,7 +116,7 @@
     "eeo": {
       "title": "一致预期与意面图 (EEO)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 11:36",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -140,7 +140,7 @@
     "gf": {
       "title": "基本面自由叠图 (GF)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 12:00",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -188,7 +188,7 @@
     "ycrv": {
       "title": "美债曲线与实际利率 (YCRV)",
       "cadence": "daily",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 13:26",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
@@ -196,7 +196,7 @@
     "liq": {
       "title": "净流动性与信用利差 (LIQ)",
       "cadence": "daily",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 13:30",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
@@ -204,7 +204,7 @@
     "macro": {
       "title": "跨资产宏观与冲击模拟 (MACRO)",
       "cadence": "daily",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2027-01-02 09:34",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
@@ -212,7 +212,7 @@
     "fxc": {
       "title": "全球外汇交叉矩阵 (FXC)",
       "cadence": "daily",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 09:34",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
@@ -220,7 +220,7 @@
     "clk": {
       "title": "美林投资时钟 (CLK)",
       "cadence": "daily",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 14:03",
       "status": "ok",
       "label": "正常",
       "workflow": "update-macro.yml"
@@ -236,7 +236,7 @@
     "calc": {
       "title": "华尔街交互计算器 (CALC)",
       "cadence": "live",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 14:33",
       "status": "ok",
       "label": "实时",
       "workflow": ""
@@ -244,7 +244,7 @@
     "pebd": {
       "title": "彩虹估值河道 (PEBD)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 12:00",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -260,7 +260,7 @@
     "splc": {
       "title": "供应链上下游传导图谱 (SPLC)",
       "cadence": "weekly",
-      "updated_at": "2027-01-02 08:16",
+      "updated_at": "2027-01-02 08:22",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -268,7 +268,7 @@
     "themes": {
       "title": "三地主题指数与轮动分析 (THEMES)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 16:13",
+      "updated_at": "2026-12-31 15:34",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"
@@ -292,7 +292,7 @@
     "doppel": {
       "title": "跨市场灵魂替身 (DOPPEL)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 20:07",
+      "updated_at": "2027-01-02 09:34",
       "status": "ok",
       "label": "正常",
       "workflow": "update-ftw.yml"

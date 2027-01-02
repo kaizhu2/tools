@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>供应链上下游传导图谱 (SPLC) · WorkBuddy Tools</title>
+<style>
+.sp-wrap{max-width:1440px;margin:0 auto;padding:16px 20px 44px}
+.sp-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.sp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp-search{position:relative;flex:1 1 280px;max-width:440px}
+.sp-search input{width:100%;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;outline:none}
+.sp-search input:focus{border-color:var(--blue);background:var(--panel)}
+.sp-dd{position:absolute;left:0;right:0;top:40px;z-index:80;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);max-height:280px;overflow-y:auto;display:none}
+.sp-dd.open{display:block}
+.sp-dd-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--line2)}
+.sp-dd-item:hover{background:var(--panel2)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.chip-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink2);font-size:11.5px;font-weight:700;cursor:pointer}
+.chip-btn:hover,.chip-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(43,95,138,.12)}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-bottom:14px}
+.kpi-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-width:0}
+.kpi-card .kl{font-size:11px;color:var(--ink3);font-weight:700}
+.kpi-card .kv{font-size:19px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi-card .ks{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.sec-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.sec-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sec-hd h2{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;align-items:stretch}
+.grid-2>*{min-width:0}
+@media(max-width:960px){.grid-2{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto;min-width:0}
+table.sp-tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.sp-tbl thead th{background:var(--panel2);color:var(--ink2);font-weight:800;text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sp-tbl tbody td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:middle;font-variant-numeric:tabular-nums}
+table.sp-tbl tbody tr.clickable{cursor:pointer}
+table.sp-tbl tbody tr.clickable:hover{background:var(--panel2)}
+.tag-sm{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:700;background:var(--panel2);color:var(--ink2);border:1px solid var(--line2)}
+.note-banner{font-size:12px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;margin-top:10px}
+</style>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../shared/unified-ui.css">
+<link rel="stylesheet" href="../colorscheme.css">
+<link rel="stylesheet" href="../theme-dark.css">
+<script src="../theme.js?v=3"></script>
+<script src="../colorscheme.js"></script>
+<script src="../shared/wb-utils.js"></script>
+<script src="../shared/unified-fetch.js"></script>
+<script src="../shared/l1-governance.js"></script>
+<script src="../shared/vendor/echarts.min.js"></script>
+<script src="../shared/unified-echarts.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="../index.html"><i></i>WORKBUDDY TOOLS <span>SPLC · 供应链传导图谱</span></a>
+    <nav>
+      <a class="on" href="./index.html">供应链传导 (SPLC)</a>
+    </nav>
+    <div class="asof" id="asofTxt">加载中…</div>
+  </div>
+</header>
+
+<div class="sp-wrap">
+  <div class="sp-bar">
+    <div class="sp-row">
+      <div class="sp-search">
+        <input id="splcInput" type="text" autocomplete="off" placeholder="输入三地股票代码或简称（如 NVDA / AAPL / 300750.SZ / 01211 / 00700）">
+        <div id="splcDd" class="sp-dd"></div>
+      </div>
+      <button id="btnGo" class="pill on" type="button" style="height:36px;padding:0 16px">展开供应链</button>
+      <a id="lnkDes" class="pill" href="../des/" style="height:36px;display:inline-flex;align-items:center;text-decoration:none">DES 档案 →</a>
+      <a id="lnkRv" class="pill" href="../rv/" style="height:36px;display:inline-flex;align-items:center;text-decoration:none">RV 估值 →</a>
+      <a id="lnkEeo" class="pill" href="../eeo/" style="height:36px;display:inline-flex;align-items:center;text-decoration:none">EEO 预期 →</a>
+    </div>
+    <div class="chip-row" id="presetChips"></div>
+  </div>
+
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2 id="graphTitle">一、上下游供应链拓扑与营收传导图谱（点击任意上市节点一键穿透）</h2>
+      <span style="font-size:12px;color:var(--ink3)">左侧蓝绿 = 上游供应商 · 中间金色 = 目标公司 · 右侧紫绿 = 下游核心客户</span>
+    </div>
+    <div id="chartGraph" style="width:100%;height:400px;min-height:400px"></div>
+    <div id="companyNote" class="note-banner" style="display:none"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="suppTitle">二、上游核心供应商清单</h2>
+        <span style="font-size:11.5px;color:var(--ink3)">点击上市标的切换中心公司</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="sp-tbl">
+          <thead><tr><th>供应商</th><th>供应环节 / 份额</th><th>NTM PE</th><th>营收增速</th><th>目标价空间</th></tr></thead>
+          <tbody id="suppTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sec-card" style="margin-bottom:0">
+      <div class="sec-hd">
+        <h2 id="custTitle">三、下游核心客户与渠道清单</h2>
+        <span style="font-size:11.5px;color:var(--ink3)">含集中度与上市客户估值联动</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="sp-tbl">
+          <thead><tr><th>下游客户 / 渠道</th><th>营收占比 / 角色</th><th>NTM PE</th><th>营收增速</th><th>目标价空间</th></tr></thead>
+          <tbody id="custTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <div class="sec-hd">
+      <h2>四、产业链估值与增速传导对比（上游均値 vs 中心公司 vs 下游均值）</h2>
+      <span style="font-size:12px;color:var(--ink3)">检验产业链景气度是由上游涨价驱动还是下游需求拉动</span>
+    </div>
+    <div id="chartCompare" style="width:100%;height:280px;min-height:280px"></div>
+  </div>
+</div>
+
+<script src="./app.js?v=1"></script>
+</body>
+</html>

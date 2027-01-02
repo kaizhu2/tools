@@ -183,6 +183,12 @@ MODULE_SPECS = {
         "paths": ["dvd/data/dvd_snapshot.json"],
         "workflow": "update-ftw.yml",
     },
+    "splc": {
+        "title": "供应链上下游传导图谱 (SPLC)",
+        "cadence": "weekly",
+        "paths": ["splc/data/splc_data.json"],
+        "workflow": "update-ftw.yml",
+    },
     "themes": {
         "title": "三地主题指数与轮动分析 (THEMES)",
         "cadence": "weekly",

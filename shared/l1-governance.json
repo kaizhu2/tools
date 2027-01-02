@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 10:18",
+  "updated_at": "2027-01-02 10:19",
   "schema_version": "1.1.0",
   "fx": {
     "USDCNY": 6.6543,
@@ -44,7 +44,7 @@
     "seag": {
       "title": "季节性热力图 (SEAG)",
       "cadence": "weekly",
-      "updated_at": "2026-12-31 15:41",
+      "updated_at": "2027-01-02 10:19",
       "status": "ok",
       "label": "正常",
       "workflow": "update-seag.yml"
